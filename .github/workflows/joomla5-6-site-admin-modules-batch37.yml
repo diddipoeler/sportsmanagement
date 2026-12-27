@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/models/editperson.php'
+      - 'site/src/Model/EditpersonModel.php'
       - 'admin/src/Service/IndividualMatchAdminService.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
@@ -15,6 +16,7 @@ on:
       - master
     paths:
       - 'site/models/editperson.php'
+      - 'site/src/Model/EditpersonModel.php'
       - 'admin/src/Service/IndividualMatchAdminService.php'
       - 'modules/mod_sportsmanagement_rquotes/helper.php'
       - 'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php'
@@ -31,8 +33,9 @@ jobs:
         run: |
           set -euo pipefail
 
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editperson.php
           files=(
-            site/models/editperson.php
+            site/src/Model/EditpersonModel.php
             admin/src/Service/IndividualMatchAdminService.php
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
           )
@@ -44,9 +47,6 @@ jobs:
             grep -Eq '@copyright[[:space:]]+Copyright \(C\) diddipoeler' "$file"
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
-
-          grep -Fq 'SportsManagement native Editperson model could not be loaded.' site/models/editperson.php
-          grep -Fq 'class_alias(EditpersonModel::class' site/models/editperson.php
 
           grep -Fq 'use Joomla\Database\ParameterType;' admin/src/Service/IndividualMatchAdminService.php
           grep -Fq -- "->bind(':roundId', \$roundId, ParameterType::INTEGER)" admin/src/Service/IndividualMatchAdminService.php
@@ -62,7 +62,7 @@ jobs:
           grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php
 
           if grep -n '@version[[:space:]]*4\.24' \
-            site/models/editperson.php \
+            site/src/Model/EditpersonModel.php \
             admin/src/Service/IndividualMatchAdminService.php \
             modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php; then
             echo 'Old 4.24 metadata remains in Batch 37 PHP files.' >&2

@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/imagehandler.php'
+      - 'site/src/Model/ImagehandlerModel.php'
       - 'site/models/pagination.php'
+      - 'site/src/Pagination/JSMSportsmanagementPagination.php'
       - 'site/models/tournamentbracket.php'
       - 'site/src/Model/TournamentbracketModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch477.yml'
@@ -13,7 +15,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/imagehandler.php'
+      - 'site/src/Model/ImagehandlerModel.php'
       - 'site/models/pagination.php'
+      - 'site/src/Pagination/JSMSportsmanagementPagination.php'
       - 'site/models/tournamentbracket.php'
       - 'site/src/Model/TournamentbracketModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch477.yml'
@@ -34,9 +38,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/imagehandler.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/pagination.php
           files=(
-            site/models/imagehandler.php
-            site/models/pagination.php
+            site/src/Model/ImagehandlerModel.php
+            site/src/Pagination/JSMSportsmanagementPagination.php
             site/models/tournamentbracket.php
           )
           for file in "${files[@]}"; do
@@ -64,12 +70,6 @@ jobs:
               grep -Fq -- 'throw new \RuntimeException' "$file"
             fi
           done
-
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/imagehandler.php
-          grep -Fq -- 'is_file($nativeFile)' site/models/imagehandler.php
-
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/pagination.php
-          grep -Fq -- 'is_file($nativeFile)' site/models/pagination.php
 
           grep -Fq -- 'SportsManagementDatabaseResolver' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'SportsManagementSiteApplicationResolver' site/src/Legacy/LegacySiteModelAliases.php

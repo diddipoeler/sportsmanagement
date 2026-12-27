@@ -35,7 +35,7 @@ def inventory(root):
     report = {path: "regular" if path in entries | standard else "reduced"
               for path in sorted(entries | extended) if (root / path).is_file()}
 
-    for path in (builder.reviewed_special_mvc_bridge_trial(root) | builder.reviewed_site_special_runtime_trial(root) | builder.reviewed_unused_module_helpers(root)):
+    for path in builder.reviewed_unused_module_helpers(root):
         report[path] = "reduced"
 
     # Every candidate below is already guarded by the standard installer
@@ -58,7 +58,7 @@ def inventory(root):
                  *builder.SOURCE_RETIRED_MVC_LIBRARY_BRIDGES, *builder.SOURCE_RETIRED_OBSOLETE_HELPERS, *builder.SOURCE_RETIRED_PLATFORM_LIBRARIES,
                  *builder.SOURCE_RETIRED_ADDITIONAL_ADMIN_FORMS, *builder.SOURCE_RETIRED_ADDITIONAL_FORM_ALIASES,
                  *builder.SOURCE_RETIRED_ELEMENT_ALIASES, *builder.SOURCE_RETIRED_ADDITIONAL_SITE_FORMS,
-                 *builder.SOURCE_RETIRED_FINAL_FIELD_BRIDGES, *builder.SOURCE_RETIRED_UNINSTALLED_ADMIN_DUPLICATES, *builder.SOURCE_RETIRED_LEGACY_RUNTIME, *builder.SOURCE_RETIRED_FINAL_ADMIN_FORMS, *builder.SOURCE_RETIRED_FINAL_FIELD_ALIAS, *builder.SOURCE_RETIRED_FORM_SCRIPT,
+                 *builder.SOURCE_RETIRED_SPECIAL_MVC_BRIDGES, *builder.SOURCE_RETIRED_SITE_SPECIAL_RUNTIME, *builder.SOURCE_RETIRED_FINAL_FIELD_BRIDGES, *builder.SOURCE_RETIRED_UNINSTALLED_ADMIN_DUPLICATES, *builder.SOURCE_RETIRED_LEGACY_RUNTIME, *builder.SOURCE_RETIRED_FINAL_ADMIN_FORMS, *builder.SOURCE_RETIRED_FINAL_FIELD_ALIAS, *builder.SOURCE_RETIRED_FORM_SCRIPT,
                  *builder.SOURCE_RETIRED_FIELD_PLACEHOLDER, *builder.SOURCE_RETIRED_REMAINING_ADMIN_FORMS, "admin/helpers/xml_parser.php"):
         report[PurePosixPath(path)] = "source-retired"
     return dict(sorted(report.items()))

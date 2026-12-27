@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/results.php'
+      - 'site/src/Model/ResultsModel.php'
       - 'admin/models/sportstype.php'
       - 'admin/src/Model/SportstypeModel.php'
       - 'admin/models/treeto.php'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'admin/src/Legacy/LegacyAdministratorMvcAliases.php'
       - 'site/models/results.php'
+      - 'site/src/Model/ResultsModel.php'
       - 'admin/models/sportstype.php'
       - 'admin/src/Model/SportstypeModel.php'
       - 'admin/models/treeto.php'
@@ -40,8 +42,9 @@ jobs:
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportstype.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treeto.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/results.php
           files=(
-            site/models/results.php
+            site/src/Model/ResultsModel.php
             admin/src/Model/SportstypeModel.php
             admin/src/Model/TreetoModel.php
           )
@@ -52,10 +55,6 @@ jobs:
             done
             grep -Fq -- '@version    5.6.0' "$file"
           done
-
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/results.php
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/results.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/results.php
 
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/sportstype.php SportstypeModel sportsmanagementModelsportstype
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/treeto.php TreetoModel sportsmanagementModelTreeto

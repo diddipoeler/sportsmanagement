@@ -5,10 +5,12 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/editclub.php'
+      - 'site/src/Model/EditclubModel.php'
       - 'site/models/statsrankingteams.php'
       - 'site/models/person.php'
       - 'site/src/Model/PersonModel.php'
       - 'site/models/editprojectteam.php'
+      - 'site/src/Model/EditprojectteamModel.php'
       - 'site/models/nextmatch.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'site/models/matchreport.php'
@@ -19,10 +21,12 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/editclub.php'
+      - 'site/src/Model/EditclubModel.php'
       - 'site/models/statsrankingteams.php'
       - 'site/models/person.php'
       - 'site/src/Model/PersonModel.php'
       - 'site/models/editprojectteam.php'
+      - 'site/src/Model/EditprojectteamModel.php'
       - 'site/models/nextmatch.php'
       - 'site/src/Model/NextmatchModel.php'
       - 'site/models/matchreport.php'
@@ -47,11 +51,13 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/nextmatch.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editclub.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editprojectteam.php
           files=(
-            site/models/editclub.php
+            site/src/Model/EditclubModel.php
             site/models/statsrankingteams.php
             site/models/person.php
-            site/models/editprojectteam.php
+            site/src/Model/EditprojectteamModel.php
             site/models/nextmatch.php
             site/src/Model/MatchreportLegacyModel.php
           )
@@ -86,10 +92,6 @@ jobs:
             grep -Fq -- '@version    5.6.0' "$file"
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
-          done
-          for file in site/models/editclub.php site/models/editprojectteam.php; do
-            grep -Fq -- 'class_alias(' "$file"
-            grep -Fq -- 'throw new \RuntimeException' "$file"
           done
           for name in statsrankingteams person nextmatch matchreport; do
             python3 .github/tests/joomla56_legacy_bridge_contract.py "site/models/$name.php"

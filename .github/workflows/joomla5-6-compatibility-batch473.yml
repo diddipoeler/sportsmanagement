@@ -10,7 +10,9 @@ on:
       - 'site/models/allteams.php'
       - 'site/src/Model/AllteamsModel.php'
       - 'site/models/editclub.php'
+      - 'site/src/Model/EditclubModel.php'
       - 'site/models/editprojectteam.php'
+      - 'site/src/Model/EditprojectteamModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch473.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -21,7 +23,9 @@ on:
       - 'site/models/allteams.php'
       - 'site/src/Model/AllteamsModel.php'
       - 'site/models/editclub.php'
+      - 'site/src/Model/EditclubModel.php'
       - 'site/models/editprojectteam.php'
+      - 'site/src/Model/EditprojectteamModel.php'
       - '.github/workflows/joomla5-6-compatibility-batch473.yml'
 
 permissions:
@@ -47,10 +51,12 @@ jobs:
           grep -Fq -- 'is_file($path)' site/src/Legacy/LegacySiteModelAliases.php
           grep -Fq -- 'class AllteamsModel extends SportsManagementListModel' site/src/Model/AllteamsModel.php
           test -f site/src/Model/SportsManagementListModel.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editclub.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editprojectteam.php
           files=(
             site/src/Model/AllteamsModel.php
-            site/models/editclub.php
-            site/models/editprojectteam.php
+            site/src/Model/EditclubModel.php
+            site/src/Model/EditprojectteamModel.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -63,14 +69,3 @@ jobs:
             fi
           done
 
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/editclub.php
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/editclub.php
-          grep -Fq -- 'SportsManagementTable.php' site/models/editclub.php
-          grep -Fq -- 'ClubTable.php' site/models/editclub.php
-          grep -Fq -- 'is_file($nativeFile)' site/models/editclub.php
-
-          grep -Fq -- 'SportsManagementSiteApplicationResolver.php' site/models/editprojectteam.php
-          grep -Fq -- 'SportsManagementDatabaseResolver.php' site/models/editprojectteam.php
-          grep -Fq -- 'SportsManagementTable.php' site/models/editprojectteam.php
-          grep -Fq -- 'ProjectteamTable.php' site/models/editprojectteam.php
-          grep -Fq -- 'is_file($nativeFile)' site/models/editprojectteam.php

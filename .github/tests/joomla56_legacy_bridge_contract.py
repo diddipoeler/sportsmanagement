@@ -67,6 +67,28 @@ def verify_retired_mvc(relative, expected_target=None, expected_alias=None):
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
     relative = PurePosixPath(relative)
+    if str(relative) in builder.SOURCE_RETIRED_SPECIAL_MVC_BRIDGES:
+        assert relative in builder.reviewed_retired_special_mvc_bridges(ROOT), relative
+        native = ROOT / builder.SPECIAL_MVC_NATIVE_TARGETS[str(relative)]
+        kind = "Model" if relative.parts[0] == "site" else "Controller"
+        alias = "sportsmanagement" + kind + relative.stem
+        assert native.is_file(), native
+        assert expected_target is None or expected_target == native.stem, relative
+        assert expected_alias is None or expected_alias.lower() == alias.lower(), relative
+        assert str(relative) not in builder.source_retired_cleanup_inventory(ROOT), relative
+        print(f"{relative}: source retired; native {native.stem}, reviewed lazy alias dependencies")
+        return
+    if str(relative) in builder.SOURCE_RETIRED_SITE_SPECIAL_RUNTIME:
+        assert relative in builder.reviewed_retired_site_special_runtime(ROOT), relative
+        native = ROOT / builder.SITE_SPECIAL_RUNTIME_TARGETS[str(relative)]
+        alias = (r"sportsmanagement\Site\Model\JSMSportsmanagementPagination"
+                 if relative.stem == "pagination" else "sportsmanagementModel" + relative.stem)
+        assert native.is_file(), native
+        assert expected_target is None or expected_target == native.stem, relative
+        assert expected_alias is None or expected_alias.lower() == alias.lower(), relative
+        assert str(relative) not in builder.source_retired_cleanup_inventory(ROOT), relative
+        print(f"{relative}: source retired; native {native.stem}, reviewed lazy alias dependencies")
+        return
     assert str(relative) in builder.SOURCE_RETIRED_MVC_HASHES, relative
     client, directory, _ = relative.parts
     kind = {"models": "Model", "controllers": "Controller", "tables": "Table"}[directory]

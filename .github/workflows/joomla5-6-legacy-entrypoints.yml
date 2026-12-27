@@ -105,6 +105,10 @@ jobs:
           test ! -e site/helpers/jsmpagination.php
           test ! -e site/helpers/pagination.php
 
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editclub.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editperson.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editprojectteam.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editteam.php
           files=(
             site/sportsmanagement.php
             site/router.php
@@ -140,10 +144,10 @@ jobs:
             site/models/allteams.php
             site/models/clubinfo.php
             site/models/clubplan.php
-            site/models/editclub.php
-            site/models/editperson.php
-            site/models/editprojectteam.php
-            site/models/editteam.php
+            site/src/Model/EditclubModel.php
+            site/src/Model/EditpersonModel.php
+            site/src/Model/EditprojectteamModel.php
+            site/src/Model/EditteamModel.php
             site/models/eventsranking.php
             site/models/hitlist.php
             site/models/jsonfeed.php
@@ -389,8 +393,6 @@ jobs:
           grep -Fq '$physicalLines = preg_split(' admin/src/Legacy/Calendar/IcalParser.php
           grep -Fq 'public $cal = [];' admin/src/Legacy/Calendar/IcalParser.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/allprojectrounds.php AllprojectroundsModel sportsmanagementModelallprojectrounds
-          grep -Fq 'class_alias(EditprojectteamModel::class' site/models/editprojectteam.php
-          grep -Fq 'class_alias(EditteamModel::class' site/models/editteam.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/eventsranking.php EventsrankingModel sportsmanagementModeleventsranking
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/hitlist.php HitlistModel sportsmanagementModelhitlist
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/jsonfeed.php JsonfeedModel sportsmanagementModeljsonfeed

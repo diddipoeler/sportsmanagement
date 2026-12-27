@@ -10,6 +10,7 @@ on:
       - 'site/models/updsportsmanagement.php'
       - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'site/models/imagehandler.php'
+      - 'site/src/Model/ImagehandlerModel.php'
       - 'site/models/sishandball.php'
       - 'site/src/Model/SishandballModel.php'
       - 'site/models/hitlist.php'
@@ -24,6 +25,7 @@ on:
       - 'site/models/updsportsmanagement.php'
       - 'site/src/Model/UpdsportsmanagementModel.php'
       - 'site/models/imagehandler.php'
+      - 'site/src/Model/ImagehandlerModel.php'
       - 'site/models/sishandball.php'
       - 'site/src/Model/SishandballModel.php'
       - 'site/models/hitlist.php'
@@ -47,10 +49,11 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/predictionrules.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/imagehandler.php
           files=(
             site/models/predictionrules.php
             site/models/updsportsmanagement.php
-            site/models/imagehandler.php
+            site/src/Model/ImagehandlerModel.php
             site/models/sishandball.php
             site/models/hitlist.php
           )
@@ -64,10 +67,7 @@ jobs:
                   ;;
               esac
             fi
-            if [[ "$file" == site/models/imagehandler.php ]]; then
-              grep -Fq -- 'class_alias(' "$file"
-              grep -Fq -- 'throw new \RuntimeException' "$file"
-            elif [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
               if [[ ! -e "$file" ]]; then
                 client=${file%%/*}

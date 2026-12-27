@@ -14,8 +14,15 @@ namespace {
 
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
-    require $root . '/site/models/prediction.php';
-    require $root . '/site/models/prediction.php';
+    if (is_file($root . '/site/models/prediction.php')) {
+        throw new \RuntimeException('Historical prediction bridge should be retired.');
+    }
+    require_once $root . '/site/src/Legacy/LegacySiteModelAliases.php';
+    \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::register();
+    \Diddipoeler\Component\SportsManagement\Site\Legacy\LegacySiteModelAliases::register();
+    if (!class_exists('sportsmanagementModelPrediction')) {
+        throw new \RuntimeException('Historical prediction alias did not load.');
+    }
 
     if ((new \ReflectionClass('sportsmanagementModelPrediction'))->getName() !== PredictionModel::class) {
         throw new \RuntimeException('Historical class does not resolve to the native implementation.');

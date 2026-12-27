@@ -493,20 +493,20 @@ jobs:
                   assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.FINAL_FIELD_BRIDGE_DEPENDENCIES) <= retained
-              mvc_trial = builder.reviewed_special_mvc_bridge_trial(root)
+              mvc_trial = builder.reviewed_retired_special_mvc_bridges(root)
               assert len(mvc_trial) == 9, mvc_trial
               for path in mvc_trial:
-                  assert str(path) in original and str(path) in expected, path
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.SPECIAL_MVC_BRIDGE_DEPENDENCIES) <= retained
-              expected.difference_update(str(path) for path in mvc_trial)
-              site_special = builder.reviewed_site_special_runtime_trial(root)
+              site_special = builder.reviewed_retired_site_special_runtime(root)
               assert len(site_special) == 3, site_special
               for path in site_special:
-                  assert str(path) in original and str(path) in expected, path
+                  assert not (root / path).exists(), path
+                  assert str(path) not in original and str(path) not in expected, path
                   assert str(path) not in retained and str(path) not in cleanup, path
               assert set(builder.SITE_SPECIAL_RUNTIME_DEPENDENCIES) <= retained
-              expected.difference_update(str(path) for path in site_special)
               module_helpers = builder.reviewed_unused_module_helpers(root)
               assert len(module_helpers) == 23, module_helpers
               assert len(builder.NATIVE_MODULE_HELPER_TARGETS) == 22

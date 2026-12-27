@@ -5,7 +5,9 @@ on:
     branches: [joomla5-6]
     paths:
       - 'admin/controllers/matches.php'
+      - 'admin/src/Controller/MatchesController.php'
       - 'admin/controllers/projects.php'
+      - 'admin/src/Controller/ProjectsController.php'
       - 'admin/controllers/positions.php'
       - 'admin/src/Controller/PositionsController.php'
       - 'admin/controllers/divisions.php'
@@ -17,7 +19,9 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'admin/controllers/matches.php'
+      - 'admin/src/Controller/MatchesController.php'
       - 'admin/controllers/projects.php'
+      - 'admin/src/Controller/ProjectsController.php'
       - 'admin/controllers/positions.php'
       - 'admin/src/Controller/PositionsController.php'
       - 'admin/controllers/divisions.php'

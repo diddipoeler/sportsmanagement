@@ -10,6 +10,7 @@ on:
       - 'site/models/ical.php'
       - 'site/src/Model/IcalModel.php'
       - 'site/models/editteam.php'
+      - 'site/src/Model/EditteamModel.php'
       - 'site/models/playground.php'
       - 'site/src/Model/PlaygroundModel.php'
       - 'modules/mod_sportsmanagement_playgroundplan/tmpl/default.php'
@@ -24,6 +25,7 @@ on:
       - 'site/models/ical.php'
       - 'site/src/Model/IcalModel.php'
       - 'site/models/editteam.php'
+      - 'site/src/Model/EditteamModel.php'
       - 'site/models/playground.php'
       - 'site/src/Model/PlaygroundModel.php'
       - 'modules/mod_sportsmanagement_playgroundplan/tmpl/default.php'
@@ -48,9 +50,10 @@ jobs:
           set -euo pipefail
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/ical.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/playground.php
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editteam.php
           files=(
             site/src/Model/IcalModel.php
-            site/models/editteam.php
+            site/src/Model/EditteamModel.php
             site/src/Model/PlaygroundModel.php
             modules/mod_sportsmanagement_playgroundplan/tmpl/default.php
             modules/mod_sportsmanagement_top_tipper/tmpl/default.php
@@ -64,4 +67,3 @@ jobs:
             grep -Fq -- "\\defined('_JEXEC') or die;" "$file"
             ! grep -Fq -- 'Restricted access' "$file"
           done
-          ! grep -Fq -- '@version    4.24.00' site/models/editteam.php

@@ -9,6 +9,7 @@ on:
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/models/pagination.php'
+      - 'site/src/Pagination/JSMSportsmanagementPagination.php'
       - '.github/workflows/joomla5-6-ranking-helper-runtime-batch421.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'site/src/Legacy/Ranking/JSMRanking.php'
       - 'site/src/Legacy/Ranking/JSMRankingTeamClass.php'
       - 'site/models/pagination.php'
+      - 'site/src/Pagination/JSMSportsmanagementPagination.php'
       - '.github/workflows/joomla5-6-ranking-helper-runtime-batch421.yml'
 
 permissions:
@@ -37,7 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           test ! -e site/helpers/ranking.php
-          files=(site/src/Service/LegacyPresentationLoader.php site/src/Legacy/Ranking/JSMRanking.php site/src/Legacy/Ranking/JSMRankingTeamClass.php site/models/pagination.php)
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/pagination.php
+          files=(site/src/Service/LegacyPresentationLoader.php site/src/Legacy/Ranking/JSMRanking.php site/src/Legacy/Ranking/JSMRankingTeamClass.php site/src/Pagination/JSMSportsmanagementPagination.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -48,7 +51,3 @@ jobs:
           grep -Fq -- 'SportsManagementSiteApplicationResolver::resolve()' site/src/Legacy/Ranking/JSMRanking.php
           ! grep -Fq -- 'Factory::getApplication()' site/src/Legacy/Ranking/JSMRanking.php
           ! grep -Fq -- '$app->input' site/src/Legacy/Ranking/JSMRanking.php
-          grep -Fq -- 'is_file($nativeFile)' site/models/pagination.php
-          grep -Fq -- 'class_alias(NativePagination::class' site/models/pagination.php
-          grep -Fq -- 'throw new \RuntimeException' site/models/pagination.php
-          ! grep -Fq -- 'Restricted access' site/models/pagination.php

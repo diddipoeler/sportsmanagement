@@ -252,49 +252,61 @@ class OptionalFilesTest(unittest.TestCase):
             target.write_bytes(target.read_bytes() + b" ")
             self.assertEqual(BUILDER.reviewed_retired_final_field_bridges(root), set())
 
-    def test_special_mvc_bridge_trial(self):
-        paths = BUILDER.reviewed_special_mvc_bridge_trial(ROOT)
+    def test_retired_special_mvc_bridges(self):
+        paths = BUILDER.reviewed_retired_special_mvc_bridges(ROOT)
         self.assertEqual(len(paths), 9, paths)
+        self.assertTrue(all(not (ROOT / p).exists() for p in paths))
         self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
         self.assertEqual(set(BUILDER.SPECIAL_MVC_NATIVE_TARGETS), {str(p) for p in paths})
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in set(BUILDER.SPECIAL_MVC_BRIDGE_TRIAL) | set(BUILDER.SPECIAL_MVC_BRIDGE_DEPENDENCIES):
+            for name in set(BUILDER.SPECIAL_MVC_BRIDGE_DEPENDENCIES):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / name).read_bytes())
-            self.assertEqual(BUILDER.reviewed_special_mvc_bridge_trial(root), paths)
+            self.assertEqual(BUILDER.reviewed_retired_special_mvc_bridges(root), paths)
+            restored = root / "site/models/editclub.php"
+            restored.parent.mkdir(parents=True)
+            restored.write_text("<?php // custom model")
+            self.assertEqual(BUILDER.reviewed_retired_special_mvc_bridges(root), set())
+            restored.unlink()
             consumer = root / "site/custom.php"
             consumer.write_text("<?php require 'models/editclub.php';")
-            self.assertEqual(BUILDER.reviewed_special_mvc_bridge_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_special_mvc_bridges(root), set())
             consumer.write_text("<?php /* controllers.match */")
-            self.assertEqual(BUILDER.reviewed_special_mvc_bridge_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_special_mvc_bridges(root), set())
             consumer.unlink()
             target = root / "site/src/Legacy/LegacySiteModelAliases.php"
             target.write_bytes(target.read_bytes() + b" ")
-            self.assertEqual(BUILDER.reviewed_special_mvc_bridge_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_special_mvc_bridges(root), set())
 
-    def test_site_special_runtime_trial(self):
-        paths = BUILDER.reviewed_site_special_runtime_trial(ROOT)
+    def test_retired_site_special_runtime(self):
+        paths = BUILDER.reviewed_retired_site_special_runtime(ROOT)
         self.assertEqual(len(paths), 3, paths)
+        self.assertTrue(all(not (ROOT / p).exists() for p in paths))
         self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
         self.assertEqual(set(BUILDER.SITE_SPECIAL_RUNTIME_TARGETS), {str(p) for p in paths})
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in set(BUILDER.SITE_SPECIAL_RUNTIME_TRIAL) | set(BUILDER.SITE_SPECIAL_RUNTIME_DEPENDENCIES):
+            for name in set(BUILDER.SITE_SPECIAL_RUNTIME_DEPENDENCIES):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / name).read_bytes())
-            self.assertEqual(BUILDER.reviewed_site_special_runtime_trial(root), paths)
+            self.assertEqual(BUILDER.reviewed_retired_site_special_runtime(root), paths)
+            restored = root / "site/models/pagination.php"
+            restored.parent.mkdir(parents=True)
+            restored.write_text("<?php // custom pagination")
+            self.assertEqual(BUILDER.reviewed_retired_site_special_runtime(root), set())
+            restored.unlink()
             consumer = root / "site/custom.php"
             consumer.write_text("<?php require 'models/results.php';")
-            self.assertEqual(BUILDER.reviewed_site_special_runtime_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_site_special_runtime(root), set())
             consumer.write_text("<?php /* models.pagination */")
-            self.assertEqual(BUILDER.reviewed_site_special_runtime_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_site_special_runtime(root), set())
             consumer.unlink()
             target = root / "site/src/Legacy/LegacySiteModelAliases.php"
             target.write_bytes(target.read_bytes() + b" ")
-            self.assertEqual(BUILDER.reviewed_site_special_runtime_trial(root), set())
+            self.assertEqual(BUILDER.reviewed_retired_site_special_runtime(root), set())
 
     def test_unused_module_helpers_trial(self):
         paths = BUILDER.reviewed_unused_module_helpers(ROOT)

@@ -6,6 +6,7 @@ on:
       - joomla5-6
     paths:
       - 'site/models/editprojectteam.php'
+      - 'site/src/Model/EditprojectteamModel.php'
       - 'site/src/Service/SiteRouteSchema.php'
       - 'admin/src/Service/IndividualMatchGolfSetupService.php'
       - 'admin/src/Service/IndividualMatchRosterReadService.php'
@@ -21,6 +22,7 @@ on:
       - master
     paths:
       - 'site/models/editprojectteam.php'
+      - 'site/src/Model/EditprojectteamModel.php'
       - 'site/src/Service/SiteRouteSchema.php'
       - 'admin/src/Service/IndividualMatchGolfSetupService.php'
       - 'admin/src/Service/IndividualMatchRosterReadService.php'
@@ -43,8 +45,9 @@ jobs:
         run: |
           set -euo pipefail
 
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editprojectteam.php
           files=(
-            site/models/editprojectteam.php
+            site/src/Model/EditprojectteamModel.php
             site/src/Service/SiteRouteSchema.php
             admin/src/Service/IndividualMatchGolfSetupService.php
             admin/src/Service/IndividualMatchRosterReadService.php
@@ -62,7 +65,6 @@ jobs:
             grep -Eq '@license[[:space:]]+GNU General Public License version 2 or later; see LICENSE\.txt' "$file"
           done
 
-          grep -Fq 'SportsManagement native Editprojectteam model could not be loaded.' site/models/editprojectteam.php
           grep -Fq 'final class SiteRouteSchema' site/src/Service/SiteRouteSchema.php
 
           grep -Fq 'use Joomla\Database\ParameterType;' admin/src/Service/IndividualMatchGolfSetupService.php

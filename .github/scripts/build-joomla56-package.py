@@ -3555,9 +3555,9 @@ def reviewed_retired_final_field_bridges(root):
 
 
 
-# Trial the last standalone editor models and match/project controllers only
-# after the native, client-scoped alias registries have been extended.
-SPECIAL_MVC_BRIDGE_TRIAL = {
+# The last standalone editor models and match/project controllers passed
+# all four reduced Joomla installations (52079147171). Retain native aliases.
+SOURCE_RETIRED_SPECIAL_MVC_BRIDGES = {
     'site/models/editclub.php': '0a628f5efb86b1bf3e92a45bd38db83bd39565f767befbf7bb54421d0f8e1f61',
     'site/models/editperson.php': '439f58875f4e38cb2f6729bc2548451357c4880437f7d99d770d4ff0b11a5e40',
     'site/models/editprojectteam.php': '44ecfcad88146bc4de151b580c85a65c5201f79686b5b4ca2e7102331b328cc5',
@@ -3604,10 +3604,15 @@ SPECIAL_MVC_BRIDGE_DEPENDENCIES = {
 }
     
 
-def reviewed_special_mvc_bridge_trial(root):
-    """Omit unchanged forwarding files only with their native dependency chain."""
-    candidates = reviewed_retired_helpers(root, SPECIAL_MVC_BRIDGE_TRIAL)
-    if len(candidates) != len(SPECIAL_MVC_BRIDGE_TRIAL) or len(reviewed_retired_helpers(root, SPECIAL_MVC_BRIDGE_DEPENDENCIES)) != len(SPECIAL_MVC_BRIDGE_DEPENDENCIES):
+def reviewed_retired_special_mvc_bridges(root):
+    """Recognise reviewed source retirements, without deleting customized files."""
+    candidates = set()
+    for name, digest in SOURCE_RETIRED_SPECIAL_MVC_BRIDGES.items():
+        path = root / name
+        if path.is_symlink() or (path.exists() and not (path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest)):
+            return set()
+        candidates.add(PurePosixPath(name))
+    if len(reviewed_retired_helpers(root, SPECIAL_MVC_BRIDGE_DEPENDENCIES)) != len(SPECIAL_MVC_BRIDGE_DEPENDENCIES):
         return set()
     # Do not omit a file directly required by a first-party consumer. Native
     # class aliases are separate from physical path compatibility.
@@ -3627,10 +3632,11 @@ def reviewed_special_mvc_bridge_trial(root):
 
 
 
-# Three specialised site adapters with a native alias or explicit import
+# Three specialised site adapters passed all four reduced installations
+# (52079853724) with a native alias or explicit import
 # route. In particular pagination is not an MVC model; keep its historical
 # namespaced alias distinct from the ordinary global model alias registry.
-SITE_SPECIAL_RUNTIME_TRIAL = {
+SOURCE_RETIRED_SITE_SPECIAL_RUNTIME = {
     'site/models/results.php': '6a81ee71384dc29ebfa3b174db586e2302a431651095d74652f045ac358703fb',
     'site/models/prediction.php': '99e009acaece44df5687cc34d0cec2675d35e11953c6cd2dd584cb7b2d83b0b2',
     'site/models/pagination.php': '331fb495c6f16043d44c1e980eff00fb74bd43c39436aaba9b4dcd9fdc478fb6',
@@ -3658,10 +3664,15 @@ SITE_SPECIAL_RUNTIME_TARGETS = {
 }
 
 
-def reviewed_site_special_runtime_trial(root):
+def reviewed_retired_site_special_runtime(root):
     """Keep the former paths if custom copies or physical consumers exist."""
-    candidates = reviewed_retired_helpers(root, SITE_SPECIAL_RUNTIME_TRIAL)
-    if len(candidates) != len(SITE_SPECIAL_RUNTIME_TRIAL) or len(reviewed_retired_helpers(root, SITE_SPECIAL_RUNTIME_DEPENDENCIES)) != len(SITE_SPECIAL_RUNTIME_DEPENDENCIES):
+    candidates = set()
+    for name, digest in SOURCE_RETIRED_SITE_SPECIAL_RUNTIME.items():
+        path = root / name
+        if path.is_symlink() or (path.exists() and not (path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest)):
+            return set()
+        candidates.add(PurePosixPath(name))
+    if len(reviewed_retired_helpers(root, SITE_SPECIAL_RUNTIME_DEPENDENCIES)) != len(SITE_SPECIAL_RUNTIME_DEPENDENCIES):
         return set()
     physical = re.compile(r"models[/\\](?:results|prediction|pagination)\.php", re.I)
     dotted = re.compile(r"models\.(?:results|prediction|pagination)\b", re.I)
@@ -3945,9 +3956,9 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(admin_duplicate_trial)
     field_bridge_trial = reviewed_retired_final_field_bridges(root)
     redundant.update(field_bridge_trial)
-    special_mvc_trial = reviewed_special_mvc_bridge_trial(root) if prune_remaining_helper_bridges else set()
+    special_mvc_trial = reviewed_retired_special_mvc_bridges(root)
     redundant.update(special_mvc_trial)
-    site_special_trial = reviewed_site_special_runtime_trial(root) if prune_remaining_helper_bridges else set()
+    site_special_trial = reviewed_retired_site_special_runtime(root)
     redundant.update(site_special_trial)
     module_helper_trial = reviewed_unused_module_helpers(root) if prune_remaining_helper_bridges else set()
     redundant.update(module_helper_trial)

@@ -5,6 +5,7 @@ on:
     branches: [joomla5-6]
     paths:
       - 'site/models/editteam.php'
+      - 'site/src/Model/EditteamModel.php'
       - 'site/models/rosteralltime.php'
       - 'site/src/Model/RosteralltimeModel.php'
       - 'site/models/jltournamenttree.php'
@@ -14,6 +15,7 @@ on:
     branches: [joomla5-6, master]
     paths:
       - 'site/models/editteam.php'
+      - 'site/src/Model/EditteamModel.php'
       - 'site/models/rosteralltime.php'
       - 'site/src/Model/RosteralltimeModel.php'
       - 'site/models/jltournamenttree.php'
@@ -37,16 +39,14 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/jltournamenttree.php
           set -euo pipefail
+          python3 .github/tests/joomla56_legacy_bridge_contract.py site/models/editteam.php
           files=(
-            site/models/editteam.php
+            site/src/Model/EditteamModel.php
             site/models/rosteralltime.php
             site/models/jltournamenttree.php
           )
           for file in "${files[@]}"; do
-            if [[ "$file" == site/models/editteam.php ]]; then
-              grep -Fq -- 'class_alias(' "$file"
-              grep -Fq -- 'throw new \RuntimeException' "$file"
-            elif [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
+            if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ ]]; then
               python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
               if [[ ! -e "$file" ]]; then
                 client=${file%%/*}

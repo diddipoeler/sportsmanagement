@@ -1243,9 +1243,8 @@ jobs:
                       subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", target], check=True)
                   subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", target], check=True)
           PY
-      - name: Verify trial MVC bridge removal and native client-scoped aliases
+      - name: Verify retired MVC bridge removal and native client-scoped aliases
         env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
           SCENARIO: ${{ matrix.scenario }}
         run: |
           python3 - <<'PY'
@@ -1259,26 +1258,24 @@ jobs:
           spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
-          paths = builder.reviewed_special_mvc_bridge_trial(root)
+          paths = builder.reviewed_retired_special_mvc_bridges(root)
           assert len(paths) == 9, paths
-          reduced = os.environ["REDUCED"] == "true"
           aliases = {"Site": {}, "Administrator": {}}
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
               assert set(builder.SPECIAL_MVC_BRIDGE_DEPENDENCIES) <= names
               for path in paths:
-                  assert (str(path) in names) != reduced and str(path) not in cleanup, path
+                  assert not (root / path).exists() and str(path) not in names and str(path) not in cleanup, path
                   client = "Site" if path.parts[0] == "site" else "Administrator"
                   kind = "Model" if client == "Site" else "Controller"
                   target = Path(builder.SPECIAL_MVC_NATIVE_TARGETS[str(path)]).stem
                   aliases[client]["sportsmanagement" + kind + path.stem] = kind + chr(92) + target
                   base = "/var/www/html/" + ("administrator/" if client == "Administrator" else "") + "components/com_sportsmanagement/"
-                  if reduced:
-                      old = base + path.relative_to(path.parts[0]).as_posix()
-                      if os.environ["SCENARIO"] == "upgrade":
-                          subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", old], check=True)
-                      subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", old], check=True)
+                  old = base + path.relative_to(path.parts[0]).as_posix()
+                  if os.environ["SCENARIO"] == "upgrade":
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", old], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", old], check=True)
           php = r"""
           define('_JEXEC', 1);
           define('JPATH_SITE', '/var/www/html');
@@ -1295,7 +1292,7 @@ jobs:
           $prefix = 'Diddipoeler' . chr(92) . 'Component' . chr(92) . 'SportsManagement' . chr(92) . $argv[1] . chr(92);
           foreach (json_decode($argv[2], true, 512, JSON_THROW_ON_ERROR) as $alias => $target) {
               if (!class_exists($alias) || (new ReflectionClass($alias))->getName() !== $prefix . $target) {
-                  throw new RuntimeException('Native trial MVC alias failed: ' . $alias);
+                  throw new RuntimeException('Native retired MVC alias failed: ' . $alias);
               }
           }
           """
@@ -1304,7 +1301,6 @@ jobs:
           PY
       - name: Verify native results, prediction and pagination aliases without legacy files
         env:
-          REDUCED: ${{ inputs.reduced && 'true' || 'false' }}
           SCENARIO: ${{ matrix.scenario }}
         run: |
           python3 - <<'PY'
@@ -1318,21 +1314,19 @@ jobs:
           spec = importlib.util.spec_from_file_location("builder", root / ".github/scripts/build-joomla56-package.py")
           builder = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(builder)
-          paths = builder.reviewed_site_special_runtime_trial(root)
+          paths = builder.reviewed_retired_site_special_runtime(root)
           assert len(paths) == 3, paths
-          reduced = os.environ["REDUCED"] == "true"
           base = "/var/www/html/components/com_sportsmanagement/"
           with ZipFile("dist/com_sportsmanagement-joomla5-6.zip") as archive:
               names = set(archive.namelist())
               cleanup = json.loads(archive.read("jsm-legacy-cleanup.json"))
               assert set(builder.SITE_SPECIAL_RUNTIME_DEPENDENCIES) <= names
               for path in paths:
-                  assert (str(path) in names) != reduced and str(path) not in cleanup, path
-                  if reduced:
-                      old = base + path.relative_to("site").as_posix()
-                      if os.environ["SCENARIO"] == "upgrade":
-                          subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", old], check=True)
-                      subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", old], check=True)
+                  assert not (root / path).exists() and str(path) not in names and str(path) not in cleanup, path
+                  old = base + path.relative_to("site").as_posix()
+                  if os.environ["SCENARIO"] == "upgrade":
+                      subprocess.run(["docker", "exec", "jsm-joomla", "rm", "-f", "--", old], check=True)
+                  subprocess.run(["docker", "exec", "jsm-joomla", "test", "!", "-e", old], check=True)
           php = r"""
           define('_JEXEC', 1);
           define('JPATH_SITE', '/var/www/html');
