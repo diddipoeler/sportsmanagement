@@ -175,12 +175,14 @@ def package_sources(manifest, declared_only=False):
     """Select package roots; optional compact mode omits only undeclared companion packages.
 
     Keep the complete component trees because legacy runtime dependencies may
-    not be represented by the manifest. The default retains all companions.
+    not be represented by the manifest. The default retains Joomla module
+    and plugin companions. Community Builder add-ons are separate source-only
+    integrations, not Joomla manifest extensions or tested release assets.
     """
     sources = ["sportsmanagement.xml", "script.joomla56.php", "LICENSE.txt",
                "changelog.xml", "index.html", "admin", "site", "media"]
     if not declared_only:
-        return sources + ["modules", "plugins", "plugins_cb"]
+        return sources + ["modules", "plugins"]
     for tag in manifest.findall("modules/module"):
         if tag.get("client") != "administrator":
             sources.append("modules/" + str(relative_path(tag.get("module", ""))))
@@ -4148,6 +4150,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             unpacked_bytes = sum(info.file_size for info in infos)
             require(not any(PurePosixPath(name).parts[0] in (".github", "docs")
                             for name in names), "Development files leaked into package")
+            require(not any(PurePosixPath(name).parts[0] == "plugins_cb"
+                            for name in names), "Community Builder source leaked into Joomla installer")
             require(ET.fromstring(archive.read("sportsmanagement.xml")).tag == "extension",
                     "Invalid archived manifest")
         temporary.replace(output)
@@ -4186,7 +4190,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--declared-only", action="store_true",
-                        help="Omit undeclared standalone modules and Community Builder plugins; experimental")
+                        help="Omit undeclared standalone Joomla modules and plugins; experimental")
     parser.add_argument("--prune-legacy-metadata", action="store_true",
                         help="Compatibility option: identical legacy menu XML copies are omitted by default")
     parser.add_argument("--prune-admin-layouts", action="store_true",

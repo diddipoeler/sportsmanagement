@@ -1571,7 +1571,7 @@ class OptionalFilesTest(unittest.TestCase):
             })
             full = BUILDER.package_sources(manifest)
             self.assertEqual(BUILDER.omitted_companion_footprint(root, full), {
-                "modules": (0, 0), "plugins": (0, 0), "plugins_cb": (0, 0),
+                "modules": (0, 0), "plugins": (0, 0), "plugins_cb": (1, 8),
             })
 
     def test_undeclared_media(self):
@@ -1908,6 +1908,16 @@ class OptionalFilesTest(unittest.TestCase):
             names = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
             with contextlib.redirect_stdout(io.StringIO()):
                 audit.audit(root, names)
+                cb_example = "plugins_cb/plug_helloworld/helloworld.php"
+                cb_addon = "plugins_cb/plug_jsmuserreferee/jsmuserreferee.php"
+                with self.assertRaisesRegex(SystemExit, "Community Builder source in Joomla installer"):
+                    audit.audit(root, names | {cb_addon})
+                write(cb_addon, "optional separate integration")
+                audit.audit(root, names)
+                write(cb_example, "obsolete example")
+                with self.assertRaisesRegex(SystemExit, "Retired Community Builder example returned"):
+                    audit.audit(root, names)
+                shutil.rmtree(root / "plugins_cb/plug_helloworld")
                 retired_map = projectmap + "/dist/jquery.vmap.js"
                 with self.assertRaisesRegex(SystemExit, "Retired Project Map vector assets in installer"):
                     audit.audit(root, names | {retired_map})

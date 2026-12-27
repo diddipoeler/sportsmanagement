@@ -261,6 +261,16 @@ def audit(root, archive_names=None):
             errors.append(f"No {kind} manifests found in {directory}")
         print(f"{directory}: {native}/{total} manifests declare src and services and have a provider")
 
+    # Community Builder is a separate extension with its own plugin loader.
+    # Its historical source integrations must not enter Joomla installers.
+    cb_example = root / "plugins_cb/plug_helloworld"
+    if cb_example.exists() or cb_example.is_symlink():
+        errors.append("Retired Community Builder example returned")
+    if archive_names is not None and any(
+            name == "plugins_cb" or name.startswith("plugins_cb/")
+            for name in archive_names):
+        errors.append("Community Builder source in Joomla installer")
+
     # The native Google Calendar module renders server-side event data. The
     # obsolete FullCalendar distribution was not declared by its manifest.
     retired_calendar = "modules/mod_sportsmanagement_google_calendar/media/fullcalendar"

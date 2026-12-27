@@ -13,6 +13,7 @@
             <item>Migrate 30 bundled modules and eight plugins to native Joomla service providers and namespaced entry points.</item>
             <item>Replace reviewed historical MVC, layout and form forwarding files with native implementations; remove unchanged obsolete copies during upgrades.</item>
             <item>Retire all 23 reviewed historical module helper classes and use their native replacements.</item>
+            <item>Remove the obsolete Community Builder Hello World example and keep the two historical CB add-ons as separate, unverified source integrations outside Joomla installers.</item>
             <item>Remove the unused TOAST UI calendar font and image distribution; preserve the historical layout alias and native calendar rendering.</item>
             <item>Remove the unused legacy FullCalendar distribution and demo endpoints from the native Google Calendar module; retain the historical calendar layout as a native server-side template.</item>
             <item>Retire obsolete Project Map vector assets from new installers while preserving the native map layouts and leaving the old installed dist folder available for existing custom overrides.</item>

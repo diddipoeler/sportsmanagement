@@ -150,6 +150,8 @@ jobs:
           Backward compatibility bridges used by historical
           layouts and extension integrations remain where needed.
           These tests do not certify every extension view or older-version migration.
+          The historical Community Builder add-ons remain separate source-only
+          integrations; neither Joomla installer includes or tests them.
 
           The component.xml and modules.xml files are inactive Joomla update-feed
           candidates, not installers. Activate only after release approval and
