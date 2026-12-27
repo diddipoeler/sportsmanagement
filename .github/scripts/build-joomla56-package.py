@@ -3695,27 +3695,27 @@ def reviewed_retired_site_special_runtime(root):
 # The native module dispatchers no longer refer to these historical helper
 # implementations. Trial all 23 together, with the exact native providers,
 # manifests, dispatcher classes and helper targets preserved.
-# Four helpers completed the Joomla 5/6 reduced matrix (52080631897).
+# Nine helpers completed the Joomla 5/6 reduced matrix (52080631897).
 SOURCE_RETIRED_MODULE_HELPERS = {
     'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php': '87dedc5829b3275237a492eb0806a14bf7c04d6cd2d24c611381ae5482c7178f',
     'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php': 'fb5828922c5572b1571216577479d1e69a7e9c1fce04ca90c6cc8c43ec8d59d1',
     'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php': '9ebd618cc5f9cbfd591fba2d039a6d9c0653a3433abeb9e3e660a864cf0900c2',
     'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php': '2281ad1a67dd7d3734ea44a7395ea043a22fc55d8b11ca134907d2d7a35e6537',
+    'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php': 'f18097255d1b2b95e51c689b8e2115689812e8f82cee0dcfb351e54393591976',
+    'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php': 'ee40ace4b171b8f73bb2b6fcfbe758549c7ec1ceaf0c1064bd1e747320f58b98',
+    'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php': 'ed23316e08b1d9f79463448e5ee61e03b6f184eff0a921fff2ece1c610680b84',
+    'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php': 'b5c0800bd23c1f40fa224f5ed8686a3eb5e376aef3e1cc55f624a08b3e25b14c',
+    'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php': 'ed2f48e6e1a0ec6a1c2329c72cbaaf15ffdfef3f6ac28cedba1cc50b32160c9f',
 }
 UNUSED_MODULE_HELPER_TRIAL = {
     'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php': '73ccbbdb24c20510da1060c1c1b40d5e0dc8d174cda158846cda05b3894f2ebe',
     'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php': '57366ca42835d4634ff3e2e95a1e56b8f0f8b930e56d9b47e3f901c868b818b8',
     'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php': '64f5e09dc091507e8f93272b9ae7b3ee6167a1783b741715c11457c088ae27f9',
     'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php': '510f4aca5176df39e62293df8c48e3be5de3ffa887185e88e0cbef6a65110b21',
-    'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php': 'f18097255d1b2b95e51c689b8e2115689812e8f82cee0dcfb351e54393591976',
-    'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php': 'ee40ace4b171b8f73bb2b6fcfbe758549c7ec1ceaf0c1064bd1e747320f58b98',
     'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php': '95d947477d1903d37af0e58a53862c2a4556174f5e10f751bc0a79aeac61f9c4',
     'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php': 'b9d14ba819f9d6d8c352c22fc971208ccf5304bd9f591d376e559a953a1a1b6d',
-    'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php': 'ed23316e08b1d9f79463448e5ee61e03b6f184eff0a921fff2ece1c610680b84',
     'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php': 'a331dd25d9dd18d7079ff13b6145ff20c44655567d169dd7b4fa5f6479f03f25',
-    'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php': 'b5c0800bd23c1f40fa224f5ed8686a3eb5e376aef3e1cc55f624a08b3e25b14c',
     'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php': 'b02cf6b2c6a66cefd8562c8fb87d2c94d4ffb54b6fbd0d1516fcaf8afdac3fb2',
-    'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php': 'ed2f48e6e1a0ec6a1c2329c72cbaaf15ffdfef3f6ac28cedba1cc50b32160c9f',
     'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php': '23267b3b14a71f77daab836a2388363e97ca88752775555104bcee32753e2468',
     'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php': '224d0d0735afd517c883dec163fd1d97a4bf4bfc7e2f712f22fac341d29d7815',
     'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php': '09b68cb67a23169da9ce47f017418fdde8d8da89057662d36d0513dddc1cec8b',

@@ -50,6 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/season.php
 
           files=(
@@ -61,7 +62,7 @@ jobs:
             admin/src/Helper/ExtensionLanguageHelper.php
             admin/src/Helper/ExtendedFormHelper.php
             admin/src/Helper/PersonAgeHelper.php
-            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
             modules/mod_sportsmanagement_gcalendar/services/provider.php
             modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php

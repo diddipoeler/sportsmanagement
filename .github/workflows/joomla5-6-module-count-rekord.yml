@@ -33,12 +33,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
 
           files=(
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
-            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
             modules/mod_sportsmanagement_count_rekord/tmpl/default.php
           )
 
@@ -108,7 +109,6 @@ jobs:
 
           dispatcher = Path('modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php').read_text(encoding='utf-8')
-          facade = Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php').read_text(encoding='utf-8')
           provider = Path('modules/mod_sportsmanagement_count_rekord/services/provider.php').read_text(encoding='utf-8')
           if Path('modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php').exists():
               raise SystemExit('Retired module entry point reappeared')
@@ -120,8 +120,6 @@ jobs:
               'dispatcher helper factory': (dispatcher, "$this->getHelperFactory()"),
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve'),
               'helper database dependency': (helper, 'DatabaseInterface $fallbackDatabase'),
-              'facade database': (facade, 'Factory::getContainer()->get(DatabaseInterface::class)'),
-              'facade native helper': (facade, '(new CountRekordHelper())->getData($registry, $module, $database)'),
               'module provider dispatcher': (provider, 'ModuleDispatcherFactory'),
               'module provider helper': (provider, 'HelperFactory'),
           }
@@ -147,7 +145,6 @@ jobs:
           for path, text in {
               'dispatcher': dispatcher,
               'helper': helper,
-              'facade': facade,
           }.items():
               for needle in forbidden:
                   if needle in text:

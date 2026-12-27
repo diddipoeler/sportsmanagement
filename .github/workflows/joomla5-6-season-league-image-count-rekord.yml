@@ -21,12 +21,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
 
           files=(
             site/src/Controller/ImagehandlerController.php
             admin/src/Model/SeasonModel.php
             admin/src/Model/LeagueModel.php
-            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
             modules/mod_sportsmanagement_count_rekord/services/provider.php
             modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
@@ -65,8 +66,6 @@ jobs:
           count_entry=modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
           test ! -e "$count_entry"
           test ! -e "$count_entry"
-          count_bridge=modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
-          count_bridge_compatibility='modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
           count_provider=modules/mod_sportsmanagement_count_rekord/services/provider.php
           count_dispatcher=modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
           count_helper=modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
@@ -78,18 +77,15 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_dispatcher"
           ! grep -Fq '$this->getApplication()->getContainer()->get(DatabaseInterface::class)' "$count_dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$count_helper"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$count_bridge" "$count_bridge_compatibility"
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$count_bridge" "$count_bridge_compatibility"
-          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$count_bridge" "$count_bridge_compatibility"
 
           if grep -E -- 'Factory::getDbo\(|Factory::getDBO\(|JFactory::|JRequest::|JLoader::|jimport\(|sportsmanagementHelperRoute::' \
-            "$count_bridge" "$count_provider" "$count_dispatcher" "$count_helper" "$count_layout"; then
+            "$count_provider" "$count_dispatcher" "$count_helper" "$count_layout"; then
             echo 'Count record module regressed to a legacy Joomla runtime API' >&2
             exit 1
           fi
 
           if grep -E -- '\$[A-Za-z_][A-Za-z0-9_]*app[A-Za-z0-9_]*->getContainer\(|->getApplication\(\)->getContainer\(' \
-            "$count_bridge" "$count_dispatcher"; then
+            "$count_dispatcher"; then
             echo 'Count record module calls protected CMSApplication::getContainer().' >&2
             exit 1
           fi

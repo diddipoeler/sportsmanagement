@@ -20,6 +20,7 @@ on:
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch470.yml'
@@ -45,6 +46,7 @@ on:
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch470.yml'
@@ -73,6 +75,7 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/rivals/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teamstats/view.html.php
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/player/view.html.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php admin/models/fields/statstypelist.php
           files=(
@@ -80,7 +83,7 @@ jobs:
             site/src/View/Teamstats/HtmlView.php
             site/src/View/Rivals/HtmlView.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           )
 
@@ -106,8 +109,6 @@ jobs:
           done
 
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
-
           grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq -- 'instanceof DatabaseInterface' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
           grep -Fq -- 'Team Stats Ranking database service is unavailable.' modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php

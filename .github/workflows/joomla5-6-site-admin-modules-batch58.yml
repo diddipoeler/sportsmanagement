@@ -10,6 +10,7 @@ on:
       - 'admin/src/Field/FederationslistField.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch58.yml'
   pull_request:
     branches:
@@ -20,6 +21,7 @@ on:
       - 'admin/src/Field/FederationslistField.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch58.yml'
 
 jobs:
@@ -33,17 +35,18 @@ jobs:
           php-version: '8.3'
       - name: PHP syntax
         run: |
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php
           php -l site/src/Controller/UpdsportsmanagementController.php
           php -l admin/src/Field/FederationslistField.php
-          php -l modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+          php -l modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
       - name: Required migration metadata
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php
           files=(
             site/src/Controller/UpdsportsmanagementController.php
             admin/src/Field/FederationslistField.php
-            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
           )
           for file in "${files[@]}"; do
             grep -F '@version    5.6.0' "$file"
@@ -58,11 +61,10 @@ jobs:
           grep -F 'SportsManagement native Updsportsmanagement model could not be loaded.' site/src/Controller/UpdsportsmanagementController.php
           test ! -e modules/mod_sportsmanagement_count_rekord/helper.php
           grep -Fq "getHelper('CountRekordHelper')" modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class CountRekordCompatibilityHelper' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
       - name: Reject stale metadata
         run: |
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/federationslist.php
           ! grep -R '@version[[:space:]]\+4\.24' \
             site/src/Controller/UpdsportsmanagementController.php \
             admin/src/Field/FederationslistField.php \
-            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php

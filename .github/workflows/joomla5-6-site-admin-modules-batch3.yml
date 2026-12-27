@@ -24,6 +24,7 @@ on:
       - 'admin/src/Controller/ExtrafieldsController.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch3.yml'
   pull_request:
     branches: [master]
@@ -48,6 +49,7 @@ on:
       - 'admin/src/Controller/ExtrafieldsController.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch3.yml'
 
 jobs:
@@ -61,6 +63,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionranking.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionuser.php
@@ -76,7 +79,7 @@ jobs:
             admin/controllers/eventtypes.php
             admin/controllers/extrafield.php
             admin/controllers/extrafields.php
-            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -121,8 +124,6 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/eventtypes.php EventtypesController sportsmanagementControllereventtypes
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/extrafield.php ExtrafieldController sportsmanagementControllerextrafield
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/extrafields.php ExtrafieldsController sportsmanagementControllerextrafields
-          grep -Fq 'ClubiconsHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
-
           echo 'Joomla 5/6 site/admin/modules batch 3 contracts OK'
       - name: Verify retired module helper files and native dispatchers
         shell: bash

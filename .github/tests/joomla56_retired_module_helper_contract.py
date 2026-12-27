@@ -26,8 +26,15 @@ for old in sorted(selected):
     assert f"getHelper('{target}')" in d, module
     assert "ModuleDispatcherFactory" in p and "HelperFactory" in p, module
     assert "isClient('site')" in d and "getApplication()" in d, module
-    assert "Factory::getContainer()->get(DatabaseInterface::class)" in d, module
-    assert "SportsManagementDatabaseResolver::resolve(" in h, module
+    # Clubicons resolves the database inside its native helper; calendar and
+    # project map use the injected database directly rather than a selector.
+    database_owner = h if module == "mod_sportsmanagement_clubicons" else d
+    assert "Factory::getContainer()->get(DatabaseInterface::class)" in database_owner, module
+    if module in {"mod_sportsmanagement_gcalendar", "mod_sportsmanagement_projectmap"}:
+        assert "DatabaseInterface $db" in h, module
+        assert ("getCalendars(" if module.endswith("gcalendar") else "getMapData(") in h, module
+    else:
+        assert "SportsManagementDatabaseResolver::resolve(" in h, module
     assert "DatabaseInterface" in h and "public function getData(" in h, module
     for code in (h, d, p):
         assert not re.search(r"Factory::get(?:Dbo|DBO|Application|User)\(|JFactory::|JLoader::|jimport\(", code), module

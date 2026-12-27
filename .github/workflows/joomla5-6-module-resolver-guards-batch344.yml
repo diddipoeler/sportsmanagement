@@ -12,6 +12,7 @@ on:
       - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch344.yml'
@@ -26,6 +27,7 @@ on:
       - 'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - 'modules/mod_sportsmanagement_eventsranking/helper.php'
       - 'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-module-resolver-guards-batch344.yml'
@@ -46,9 +48,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
             modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
           )
           for file in "${files[@]}"; do

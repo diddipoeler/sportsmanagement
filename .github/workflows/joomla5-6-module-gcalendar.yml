@@ -34,11 +34,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           for file in \
             modules/mod_sportsmanagement_gcalendar/services/provider.php \
             modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php \
-            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php \
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php \
             modules/mod_sportsmanagement_gcalendar/tmpl/default.php; do
             test -f "$file"
             php -l "$file"
@@ -80,8 +81,6 @@ jobs:
 
           dispatcher = Path('modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php').read_text(encoding='utf-8')
-          facade = Path('modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php').read_text(encoding='utf-8')
-          compatibility = Path('modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php').read_text(encoding='utf-8')
           provider = Path('modules/mod_sportsmanagement_gcalendar/services/provider.php').read_text(encoding='utf-8')
           template = Path('modules/mod_sportsmanagement_gcalendar/tmpl/default.php').read_text(encoding='utf-8')
           script = Path('modules/mod_sportsmanagement_gcalendar/js/gcalendar.js').read_text(encoding='utf-8')
@@ -95,8 +94,6 @@ jobs:
               'dispatcher script options': (dispatcher, 'addScriptOptions('),
               'native helper application': (helper, 'CMSApplicationInterface $app'),
               'native helper database injection': (helper, 'DatabaseInterface $db'),
-              'compatibility facade site resolver': (compatibility, 'SportsManagementSiteApplicationResolver::resolve()'),
-              'compatibility facade database container': (compatibility, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'provider dispatcher': (provider, 'ModuleDispatcherFactory'),
               'provider helper': (provider, 'HelperFactory'),
               'native calendar root': (template, 'data-jsm-gcalendar'),
@@ -122,8 +119,6 @@ jobs:
           for name, text in {
               'dispatcher': dispatcher,
               'native helper': helper,
-              'compatibility facade': facade,
-              'compatibility helper': compatibility,
               'template': template,
           }.items():
               for needle in forbidden:

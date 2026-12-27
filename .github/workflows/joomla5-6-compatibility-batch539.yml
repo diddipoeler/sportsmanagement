@@ -12,6 +12,7 @@ on:
       - 'admin/src/Model/MatchrefereeModel.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch539.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -24,6 +25,7 @@ on:
       - 'admin/src/Model/MatchrefereeModel.php'
       - 'modules/mod_sportsmanagement_playground_ticker/helper.php'
       - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch539.yml'
 
 permissions:
@@ -42,12 +44,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
 
           files=(
             admin/models/seasonteamperson.php
             admin/models/matchstaff.php
             admin/models/matchreferee.php
-            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -83,8 +86,6 @@ jobs:
           grep -Fq -- 'is_file($file)' admin/src/Legacy/LegacyModelAliases.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/matchstaff.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/matchreferee.php
-          grep -Fq -- '$params instanceof Registry ? $params : new Registry((array) $params)' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
-          grep -Fq -- '(new PlaygroundTickerHelper())->getData($registry, $app, $database)' modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
       - name: Verify retired module helpers and native dispatchers
         shell: bash
         run: |

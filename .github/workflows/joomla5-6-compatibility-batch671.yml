@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/AjaxModel.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch671.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/Model/AjaxModel.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch671.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
 
           files=(
             admin/src/Model/PlayerModel.php
             site/src/Model/AjaxModel.php
-            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,13 +71,6 @@ jobs:
           if 'return $this->siteApplication()->getInput()->getInt(' not in ajax:
               raise SystemExit('AjaxModel database selector bypasses centralized application access')
 
-          helper = Path('modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php').read_text()
-          if 'private static function joomlaDatabase(): DatabaseInterface' not in helper:
-              raise SystemExit('CountRekord legacy Joomla DB helper is missing')
-          if '$database ??= self::joomlaDatabase();' not in helper:
-              raise SystemExit('CountRekord legacy helper does not use centralized DB access')
-          if helper.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('CountRekord legacy helper should have exactly one Joomla DB container access')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

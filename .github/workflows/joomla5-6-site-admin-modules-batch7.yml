@@ -25,6 +25,7 @@ on:
       - 'admin/src/Controller/PositionsController.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch7.yml'
   pull_request:
@@ -51,6 +52,7 @@ on:
       - 'admin/src/Controller/PositionsController.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php'
       - 'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch7.yml'
 
@@ -65,6 +67,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/updsportsmanagement.php
 
           files=(
@@ -77,7 +80,7 @@ jobs:
             admin/controllers/playgrounds.php
             admin/controllers/position.php
             admin/controllers/positions.php
-            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -116,7 +119,6 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/position.php PositionController sportsmanagementControllerposition
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/positions.php PositionsController sportsmanagementControllerpositions
           grep -Fq "'updsportsmanagement' => 'UpdsportsmanagementController'" site/src/Legacy/LegacySiteControllerAliases.php
-          grep -Fq 'GcalendarHelper' modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_gcalendar/services/provider.php
 

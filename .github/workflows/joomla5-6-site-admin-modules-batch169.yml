@@ -9,6 +9,7 @@ on:
       - 'admin/src/View/Sportsmanagement/HtmlView.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch169.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'admin/src/View/Sportsmanagement/HtmlView.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch169.yml'
 
 permissions:
@@ -37,10 +39,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           files=(
             site/src/View/Player/HtmlView.php
             admin/src/View/Sportsmanagement/HtmlView.php
-            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
           )
           for file in "${files[@]}"; do
             php -l "$file"
@@ -65,11 +68,7 @@ jobs:
           ! grep -Fq -- 'Joomla\\CMS\\Uri\\Uri' admin/src/View/Sportsmanagement/HtmlView.php
           grep -Fq -- 'administrator/components/com_sportsmanagement/assets/css/jlextusericons.css' admin/src/View/Sportsmanagement/HtmlView.php
 
-          grep -Fq -- 'self::siteApplication()' modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
-          grep -Fq -- "if (!\$app->isClient('site'))" modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
           grep -Fq -- "if (!\$app instanceof SiteApplication || !\$app->isClient('site'))" site/src/Service/SportsManagementSiteApplicationResolver.php
-          grep -Fq -- 'SportsManagement ProjectMap legacy helper requires the Joomla site application.' modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
-
           echo 'Joomla 5/6 batch 169 contracts OK.'
       - name: Verify retired module helpers and native dispatchers
         shell: bash

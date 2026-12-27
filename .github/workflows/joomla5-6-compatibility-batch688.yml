@@ -9,6 +9,7 @@ on:
       - 'site/src/View/Editmatch/HtmlView.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch688.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'site/src/View/Editmatch/HtmlView.php'
       - 'modules/mod_sportsmanagement_gcalendar/helper.php'
       - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch688.yml'
 
 permissions:
@@ -37,12 +39,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
 
           files=(
             admin/src/Service/SportsManagementMVCFactory.php
             site/src/View/SportsManagementHtmlView.php
             site/src/View/Editmatch/HtmlView.php
-            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php
+            modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -83,19 +86,6 @@ jobs:
           if 'private static function joomlaDatabase()' in editmatch:
               raise SystemExit('Editmatch view still duplicates the base Joomla DB helper')
 
-          gcalendar = Path('modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php').read_text()
-          if 'private static function siteApplication(): CMSApplicationInterface' not in gcalendar:
-              raise SystemExit('GCalendar legacy site application helper is missing')
-          if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in gcalendar:
-              raise SystemExit('GCalendar legacy Joomla DB helper is missing')
-          if '$app = self::siteApplication();' not in gcalendar:
-              raise SystemExit('GCalendar legacy helper bypasses centralized site application access')
-          if '$database = self::joomlaDatabase($database);' not in gcalendar:
-              raise SystemExit('GCalendar legacy helper bypasses centralized Joomla DB access')
-          if gcalendar.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('GCalendar should resolve the site application only in its helper')
-          if gcalendar.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('GCalendar should have exactly one Joomla DB container access')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

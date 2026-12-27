@@ -11,6 +11,7 @@ on:
       - 'admin/src/Model/SeasonteamModel.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch463.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -22,6 +23,7 @@ on:
       - 'admin/src/Model/SeasonteamModel.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch463.yml'
 
 permissions:
@@ -40,11 +42,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/models/seasonteam.php
           files=(
             site/models/rosteralltime.php
             admin/models/seasonteam.php
-            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
           )
           for file in "${files[@]}"; do
             if [[ "$file" =~ ^(admin/(models|controllers|tables)|site/models)/[a-zA-Z0-9]+\.php$ && ! -e "$file" ]]; then
@@ -85,5 +88,3 @@ jobs:
 
           test ! -e modules/mod_sportsmanagement_clubicons/helper.php
           grep -Fq "getHelper('ClubiconsHelper')" modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class ClubiconsCompatibilityHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
-          grep -Fq -- 'final class ClubiconsCompatibilityHelper' modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php

@@ -25,6 +25,7 @@ on:
       - 'admin/src/Controller/ProjectteamsController.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch4.yml'
   pull_request:
@@ -51,6 +52,7 @@ on:
       - 'admin/src/Controller/ProjectteamsController.php'
       - 'modules/mod_sportsmanagement_count_rekord/helper.php'
       - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php'
       - 'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml'
       - '.github/workflows/joomla5-6-site-admin-modules-batch4.yml'
 
@@ -65,6 +67,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/results.php
 
           files=(
@@ -77,7 +80,7 @@ jobs:
             admin/controllers/projectreferees.php
             admin/controllers/projectteam.php
             admin/controllers/projectteams.php
-            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
+            modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -122,7 +125,6 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/projectreferees.php ProjectrefereesController sportsmanagementControllerprojectreferees
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/projectteam.php ProjectteamController sportsmanagementControllerprojectteam
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/projectteams.php ProjectteamsController sportsmanagementControllerprojectteams
-          grep -Fq 'CountRekordHelper' modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.php
           grep -Fq 'ModuleDispatcherFactory' modules/mod_sportsmanagement_count_rekord/services/provider.php
 

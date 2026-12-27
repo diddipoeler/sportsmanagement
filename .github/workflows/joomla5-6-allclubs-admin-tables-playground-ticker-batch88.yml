@@ -50,6 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/club.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/division.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/eventtype.php
@@ -121,8 +122,6 @@ jobs:
           provider='modules/mod_sportsmanagement_playground_ticker/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
-          legacy_helper_compatibility='modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php'
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
           grep -Fq 'HelperFactory' "$provider"
@@ -135,8 +134,6 @@ jobs:
           grep -Fq "getInput()->get('cfg_which_database', 0, 'raw')" "$helper"
           grep -Fq 'private function databaseSelector(' "$helper"
           grep -Fq '$raw === 0 || $raw === 1 ? $raw : null' "$helper"
-          grep -Fq 'Factory::getContainer()' "$legacy_helper" "$legacy_helper_compatibility"
-          grep -Fq 'new PlaygroundTickerHelper()' "$legacy_helper" "$legacy_helper_compatibility"
       - name: Verify retired module helpers and native dispatchers
         shell: bash
         run: |

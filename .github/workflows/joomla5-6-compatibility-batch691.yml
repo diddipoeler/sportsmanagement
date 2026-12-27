@@ -8,6 +8,7 @@ on:
       - 'site/sportsmanagement.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch691.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/sportsmanagement.php'
       - 'modules/mod_sportsmanagement_clubicons/helper.php'
       - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch691.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
 
           files=(
             admin/src/Extension/SportsManagementComponent.php
             site/sportsmanagement.php
-            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php
+            modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,13 +71,6 @@ jobs:
           if entry.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Legacy site entry should resolve the site application only in its closure')
 
-          clubicons = Path('modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php').read_text()
-          if 'private static function siteApplication(): CMSApplicationInterface' not in clubicons:
-              raise SystemExit('Clubicons legacy site application helper is missing')
-          if '$app = self::siteApplication();' not in clubicons:
-              raise SystemExit('Clubicons legacy helper bypasses centralized site application access')
-          if clubicons.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('Clubicons should resolve the site application only in its helper')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

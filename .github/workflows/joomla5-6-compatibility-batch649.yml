@@ -9,6 +9,7 @@ on:
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch649.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_projectmap/helper.php'
       - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch649.yml'
 
 permissions:
@@ -37,11 +39,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
 
           files=(
             admin/src/Model/MatchLegacyModel.php
             site/src/Model/NextmatchModel.php
-            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php
+            modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -71,13 +74,6 @@ jobs:
           if '$team->team_slug =' not in segment or '$team->projectteam_slug =' not in segment:
               raise SystemExit('Nextmatch project-team slugs are not built in PHP')
 
-          projectmap = Path('modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php').read_text()
-          if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in projectmap:
-              raise SystemExit('ProjectMap database helper is missing')
-          if '$database = self::joomlaDatabase($database);' not in projectmap:
-              raise SystemExit('ProjectMap helper does not use centralized DB fallback')
-          if projectmap.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('ProjectMap helper should have exactly one Joomla DB container fallback')
           PY
       - name: Verify retired module helpers and native dispatchers
         shell: bash

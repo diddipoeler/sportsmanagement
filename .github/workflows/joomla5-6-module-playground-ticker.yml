@@ -30,12 +30,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
 
           files=(
             modules/mod_sportsmanagement_playground_ticker/services/provider.php
             modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
-            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php
+            modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php
             modules/mod_sportsmanagement_playground_ticker/tmpl/default.php
           )
 
@@ -65,7 +66,6 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/PlaygroundTickerHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'src/Helper/PlaygroundTickerCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -80,8 +80,6 @@ jobs:
               'application-aware helper': (helper, 'CMSApplicationInterface $app'),
               'injected fallback database': (helper, 'DatabaseInterface $fallbackDatabase'),
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve('),
-              'facade site application resolver': (facade, 'SportsManagementSiteApplicationResolver::resolve()'),
-              'facade public database container': (facade, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'bootstrap 5 carousel markup': (template, 'data-bs-ride="carousel"'),
           }
           for name, (text, needle) in expected.items():
@@ -101,7 +99,6 @@ jobs:
           for name, text in {
               'dispatcher': dispatcher,
               'helper': helper,
-              'compatibility facade': facade,
               'template': template,
           }.items():
               for needle in forbidden:

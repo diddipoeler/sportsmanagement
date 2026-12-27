@@ -43,23 +43,23 @@ namespace {
 
     $modules = [
         'google_calendar' => ['GoogleCalendar', 'GoogleCalendarCompatibilityHelper', ['ModJSMGoogleCalendarHelper', 'ModGoogleCalendarHelper']],
-        'gcalendar' => ['Gcalendar', 'GcalendarCompatibilityHelper', ['sportsmanagementModGCalendarHelper']],
+        'gcalendar' => ['Gcalendar', 'GcalendarHelper', ['sportsmanagementModGCalendarHelper']],
         'rquotes' => ['Rquotes', 'RquotesCompatibilityHelper', ['modRquotesHelper']],
-        'clubicons' => ['Clubicons', 'ClubiconsCompatibilityHelper', ['modJSMClubiconsHelper']],
-        'count_rekord' => ['CountRekord', 'CountRekordCompatibilityHelper', ['modJSMStatistikRekordHelper']],
+        'clubicons' => ['Clubicons', 'ClubiconsHelper', ['modJSMClubiconsHelper']],
+        'count_rekord' => ['CountRekord', 'CountRekordHelper', ['modJSMStatistikRekordHelper']],
         'new_project' => ['NewProject', 'NewProjectHelper', ['modJSMNewProjectHelper']],
         'randomplayer' => ['RandomPlayer', 'RandomPlayerCompatibilityHelper', ['modJSMRandomplayerHelper']],
         'trainingsdata' => ['TrainingsData', 'TrainingsDataHelper', ['modJSMTrainingsData']],
         'teamstatistics_counter' => ['TeamStatisticsCounter', 'TeamStatisticsCounterHelper', ['modJSMTeamStatisticsCounter']],
         'club_birthday' => ['ClubBirthday', 'ClubBirthdayCompatibilityHelper', ['modSportsmanagementClubBirthdayHelper']],
         'eventsranking' => ['EventsRanking', 'EventsRankingCompatibilityHelper', ['modSMEventsrankingHelper']],
-        'playground_ticker' => ['PlaygroundTicker', 'PlaygroundTickerCompatibilityHelper', ['modJSMPlaygroundTicker', 'modJSMPlaygroundTickerHelper', 'ModSportsmanagementPlaygroundTickerHelper']],
+        'playground_ticker' => ['PlaygroundTicker', 'PlaygroundTickerHelper', ['modJSMPlaygroundTicker', 'modJSMPlaygroundTickerHelper', 'ModSportsmanagementPlaygroundTickerHelper']],
         'uefawertung' => ['UefaWertung', 'UefaWertungHelper', ['modJSMUefaWERTUNG']],
         'act_season' => ['ActSeason', 'ActSeasonCompatibilityHelper', ['modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper']],
         'birthday' => ['Birthday', 'BirthdayCompatibilityHelper', ['modSportsmanagementBirthdayHelper']],
         'firstleagueoverview' => ['FirstLeagueOverview', 'FirstLeagueOverviewCompatibilityHelper', ['modjsmfirstleagueoverview']],
         'playgroundplan' => ['PlaygroundPlan', 'PlaygroundPlanCompatibilityHelper', ['modSportsmanagementPlaygroundplanHelper']],
-        'projectmap' => ['ProjectMap', 'ProjectMapCompatibilityHelper', ['modJSMprojectmaphelper']],
+        'projectmap' => ['ProjectMap', 'ProjectMapHelper', ['modJSMprojectmaphelper']],
         'ranking' => ['Ranking', 'RankingCompatibilityHelper', ['modJSMRankingHelper']],
         'sports_type_statistics' => ['SportsTypeStatistics', 'SportsTypeStatisticsCompatibilityHelper', ['modJSMSportsHelper']],
         'teamplayers' => ['TeamPlayers', 'TeamPlayersCompatibilityHelper', ['modSportsmanagementTeamPlayersHelper']],
@@ -106,21 +106,21 @@ namespace {
 
     // Retained facades keep historical shapes; retired modules verify the native instance API.
     $publicContracts = [
-        'modJSMClubiconsHelper' => ['__construct' => [false, false]],
-        'modJSMStatistikRekordHelper' => ['getData' => [true, false]],
+        'modJSMClubiconsHelper' => ['getData' => [false, false]],
+        'modJSMStatistikRekordHelper' => ['getData' => [false, false]],
         'modJSMNewProjectHelper' => ['getData' => [false, false]],
         'modJSMRandomplayerHelper' => ['getData' => [true, true]],
         'modJSMTrainingsData' => ['getData' => [false, false]],
         'modJSMTeamStatisticsCounter' => ['getData' => [false, false]],
         'modSportsmanagementClubBirthdayHelper' => ['getData' => [true, false], 'jsm_birthday_sort' => [true, false]],
         'modSMEventsrankingHelper' => ['getData' => [true, true], 'getLogo' => [true, false], 'getTeamLink' => [true, false], 'printName' => [true, false], 'getEventIcon' => [true, false]],
-        'modJSMPlaygroundTicker' => ['getData' => [true, false], 'getEstadios_Proyecto' => [true, false]],
+        'modJSMPlaygroundTicker' => ['getData' => [false, false]],
         'modJSMUefaWERTUNG' => ['getData' => [false, false]],
         'modJSMActSeasonHelper' => ['getData' => [true, false], 'getDataFederation' => [true, false], 'getDataCcountryFederation' => [true, false]],
         'modSportsmanagementBirthdayHelper' => ['getData' => [true, false]],
         'modjsmfirstleagueoverview' => ['getData' => [true, false], 'getfederations' => [true, false]],
         'modSportsmanagementPlaygroundplanHelper' => ['getData' => [true, true], 'getTeams' => [true, false], 'getTeamLogo' => [true, false]],
-        'modJSMprojectmaphelper' => ['getmain_settings' => [true, false], 'getData' => [true, false], 'createregions' => [true, false], 'createstate_specific' => [true, false]],
+        'modJSMprojectmaphelper' => ['getData' => [false, false]],
         'modJSMRankingHelper' => ['getData' => [true, true], 'getShrinkedDataAroundOneTeam' => [true, false], 'getCountGames' => [true, false], 'getColValue' => [true, false], 'getLogo' => [true, false], 'getTeamLink' => [true, false]],
         'modJSMSportsHelper' => ['getData' => [true, true]],
         'modSportsmanagementTeamPlayersHelper' => ['getData' => [true, true], 'getPlayerLink' => [true, false], 'getPlayerLinkAndFlag' => [true, false], 'getPlayerMinsPlayed' => [true, false]],
@@ -141,7 +141,7 @@ namespace {
     if ($calendar->nextEvents(5) !== []) {
         throw new \RuntimeException('Malformed credentials reached the native Google Calendar transport.');
     }
-    if (!(new \ReflectionMethod($nativeByAlias['sportsmanagementModGCalendarHelper'], 'getCalendars'))->isStatic()
+    if ((new \ReflectionMethod($nativeByAlias['sportsmanagementModGCalendarHelper'], 'getCalendars'))->isStatic()
         || !(new \ReflectionMethod($nativeByAlias['modRquotesHelper'], 'getRandomRquote'))->isStatic()) {
         throw new \RuntimeException('Historical static module API changed.');
     }
