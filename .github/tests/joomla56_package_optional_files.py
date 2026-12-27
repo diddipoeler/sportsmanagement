@@ -350,6 +350,36 @@ class OptionalFilesTest(unittest.TestCase):
         manifest.remove(manifest.find("modules"))
         self.assertEqual(BUILDER.reviewed_module_cleanup_inventory(ROOT, reviewed, manifest), {})
 
+    def test_candidate_update_sites_and_cleanup_use_archived_manifest(self):
+        manifest = ET.parse(ROOT / "sportsmanagement.xml").getroot()
+        replacements = BUILDER.candidate_update_manifests(ROOT, manifest, {})
+        self.assertIn(PurePosixPath("sportsmanagement.xml"), replacements)
+        self.assertEqual(len(replacements), 38)
+        for path, data in replacements.items():
+            source = (ROOT / path).read_bytes()
+            original = ET.fromstring(source)
+            rewritten = ET.fromstring(data)
+            for before, after in zip(original.findall("updateservers/server"),
+                                     rewritten.findall("updateservers/server")):
+                self.assertEqual(after.text, BUILDER.CANDIDATE_UPDATE_FEED)
+                self.assertEqual(before.attrib, after.attrib)
+                after.text = before.text
+            self.assertEqual(ET.tostring(original), ET.tostring(rewritten))
+        reviewed = BUILDER.reviewed_unused_module_helpers(ROOT)
+        inventory = BUILDER.reviewed_module_cleanup_inventory(ROOT, reviewed, manifest, replacements)
+        self.assertEqual(len(inventory), 22)
+        for module, entry in inventory.items():
+            path = PurePosixPath("modules") / module / (module + ".xml")
+            data = replacements.get(path, (ROOT / path).read_bytes())
+            self.assertEqual(entry["required"][module + ".xml"], hashlib.sha256(data).hexdigest())
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "sportsmanagement.xml"
+            path.write_text("<extension><updateservers><server type='extension'>"
+                            "https://unrelated.example/update.xml</server></updateservers></extension>")
+            with self.assertRaisesRegex(ValueError, "Unexpected candidate update site"):
+                BUILDER.candidate_update_manifests(root, ET.parse(path).getroot(), {})
+
     def test_retired_final_admin_form_asset_and_field_paths(self):
         forms = BUILDER.reviewed_final_admin_form_trial(ROOT)
         field = BUILDER.reviewed_final_field_alias_trial(ROOT)
@@ -684,6 +714,10 @@ class OptionalFilesTest(unittest.TestCase):
                         target.write_bytes((ROOT / source).read_bytes())
                     else:
                         self.assertIn(str(source), BUILDER.SOURCE_RETIRED_NATIVE_BRIDGES)
+            feed = root / "package/updates/inactive.xml"
+            feed.parent.mkdir(parents=True)
+            feed.write_bytes((ROOT / "package/updates/inactive.xml").read_bytes())
+            candidate_replacements = BUILDER.candidate_update_manifests(root, manifest, replacements)
             for name, options in (("standard", {}), ("compact", {"declared_only": True}),
                                   ("compat", {"prune_native_entrypoints": True})):
                 output = root / (name + ".zip")
@@ -694,7 +728,7 @@ class OptionalFilesTest(unittest.TestCase):
                         self.assertNotIn(str(path), archive.namelist())
                         self.assertNotIn(str(path), cleanup)
                         self.assertEqual((root / path).is_file(), (ROOT / path).is_file())
-                    for path, data in replacements.items():
+                    for path, data in candidate_replacements.items():
                         self.assertEqual(archive.read(str(path)), data)
                         self.assertEqual((root / path).read_bytes(), (ROOT / path).read_bytes())
             self.assertEqual((root / "standard.zip").read_bytes(),
@@ -705,7 +739,9 @@ class OptionalFilesTest(unittest.TestCase):
             with ZipFile(root / "custom.zip") as archive:
                 self.assertEqual(archive.read(str(custom)), b"<?php echo 'custom';")
                 xml = custom.with_suffix(".xml")
-                self.assertEqual(archive.read(str(xml)), (ROOT / xml).read_bytes())
+                custom_replacements = BUILDER.candidate_update_manifests(root, manifest, {})
+                self.assertEqual(archive.read(str(xml)), custom_replacements[xml])
+                self.assertEqual((root / xml).read_bytes(), (ROOT / xml).read_bytes())
             # A user-restored, changed formerly retired entry must not be silently pruned.
             restored = PurePosixPath('plugins/jsm_search/search_sportsmanagement.php')
             (root / restored).write_bytes(b"<?php // custom entry")

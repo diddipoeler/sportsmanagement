@@ -102,6 +102,61 @@ def validate_archived_manifest_files(manifest, names):
         require(path.as_posix() in names, f"Bundled manifest missing from ZIP: {path}")
 
 
+# Development candidates must not advertise source archives as updater ZIPs.
+# The historical public feeds stay untouched; the explicit empty feed can
+# be superseded by independently approved component/package update feeds.
+CANDIDATE_UPDATE_FEED = (
+    "https://raw.githubusercontent.com/diddipoeler/sportsmanagement/"
+    "joomla5-6/package/updates/inactive.xml"
+)
+
+
+def candidate_update_manifests(root, manifest, native_manifests):
+    """Retarget only JSM-owned bundled manifest update sites in installer bytes."""
+    replacements = dict(native_manifests)
+    paths = [PurePosixPath("sportsmanagement.xml")]
+    for tag in manifest.findall("modules/module") + manifest.findall("plugins/plugin"):
+        if tag.tag == "module":
+            name = tag.get("module", "")
+            base = "admin/modules" if tag.get("client") == "administrator" else "modules"
+            element = name
+        else:
+            name = tag.get("plugin", "")
+            base = "plugins"
+            element = tag.get("element", name)
+        paths.append(PurePosixPath(base) / relative_path(name) / (str(relative_path(element)) + ".xml"))
+    for path in paths:
+        data = replacements.get(path, (root / path).read_bytes())
+        extension = ET.fromstring(data)
+        servers = extension.findall("updateservers/server")
+        originals = set()
+        for server in servers:
+            url = (server.text or "").strip()
+            require(server.get("type") == "extension"
+                    and (url == CANDIDATE_UPDATE_FEED or re.fullmatch(
+                        r"https://raw[.]githubusercontent[.]com/diddipoeler/sportsmanagement/"
+                        r"(?:master|joomla5-6)/(?:[A-Za-z0-9_/-]+/)?update-server[.]xml", url)),
+                    f"Unexpected candidate update site in {path}: {url}")
+            originals.add(url)
+        if not originals:
+            continue
+        for url in sorted(originals):
+            if url != CANDIDATE_UPDATE_FEED:
+                data = data.replace(url.encode("ascii"), CANDIDATE_UPDATE_FEED.encode("ascii"))
+        rewritten = ET.fromstring(data)
+        require(len(rewritten.findall("updateservers/server")) == len(servers)
+                and all((server.text or "").strip() == CANDIDATE_UPDATE_FEED
+                        for server in rewritten.findall("updateservers/server")),
+                f"Candidate update site rewrite failed: {path}")
+        replacements[path] = data
+    if any(ET.fromstring(data).find("updateservers/server") is not None
+           for path, data in replacements.items() if path in paths):
+        inactive = ET.parse(root / "package/updates/inactive.xml").getroot()
+        require(inactive.tag == "updates" and len(inactive) == 0,
+                "Candidate update feed must be empty")
+    return replacements
+
+
 def package_sources(manifest, declared_only=False):
     """Select package roots; optional compact mode omits only undeclared companion packages.
 
@@ -3880,7 +3935,7 @@ def reviewed_unused_module_helpers(root):
     return candidates
 
 
-def reviewed_module_cleanup_inventory(root, reviewed, manifest):
+def reviewed_module_cleanup_inventory(root, reviewed, manifest, archive_manifests=None):
     """Build a separate upgrade inventory only for declared, retired module helpers."""
     declared = {m.get("module") for m in manifest.findall("modules/module")
                 if m.get("client", "site") == "site"}
@@ -3896,6 +3951,8 @@ def reviewed_module_cleanup_inventory(root, reviewed, manifest):
         for file in (module + ".xml", "services/provider.php", "src/Dispatcher/Dispatcher.php",
                      "src/Helper/" + NATIVE_MODULE_HELPER_TARGETS[module] + ".php"):
             required[file] = UNUSED_MODULE_HELPER_DEPENDENCIES[str(base / file)]
+            if file == module + ".xml" and archive_manifests and base / file in archive_manifests:
+                required[file] = hashlib.sha256(archive_manifests[base / file]).hexdigest()
         entry = inventory.setdefault(module, {"required": required, "retired": {}})
         entry["retired"][str(path.relative_to(base))] = digest
     return inventory
@@ -3993,6 +4050,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     if not prune_remaining_helper_bridges:
         module_helper_trial &= {PurePosixPath(path) for path in SOURCE_RETIRED_MODULE_HELPERS}
     redundant.update(module_helper_trial)
+    native_manifests = candidate_update_manifests(root, manifest, native_manifests)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -4013,7 +4071,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             cleanup.update(source_retired_cleanup_inventory(root))
             archive.writestr(info, json.dumps(cleanup, sort_keys=True),
                              compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
-            module_cleanup = reviewed_module_cleanup_inventory(root, module_helper_trial, manifest)
+            module_cleanup = reviewed_module_cleanup_inventory(root, module_helper_trial, manifest, native_manifests)
             if module_cleanup:
                 cleanup_script = root / "package/modules/legacy-cleanup.php"
                 require(cleanup_script.is_file(), "Missing reviewed module cleanup runner")
