@@ -35,7 +35,7 @@ def inventory(root):
     report = {path: "regular" if path in entries | standard else "reduced"
               for path in sorted(entries | extended) if (root / path).is_file()}
 
-    for path in (builder.reviewed_special_mvc_bridge_trial(root) | builder.reviewed_site_special_runtime_trial(root)):
+    for path in (builder.reviewed_special_mvc_bridge_trial(root) | builder.reviewed_site_special_runtime_trial(root) | builder.reviewed_unused_module_helpers(root)):
         report[path] = "reduced"
 
     # Every candidate below is already guarded by the standard installer

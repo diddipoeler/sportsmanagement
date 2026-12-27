@@ -3680,6 +3680,187 @@ def reviewed_site_special_runtime_trial(root):
     return candidates
 
 
+
+# The native module dispatchers no longer refer to these historical helper
+# implementations. Trial all 23 together, with the exact native providers,
+# manifests, dispatcher classes and helper targets preserved.
+UNUSED_MODULE_HELPER_TRIAL = {
+    'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php': '73ccbbdb24c20510da1060c1c1b40d5e0dc8d174cda158846cda05b3894f2ebe',
+    'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php': '57366ca42835d4634ff3e2e95a1e56b8f0f8b930e56d9b47e3f901c868b818b8',
+    'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php': '64f5e09dc091507e8f93272b9ae7b3ee6167a1783b741715c11457c088ae27f9',
+    'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php': '510f4aca5176df39e62293df8c48e3be5de3ffa887185e88e0cbef6a65110b21',
+    'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsCompatibilityHelper.php': 'f18097255d1b2b95e51c689b8e2115689812e8f82cee0dcfb351e54393591976',
+    'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php': 'ee40ace4b171b8f73bb2b6fcfbe758549c7ec1ceaf0c1064bd1e747320f58b98',
+    'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php': '95d947477d1903d37af0e58a53862c2a4556174f5e10f751bc0a79aeac61f9c4',
+    'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php': 'b9d14ba819f9d6d8c352c22fc971208ccf5304bd9f591d376e559a953a1a1b6d',
+    'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php': 'ed23316e08b1d9f79463448e5ee61e03b6f184eff0a921fff2ece1c610680b84',
+    'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarCompatibilityHelper.php': 'a331dd25d9dd18d7079ff13b6145ff20c44655567d169dd7b4fa5f6479f03f25',
+    'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php': '87dedc5829b3275237a492eb0806a14bf7c04d6cd2d24c611381ae5482c7178f',
+    'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerCompatibilityHelper.php': 'b5c0800bd23c1f40fa224f5ed8686a3eb5e376aef3e1cc55f624a08b3e25b14c',
+    'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php': 'b02cf6b2c6a66cefd8562c8fb87d2c94d4ffb54b6fbd0d1516fcaf8afdac3fb2',
+    'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php': 'ed2f48e6e1a0ec6a1c2329c72cbaaf15ffdfef3f6ac28cedba1cc50b32160c9f',
+    'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php': '23267b3b14a71f77daab836a2388363e97ca88752775555104bcee32753e2468',
+    'modules/mod_sportsmanagement_ranking/src/Helper/RankingCompatibilityHelper.php': '224d0d0735afd517c883dec163fd1d97a4bf4bfc7e2f712f22fac341d29d7815',
+    'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php': '09b68cb67a23169da9ce47f017418fdde8d8da89057662d36d0513dddc1cec8b',
+    'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php': '0169a0d36e68bc600bc3d96522bc8593417e004365c100e91b0b2ff8f73f5fa0',
+    'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php': '51c91ed1171d1f27e0abe7c3a615a32c7a0ce4ae8f36263c340f96b5dfb5794d',
+    'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php': 'fb5828922c5572b1571216577479d1e69a7e9c1fce04ca90c6cc8c43ec8d59d1',
+    'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php': '7038e98f09e2eb158487384fd08ab918c224d691ec69bc1c91739c5d5b831963',
+    'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php': '9ebd618cc5f9cbfd591fba2d039a6d9c0653a3433abeb9e3e660a864cf0900c2',
+    'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungCompatibilityHelper.php': '2281ad1a67dd7d3734ea44a7395ea043a22fc55d8b11ca134907d2d7a35e6537',
+}
+NATIVE_MODULE_HELPER_TARGETS = {
+    'mod_sportsmanagement_act_season': 'ActSeasonHelper',
+    'mod_sportsmanagement_birthday': 'BirthdayHelper',
+    'mod_sportsmanagement_club_birthday': 'ClubBirthdayHelper',
+    'mod_sportsmanagement_clubicons': 'ClubiconsHelper',
+    'mod_sportsmanagement_count_rekord': 'CountRekordHelper',
+    'mod_sportsmanagement_eventsranking': 'EventsRankingHelper',
+    'mod_sportsmanagement_firstleagueoverview': 'FirstLeagueOverviewHelper',
+    'mod_sportsmanagement_gcalendar': 'GcalendarHelper',
+    'mod_sportsmanagement_google_calendar': 'GoogleCalendarHelper',
+    'mod_sportsmanagement_new_project': 'NewProjectHelper',
+    'mod_sportsmanagement_playground_ticker': 'PlaygroundTickerHelper',
+    'mod_sportsmanagement_playgroundplan': 'PlaygroundPlanHelper',
+    'mod_sportsmanagement_projectmap': 'ProjectMapHelper',
+    'mod_sportsmanagement_randomplayer': 'RandomPlayerHelper',
+    'mod_sportsmanagement_ranking': 'RankingHelper',
+    'mod_sportsmanagement_rquotes': 'RquotesHelper',
+    'mod_sportsmanagement_sports_type_statistics': 'SportsTypeStatisticsHelper',
+    'mod_sportsmanagement_teamplayers': 'TeamPlayersHelper',
+    'mod_sportsmanagement_teamstatistics_counter': 'TeamStatisticsCounterHelper',
+    'mod_sportsmanagement_teamstats_ranking': 'TeamStatsRankingHelper',
+    'mod_sportsmanagement_trainingsdata': 'TrainingsDataHelper',
+    'mod_sportsmanagement_uefawertung': 'UefaWertungHelper',
+}
+UNUSED_MODULE_HELPER_DEPENDENCIES = {
+    'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml': '2913d6a474c0c2714dd6a0b9dd5b336dd84feebfa406b71a0d6338d2483aac95',
+    'modules/mod_sportsmanagement_act_season/services/provider.php': 'dd3c338b6dbe11c8fff26e0218593d8ff70781a1171360dd8346317fc99ad49e',
+    'modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php': 'b46306509e7685ea9aab39d3dfe154b50926a9272223de6bae1f3c4989400a97',
+    'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php': '63a28fc14e720bc6be3815cbe9e87fce68eaa50324221e43f4d44bffabb826bf',
+    'modules/mod_sportsmanagement_birthday/mod_sportsmanagement_birthday.xml': '7169b1a5abe9090848da9d06c18c158bd2dd13a4a13254502be56b50a5d48f61',
+    'modules/mod_sportsmanagement_birthday/services/provider.php': 'ef298be78c1db585b2cbf8991ef516b6e28366ef6cadf4656ffa87012b94e3c0',
+    'modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php': 'bf33c51b1ddb4d6b7bb57a250810fbf774dc8c3c153aab86646d31519b13d302',
+    'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php': '5cfce606445419e331e900907e8ade6250e30dbdddb6e60a69aa4a63a1362c77',
+    'modules/mod_sportsmanagement_club_birthday/mod_sportsmanagement_club_birthday.xml': '25a24d2b2dfda590471bf57244e338502b3a09c92ed3ec8efe2f94f7b01d8754',
+    'modules/mod_sportsmanagement_club_birthday/services/provider.php': '60e2d1c8d0c32cf0873bb90fb576f4e2ab2f4c30dae01e0a16d896808039ae17',
+    'modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php': 'ca22afc4ecf026097c2f29b103ae3fd38bd98a4ef5963384e86a83c0b9d55be7',
+    'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php': '8de2726014b2712fcaad539046114da4c0a96950d678ff09deaf2115888788a5',
+    'modules/mod_sportsmanagement_clubicons/mod_sportsmanagement_clubicons.xml': '19767a424ae5cbf2b7d0a13c933c959a8bec7b8181b388aeb1ccebd42bed2788',
+    'modules/mod_sportsmanagement_clubicons/services/provider.php': '875489c35def248e638008034220a7acb4f63aace7075cbfed8af2e3eac490f5',
+    'modules/mod_sportsmanagement_clubicons/src/Dispatcher/Dispatcher.php': '1225c318ea3f85bef3c4bdfc1a0784a2bb8d88c85d6c9417f41de83be834226d',
+    'modules/mod_sportsmanagement_clubicons/src/Helper/ClubiconsHelper.php': '8d78d824d88c9b84ec76ed96f57363d76082f66f13ff5ae83ea9700a719be2bc',
+    'modules/mod_sportsmanagement_count_rekord/mod_sportsmanagement_count_rekord.xml': '85d8f4ec2cfc7956e467675226c7f25bce8dc131ddc5ba78eaafe1b0cd3156da',
+    'modules/mod_sportsmanagement_count_rekord/services/provider.php': '936b62719f431aacc8b2f72a6a933be3d3c60226afc4766fa51dc5cd69cc3801',
+    'modules/mod_sportsmanagement_count_rekord/src/Dispatcher/Dispatcher.php': '30ef1448275c1f34ff49adde9dde7a08399860b43c6dabde74258b726ec4adf6',
+    'modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordHelper.php': '9557a196e80014862c576888385d83949ef50811a1079a995251fb8085676586',
+    'modules/mod_sportsmanagement_eventsranking/mod_sportsmanagement_eventsranking.xml': '380d6454c33ce0ed78aed698136cddc237a25f4de2640136077da38cb5665f26',
+    'modules/mod_sportsmanagement_eventsranking/services/provider.php': '97fde3dee583ce859b3e9f19e83fdb3bafc03f468f40a8a04fb41d65b10275c9',
+    'modules/mod_sportsmanagement_eventsranking/src/Dispatcher/Dispatcher.php': '013864ad1f9cba0248ceafc6396c130d13a68dd8397e106b097dcb826e1a2a83',
+    'modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingHelper.php': '050279a2054bdaa737f06af66f989d96c8bf7df9e43aa4c355d4e32c102a8108',
+    'modules/mod_sportsmanagement_firstleagueoverview/mod_sportsmanagement_firstleagueoverview.xml': 'bf38442b2644acf44429df25f4a7fefef884d975a0763f45c4009c82b3a6d2eb',
+    'modules/mod_sportsmanagement_firstleagueoverview/services/provider.php': 'a1905104f77d6357473c4010662719eaf7c366f4b5aa883df9afd6abe38423c9',
+    'modules/mod_sportsmanagement_firstleagueoverview/src/Dispatcher/Dispatcher.php': '9b805de53e17dbc5571586edcdfaa476a1103d9f1e29fb2a82cb3e729b7d8abb',
+    'modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewHelper.php': '91bbd2504f606c97c3e875249d80bcb8e75b02dfe7db50be603263c6c1616f64',
+    'modules/mod_sportsmanagement_gcalendar/mod_sportsmanagement_gcalendar.xml': '4d25b662ac078edf1d6413e9e9297107906af13a766dc6c1f4c1d8cd7b6afbcc',
+    'modules/mod_sportsmanagement_gcalendar/services/provider.php': '28bff98110281751a02432846bd485acd8678819ad0deba14157ff9f97f80c36',
+    'modules/mod_sportsmanagement_gcalendar/src/Dispatcher/Dispatcher.php': 'b955e7c5f2d548dd9d63a837fdb2cfcacf5109de97ba29aa36cd24cf8ff38d12',
+    'modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarHelper.php': '3fecb0b6c8c03b758bae1d54c3a7830d87935be9e7b1ebd8e35da648e62567ff',
+    'modules/mod_sportsmanagement_google_calendar/mod_sportsmanagement_google_calendar.xml': 'f771002b1c6a44ea54a1748f76f766e589770b84f367d50056b950b7b4bee110',
+    'modules/mod_sportsmanagement_google_calendar/services/provider.php': '8772e4ff8cc50b54dff782dba5e172f5dd04ac0398577a9b0910cc177092d26c',
+    'modules/mod_sportsmanagement_google_calendar/src/Dispatcher/Dispatcher.php': 'c2eeb841bc8b9d099df3a5b1817dfac2ef4e4a405f50a70c4af3924be95ae488',
+    'modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php': '240b3465a20afb790132f245cc5ec509058a2fb9fc026d8296303bf794a5c5b8',
+    'modules/mod_sportsmanagement_new_project/mod_sportsmanagement_new_project.xml': 'f33881b4c9e40fe2f921a4e1b00ff3c40b444cfe97bec2c4cb0b39f373a71d1f',
+    'modules/mod_sportsmanagement_new_project/services/provider.php': '0181d5ae07405288efc198e817a187b2ac224f8b24bef30f120a04858e584d31',
+    'modules/mod_sportsmanagement_new_project/src/Dispatcher/Dispatcher.php': '92498473b840126780164beed9d4fa4212b5bcd274169c3a48d717ed9b631b40',
+    'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php': 'a2c3ab404003f72a4b9f4d18e3256735cc9946a4f3dd248447c48bb1d8c8e1ab',
+    'modules/mod_sportsmanagement_playground_ticker/mod_sportsmanagement_playground_ticker.xml': '7206a9992290c98e77fef9f2fce0acf21e171f8776e6edb303c43d28d6ba5cf0',
+    'modules/mod_sportsmanagement_playground_ticker/services/provider.php': 'd608101d43e65d7be8a042be111acb924b79e463a077bb79b42cf22b7931017a',
+    'modules/mod_sportsmanagement_playground_ticker/src/Dispatcher/Dispatcher.php': '5118e421e7e539f122471349c1a368543bbf9530e4745962f6acd9e51c0f9de0',
+    'modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php': '0e49c4b8d410f86de3d55cf2887545fb629a2007c1738e8516d46264cc8c596b',
+    'modules/mod_sportsmanagement_playgroundplan/mod_sportsmanagement_playgroundplan.xml': 'cfccf8e4cca20aab9bd1f9e6806b086a9ff3c8cce4e3333b580c3ff990080e4b',
+    'modules/mod_sportsmanagement_playgroundplan/services/provider.php': '105705a25b5742874f427d55771e9b2b5657cca12ed5d95b04abcde8acad028a',
+    'modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php': '3481bf7a3d103d47c3276923dbb426f0e4c867bcc63869fa0b47ccd33e57126e',
+    'modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php': 'ecdba418c9b1f862bad0504b34857fcbcdcfad94838fed190713f3094f98ef00',
+    'modules/mod_sportsmanagement_projectmap/mod_sportsmanagement_projectmap.xml': 'a22257a38de8478813e84711b859b208e6f9dd09c9e94f0d5dec31d714ca13cf',
+    'modules/mod_sportsmanagement_projectmap/services/provider.php': '4f75235f054eb9ca9355718d5e9310f627e0f0fb82e6f4833e87088eded6c0f0',
+    'modules/mod_sportsmanagement_projectmap/src/Dispatcher/Dispatcher.php': '824fa2f5e2ddbb77e6b733f3db0311bc0c6d0dff4e0af6f464dba74f97513a78',
+    'modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapHelper.php': '89dd8b34a74bcc41ea01a879e907726c72c0f71f08e7a9cd62f70849354b863d',
+    'modules/mod_sportsmanagement_randomplayer/mod_sportsmanagement_randomplayer.xml': 'a559b35c20e3757ee05ad91d7442667cc08a36d65844c599ffc6212cbe3a6446',
+    'modules/mod_sportsmanagement_randomplayer/services/provider.php': '59bc8d698eaa691349ce3872b083a48c59ff5dd4463de2fd36caacefdaac2c48',
+    'modules/mod_sportsmanagement_randomplayer/src/Dispatcher/Dispatcher.php': '407557d99ee691381f0d5a700ba80a68ebba2815b775d2aa2fb9e87425303efe',
+    'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php': 'd0f15f663be9dac540cbab62f707fd397cd94b78c5f99bec4eacf047032b080d',
+    'modules/mod_sportsmanagement_ranking/mod_sportsmanagement_ranking.xml': '2dd197e5928b4b159eed8bd5a1a0755bee11c1ac72a5ad504cc2ff0f46c33b36',
+    'modules/mod_sportsmanagement_ranking/services/provider.php': '1f283a77f1d06fdfe2628541fc7e4f953d537b9df00828ac5e1adb837ba54129',
+    'modules/mod_sportsmanagement_ranking/src/Dispatcher/Dispatcher.php': '62308854b2ec13bd9131d926a21a06e70d1b3877036fbd699ebdb1ce784c6dde',
+    'modules/mod_sportsmanagement_ranking/src/Helper/RankingHelper.php': '69faf8c5b96f60db45516bbad475d906d1da9ad4134f802732796e72502dc6d8',
+    'modules/mod_sportsmanagement_rquotes/mod_sportsmanagement_rquotes.xml': '08347f18f9c7c2f08896f963a9ac957c99bf035bb763933d62dce8eaf978eb01',
+    'modules/mod_sportsmanagement_rquotes/services/provider.php': '66cedb982485a19c538ecf1f9954dd1a174269273e58de868a8f6cdc80765659',
+    'modules/mod_sportsmanagement_rquotes/src/Dispatcher/Dispatcher.php': '2438c94a4724b2a56dbe42b7e39d6f2309538a14e6aebd9772baadee115d4fb7',
+    'modules/mod_sportsmanagement_rquotes/src/Helper/RquotesHelper.php': '4a4e772f19c8b1c6c9ea70c133e05f1186820a936b5b1aea8d97877c1ffb3c3d',
+    'modules/mod_sportsmanagement_sports_type_statistics/mod_sportsmanagement_sports_type_statistics.xml': '8f717622c2b2a0ab3f31effa86d1d68cdce25335e2d7bef1c3c61352ce91bf57',
+    'modules/mod_sportsmanagement_sports_type_statistics/services/provider.php': 'c46d6c7bbe90aa8227edb184845541c861034504cf713b3b6d5ede514af7da45',
+    'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php': '42718b9d99dab83db565c590104b35498dfd63ef39a7ad6c87308d960ae5b841',
+    'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php': 'd333e8b287263f463de102dd0d0bce2b72c911440087d83c6231c802a6c5ac79',
+    'modules/mod_sportsmanagement_teamplayers/mod_sportsmanagement_teamplayers.xml': '21a8e1f814fd9c8d66d6554dc93c7c9ca874fd5eb4b333e329f282eb0517f7dd',
+    'modules/mod_sportsmanagement_teamplayers/services/provider.php': 'cd6336ae79e03cb992ce8f1ddc81792942b5bd0dceb1b51ac2d8b1b4b8bfae19',
+    'modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php': '4b18aaad87eed3ce5b1468a1acc75df9c2015530b80d2a6b601a256b3ae917ce',
+    'modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersHelper.php': '7e056e43b4dfac31334fe1ddc17075cad05b9eb74bb8eb01ff0281b04775b2dc',
+    'modules/mod_sportsmanagement_teamstatistics_counter/mod_sportsmanagement_teamstatistics_counter.xml': '0bdcfe547522605b5b973177940ba1a06f2e04e318a1b7debbd8840f075780e7',
+    'modules/mod_sportsmanagement_teamstatistics_counter/services/provider.php': '7b7501871bd68c5b5adf2bee7011108410dc9e6c9e30a9e372ea5cf325a8eb30',
+    'modules/mod_sportsmanagement_teamstatistics_counter/src/Dispatcher/Dispatcher.php': '4ee41816f1f2fb95c49c7813bcb97402feee457070b5d405127f92195de3c9ca',
+    'modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php': 'adba76c348482d3f1a94063fe8fc436c9b7ecf1d1a64f19207a046eab397b47d',
+    'modules/mod_sportsmanagement_teamstats_ranking/mod_sportsmanagement_teamstats_ranking.xml': 'ea5fac5d5eadec9c2b6f8c1d858e389e191cd464d9bf7f69f094db9ad9caee51',
+    'modules/mod_sportsmanagement_teamstats_ranking/services/provider.php': '31632305c48913983f84ef6eb35cc47c63542689f65f8fadda3886ec65f1cd74',
+    'modules/mod_sportsmanagement_teamstats_ranking/src/Dispatcher/Dispatcher.php': '4f50fa7d580bdf54cba31ca26ac81b437c68a833a2c6ecf0a315fa0ce47d2202',
+    'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php': '40ac8b3776f54cbdbc33f7f78da5824bc7230a86a737daf753698eddc7aa81a1',
+    'modules/mod_sportsmanagement_trainingsdata/mod_sportsmanagement_trainingsdata.xml': '8c3992db62a3a7cb7e0331afd6d374fc00e30d60386091452e2bbbb542fff142',
+    'modules/mod_sportsmanagement_trainingsdata/services/provider.php': '2bb05d14c3b36ef31b655be982e949d76d8cb5d95754e2cc70075efdfbd5e2fe',
+    'modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php': '2c7bec8edbca7bd60022004e85d55903a18b4827730dd05ec6b0ef3ef804f463',
+    'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php': '1dbbb9f81844a1e7a5b5869ba31d6f47c60cf3a5ed5f63ca62ba7ba7d18ad523',
+    'modules/mod_sportsmanagement_uefawertung/mod_sportsmanagement_uefawertung.xml': 'ef1d48904ae4c184e5f6d2cb81edddb9823f014a15c96a6907124d6d59346728',
+    'modules/mod_sportsmanagement_uefawertung/services/provider.php': 'cadd68902896763cad269168a92e883c82efc5c441c9cba84c49fe0767ba5a4f',
+    'modules/mod_sportsmanagement_uefawertung/src/Dispatcher/Dispatcher.php': 'a1176376e7d68c3cb4994f584258fd9f7a6ad189c033211ea7a31bf168e5102b',
+    'modules/mod_sportsmanagement_uefawertung/src/Helper/UefaWertungHelper.php': '58da08c56e75cb6ceca3932174f5eeae61b4a7abd3d331c60183c9f7be472fa4',
+}
+
+
+def reviewed_unused_module_helpers(root):
+    """Fail closed on changed files, missing native targets or legacy consumers."""
+    candidates = reviewed_retired_helpers(root, UNUSED_MODULE_HELPER_TRIAL)
+    if len(candidates) != len(UNUSED_MODULE_HELPER_TRIAL) or len(reviewed_retired_helpers(root, UNUSED_MODULE_HELPER_DEPENDENCIES)) != len(UNUSED_MODULE_HELPER_DEPENDENCIES):
+        return set()
+    for module, helper in NATIVE_MODULE_HELPER_TARGETS.items():
+        base = root / "modules" / module
+        try:
+            manifest = ET.parse(base / (module + ".xml")).getroot()
+        except (ET.ParseError, OSError):
+            return set()
+        files = manifest.find("files")
+        namespace = manifest.find("namespace")
+        if files is None or namespace is None or namespace.get("path") != "src":
+            return set()
+        if not any(n.tag == "folder" and (n.text or "").strip() == "services" and n.get("module") == module for n in files):
+            return set()
+        if not any(n.tag == "folder" and (n.text or "").strip() == "src" for n in files):
+            return set()
+        if any(n.tag == "filename" and (n.text or "").strip().endswith("CompatibilityHelper.php") for n in files):
+            return set()
+        dispatcher = (base / "src/Dispatcher/Dispatcher.php").read_text(encoding="utf-8")
+        if f"getHelper('{helper}')" not in dispatcher:
+            return set()
+    pattern = re.compile(r"\b(?:" + "|".join(re.escape(path.stem) for path in sorted(candidates)) + r")\b", re.I)
+    for folder in ("admin", "site", "modules", "plugins", "plugins_cb"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix.lower() not in {".php", ".xml", ".js", ".json", ".ini", ".html"} or path.is_symlink() or not path.is_file():
+                continue
+            if PurePosixPath(path.relative_to(root).as_posix()) in candidates:
+                continue
+            if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
+                return set()
+    return candidates
+
+
 def build(root, output, declared_only=False, prune_legacy_metadata=False,
           prune_admin_layouts=False, prune_pdf_readmes=False, prune_site_layouts=False,
           prune_retired_installer=False, prune_retired_import_helpers=False,
@@ -3768,6 +3949,8 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
     redundant.update(special_mvc_trial)
     site_special_trial = reviewed_site_special_runtime_trial(root) if prune_remaining_helper_bridges else set()
     redundant.update(site_special_trial)
+    module_helper_trial = reviewed_unused_module_helpers(root) if prune_remaining_helper_bridges else set()
+    redundant.update(module_helper_trial)
     sources = package_sources(manifest, declared_only)
     omitted_count = omitted_bytes = 0
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -3816,7 +3999,7 @@ def build(root, output, declared_only=False, prune_legacy_metadata=False,
             for manifest_path, expected in native_manifests.items():
                 require(archive.read(manifest_path.as_posix()) == expected,
                         f"Native manifest was not applied: {manifest_path}")
-            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial | field_bridge_trial | special_mvc_trial | site_special_trial),
+            require(not any(path.as_posix() in names for path in native_entries | experimental_entries | library_entries | helper_entries | platform_entries | form_entries | form_revision_entries | final_form_trial | legacy_runtime_trial | admin_duplicate_trial | field_bridge_trial | special_mvc_trial | site_special_trial | module_helper_trial),
                     "Reviewed legacy entry point leaked into ZIP")
             require("sportsmanagement.xml" in names, "Missing root manifest")
             require("script.joomla56.php" in names, "Missing root installer")
@@ -3888,7 +4071,7 @@ def main():
     parser.add_argument("--prune-native-helper-bridges", action="store_true",
                         help="Compatibility option: reviewed native helper bridges are now omitted by default")
     parser.add_argument("--prune-remaining-helper-bridges", action="store_true",
-                        help="Experimental: omit reviewed native MVC bridges")
+                        help="Experimental: omit reviewed native MVC and unused module helper bridges")
     args = parser.parse_args()
     build(args.root.resolve(), args.output.resolve(), args.declared_only, args.prune_legacy_metadata,
           args.prune_admin_layouts, args.prune_pdf_readmes, args.prune_site_layouts, args.prune_retired_installer,

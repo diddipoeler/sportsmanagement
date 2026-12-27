@@ -296,6 +296,26 @@ class OptionalFilesTest(unittest.TestCase):
             target.write_bytes(target.read_bytes() + b" ")
             self.assertEqual(BUILDER.reviewed_site_special_runtime_trial(root), set())
 
+    def test_unused_module_helpers_trial(self):
+        paths = BUILDER.reviewed_unused_module_helpers(ROOT)
+        self.assertEqual(len(paths), 23, paths)
+        self.assertEqual(len(BUILDER.NATIVE_MODULE_HELPER_TARGETS), 22)
+        self.assertFalse({str(p) for p in paths} & BUILDER.source_retired_cleanup_inventory(ROOT).keys())
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in set(BUILDER.UNUSED_MODULE_HELPER_TRIAL) | set(BUILDER.UNUSED_MODULE_HELPER_DEPENDENCIES):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / name).read_bytes())
+            self.assertEqual(BUILDER.reviewed_unused_module_helpers(root), paths)
+            consumer = root / "modules/custom.php"
+            consumer.write_text("<?php ClubiconsCompatibilityHelper::getData();")
+            self.assertEqual(BUILDER.reviewed_unused_module_helpers(root), set())
+            consumer.unlink()
+            target = root / "modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php"
+            target.write_bytes(target.read_bytes() + b" ")
+            self.assertEqual(BUILDER.reviewed_unused_module_helpers(root), set())
+
     def test_retired_final_admin_form_asset_and_field_paths(self):
         forms = BUILDER.reviewed_final_admin_form_trial(ROOT)
         field = BUILDER.reviewed_final_field_alias_trial(ROOT)

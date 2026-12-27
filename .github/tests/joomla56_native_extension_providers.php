@@ -107,6 +107,35 @@ function registerInstalledProvider(string $base): Container
     return $container;
 }
 
+// These modules have replaced their historical helper implementations with
+// native dispatcher-selected helpers. Resolve and instantiate the actual
+// helper factory service against installed Joomla, without issuing queries.
+$nativeHelpers = [
+    'mod_sportsmanagement_act_season' => 'ActSeasonHelper',
+    'mod_sportsmanagement_birthday' => 'BirthdayHelper',
+    'mod_sportsmanagement_club_birthday' => 'ClubBirthdayHelper',
+    'mod_sportsmanagement_clubicons' => 'ClubiconsHelper',
+    'mod_sportsmanagement_count_rekord' => 'CountRekordHelper',
+    'mod_sportsmanagement_eventsranking' => 'EventsRankingHelper',
+    'mod_sportsmanagement_firstleagueoverview' => 'FirstLeagueOverviewHelper',
+    'mod_sportsmanagement_gcalendar' => 'GcalendarHelper',
+    'mod_sportsmanagement_google_calendar' => 'GoogleCalendarHelper',
+    'mod_sportsmanagement_new_project' => 'NewProjectHelper',
+    'mod_sportsmanagement_playground_ticker' => 'PlaygroundTickerHelper',
+    'mod_sportsmanagement_playgroundplan' => 'PlaygroundPlanHelper',
+    'mod_sportsmanagement_projectmap' => 'ProjectMapHelper',
+    'mod_sportsmanagement_randomplayer' => 'RandomPlayerHelper',
+    'mod_sportsmanagement_ranking' => 'RankingHelper',
+    'mod_sportsmanagement_rquotes' => 'RquotesHelper',
+    'mod_sportsmanagement_sports_type_statistics' => 'SportsTypeStatisticsHelper',
+    'mod_sportsmanagement_teamplayers' => 'TeamPlayersHelper',
+    'mod_sportsmanagement_teamstatistics_counter' => 'TeamStatisticsCounterHelper',
+    'mod_sportsmanagement_teamstats_ranking' => 'TeamStatsRankingHelper',
+    'mod_sportsmanagement_trainingsdata' => 'TrainingsDataHelper',
+    'mod_sportsmanagement_uefawertung' => 'UefaWertungHelper',
+];
+$resolvedHelpers = 0;
+
 foreach (['Site' => [JPATH_SITE, 29], 'Administrator' => [JPATH_ADMINISTRATOR, 1]]
     as $client => [$root, $expectedCount]) {
     $bases = glob($root . '/modules/mod_sportsmanagement_*', GLOB_ONLYDIR) ?: [];
@@ -124,8 +153,22 @@ foreach (['Site' => [JPATH_SITE, 29], 'Administrator' => [JPATH_ADMINISTRATOR, 1
         if (!$container->get(ModuleInterface::class) instanceof ModuleInterface) {
             throw new RuntimeException('Native module service did not resolve: ' . $element);
         }
+        if (isset($nativeHelpers[$element])) {
+            $name = $nativeHelpers[$element];
+            $helperClass = $namespace . '\\' . $client . '\\Helper\\' . $name;
+            $helperFactory = $container->get(\Joomla\CMS\Helper\HelperFactoryInterface::class);
+            $helper = $helperFactory->getHelper($name);
+            if (!$helper instanceof $helperClass) {
+                throw new RuntimeException('Native module helper factory did not resolve: ' . $element . '/' . $name);
+            }
+            $resolvedHelpers++;
+        }
         echo 'Resolved module service: ' . $element . PHP_EOL;
     }
+}
+
+if ($resolvedHelpers !== count($nativeHelpers)) {
+    throw new RuntimeException('Not all reviewed native module helpers resolved.');
 }
 
 foreach (['system/jsm_bootstrap', 'system/jsm_ishupdate', 'system/jsm_registercomp',
@@ -145,4 +188,4 @@ foreach (['system/jsm_bootstrap', 'system/jsm_ishupdate', 'system/jsm_registerco
     echo 'Registered plugin service: ' . $name . PHP_EOL;
 }
 
-echo "Verified 30 module services and eight native plugin providers.\n";
+echo "Verified 30 module services, 22 native helper factories and eight native plugin providers.\n";
