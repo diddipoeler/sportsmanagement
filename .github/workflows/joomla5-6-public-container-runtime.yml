@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           admin_user=admin/src/Field/UserlistField.php
           admin_avatar=admin/src/Field/AvatarfromcomponentField.php
@@ -31,12 +31,10 @@ jobs:
           site_base=site/src/Model/SportsManagementModel.php
           site_list=site/src/Model/SportsManagementListModel.php
           module_matches=modules/mod_sportsmanagement_matches/src/Helper/MatchesHelper.php
-          module_act_season=modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           files=(
             "$admin_user" "$admin_avatar" "$admin_k2" "$admin_ajax" "$admin_resolver"
             "$site_base" "$site_list" "$module_matches"
-            "$module_act_season"
           )
 
           for file in "${files[@]}"; do
@@ -63,8 +61,6 @@ jobs:
 
           # Module compatibility paths use validated site applications plus public DI access.
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_matches"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$module_act_season" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$module_act_season" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           # EventsRanking's native data facade does not need an application
           # resolver; its database dependency still comes from the public DI container.
 

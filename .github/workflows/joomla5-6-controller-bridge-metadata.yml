@@ -38,6 +38,7 @@ on:
       - 'admin/src/Controller/AjaxController.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
       - 'modules/mod_sportsmanagement_liveticker/src/**'
@@ -79,6 +80,7 @@ on:
       - 'admin/src/Controller/AjaxController.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - 'modules/mod_sportsmanagement_act_season/mod_sportsmanagement_act_season.xml'
       - 'modules/mod_sportsmanagement_liveticker/helper.php'
       - 'modules/mod_sportsmanagement_liveticker/src/**'
@@ -95,6 +97,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editmatch.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/editperson.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/allpersons.php
@@ -119,7 +122,7 @@ jobs:
             admin/controllers/division.php
             admin/controllers/divisions.php
             admin/src/Controller/AjaxController.php
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php
           )
 
@@ -163,8 +166,6 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/divisions.php DivisionsController sportsmanagementControllerdivisions
           test ! -e modules/mod_sportsmanagement_liveticker/helper.php
           grep -Fq "getHelper('LivetickerHelper')" modules/mod_sportsmanagement_liveticker/src/Dispatcher/Dispatcher.php
-          grep -Fq 'ActSeasonHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-
           # Preserve legacy administrator AJAX task names while routing them through
           # the native Joomla 5/6 controller/model stack.
           grep -Fq 'public function getpredictionid(): void' admin/src/Controller/AjaxController.php
@@ -180,7 +181,7 @@ jobs:
             site/src/Controller/EditpersonController.php \
             admin/controllers/ajax.json.php \
             admin/src/Controller/AjaxController.php \
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php \
             modules/mod_sportsmanagement_liveticker/src/Helper/LivetickerHelper.php; then
             echo 'Joomla 5/6 bridge metadata regressed to the Joomla 4 release version' >&2
             exit 1

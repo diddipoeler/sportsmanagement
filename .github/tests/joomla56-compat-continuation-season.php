@@ -110,6 +110,7 @@ namespace {
     {
         public ?ActSeasonQueryFixture $query = null;
         public bool $fail = false;
+        public ?array $rows = null;
 
         /** Return a query spy or a secret-bearing simulated SQL exception. */
         public function createQuery(): ActSeasonQueryFixture
@@ -136,7 +137,7 @@ namespace {
         /** Return a mix of valid and malformed legacy import records. */
         public function loadObjectList(): array
         {
-            return [
+            return $this->rows ?? [
                 (object) [
                     'id' => '0005', 'name' => 'Liga', 'project_alias' => 'main',
                     'round_id' => '0012', 'round_alias' => 'final',
@@ -192,6 +193,46 @@ namespace {
         || $data['list'][1]->country !== ''
         || !isset($data['countriesByFederation'][7]['DEU'])) {
         throw new \RuntimeException('Current-season import rows were not validated consistently.');
+    }
+
+    $federationRows = [
+        (object) ['federation' => '0007', 'federation_name' => 'Regional'],
+        (object) ['federation' => 7, 'federation_name' => 'Duplicate'],
+        (object) ['federation' => 3, 'federation_name' => ['not a name']],
+        (object) ['federation' => '0009', 'federation_name' => null],
+        (object) ['federation' => true, 'federation_name' => 'invalid bool'],
+        (object) ['federation' => ['1'], 'federation_name' => 'invalid array'],
+        (object) ['federation' => '7trailing', 'federation_name' => 'invalid suffix'],
+        (object) ['federation' => PHP_INT_MAX . '0', 'federation_name' => 'overflow'],
+        (object) ['federation' => 0, 'federation_name' => 'invalid zero'],
+        (object) ['federation' => -2, 'federation_name' => 'invalid negative'],
+        (object) ['federation' => new \stdClass(), 'federation_name' => 'invalid object'],
+        ['federation' => 10, 'federation_name' => 'not an object row'],
+    ];
+
+    // Give each object a valid project ID so malformed federation fields,
+    // duplicate names and empty names exercise the actual native grouping.
+    foreach ($federationRows as $index => $row) {
+        if (is_object($row)) {
+            $row->id = 100 + $index;
+        }
+    }
+    $federationDb = new ActSeasonDatabaseFixture();
+    $federationDb->rows = $federationRows;
+    set_error_handler(static function (int $severity, string $message): never {
+        throw new \ErrorException($message, 0, $severity);
+    });
+    try {
+        $federations = (new \Diddipoeler\Module\SportsManagementActSeason\Site\Helper\ActSeasonHelper())
+            ->getData([1], $params, $app, $federationDb)['federations'];
+    } finally {
+        restore_error_handler();
+    }
+    if (array_keys($federations) !== [3, 9, 7]
+        || $federations[7]->name !== 'Regional'
+        || $federations[3]->name !== '3'
+        || $federations[9]->name !== '9') {
+        throw new \RuntimeException('Native federation grouping accepted malformed or duplicate values.');
     }
 
     $joinedRound = false;

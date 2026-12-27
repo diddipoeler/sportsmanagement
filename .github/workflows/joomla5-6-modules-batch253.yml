@@ -6,6 +6,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php'
@@ -30,6 +31,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - 'modules/mod_sportsmanagement_new_project/helper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php'
@@ -67,9 +69,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php modules/mod_sportsmanagement_rquotes/src/Helper/RquotesCompatibilityHelper.php modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php modules/mod_sportsmanagement_teamplayers/src/Helper/TeamPlayersCompatibilityHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           )
           for file in "${files[@]}"; do
             sources=("$file")

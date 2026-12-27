@@ -16,6 +16,7 @@ on:
       - 'admin/src/Field/ProjectpositionlistField.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
@@ -38,6 +39,7 @@ on:
       - 'admin/src/Field/ProjectpositionlistField.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/helper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php'
@@ -66,13 +68,13 @@ jobs:
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/projectdivisionlist.php admin/models/fields/projectpositionlist.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/nextmatch/view.html.php
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/teaminfo/view.html.php
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/clublist.php admin/models/fields/leaguelist.php
           files=(
             site/src/View/Nextmatch/HtmlView.php
             site/src/View/Teaminfo/HtmlView.php
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
             modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerHelper.php
           )
 
@@ -96,9 +98,6 @@ jobs:
           for file in site/views/nextmatch/view.html.php site/views/teaminfo/view.html.php; do
             python3 .github/tests/joomla56_legacy_bridge_contract.py "$file"
           done
-
-          grep -Fq -- "isClient('site')" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-          grep -Fq -- 'ActSeason database service is unavailable.' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
       - name: Verify retired module helper files and native dispatchers
         shell: bash

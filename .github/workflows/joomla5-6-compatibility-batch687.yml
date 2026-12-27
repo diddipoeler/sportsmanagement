@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/SportsManagementListModel.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch687.yml'
   pull_request:
@@ -17,6 +18,7 @@ on:
       - 'site/src/Model/SportsManagementListModel.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch687.yml'
 
@@ -37,12 +39,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           files=(
             admin/src/Helper/ExtraFieldsSaveHelper.php
             site/src/Model/SportsManagementListModel.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -71,14 +74,6 @@ jobs:
           if list_model.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
               raise SystemExit('SportsManagementListModel should have exactly one Joomla DB container access')
 
-          birthday = Path('modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php').read_text()
-          facade = birthday
-          if 'private static function siteApplication(): CMSApplicationInterface' not in facade:
-              raise SystemExit('Birthday legacy facade site application helper is missing')
-          if '$app = self::siteApplication();' not in facade:
-              raise SystemExit('Birthday legacy facade bypasses centralized site application access')
-          if facade.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('Birthday legacy facade should resolve the site application only in its helper')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

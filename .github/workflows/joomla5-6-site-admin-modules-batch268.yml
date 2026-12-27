@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php modules/mod_sportsmanagement_eventsranking/src/Helper/EventsRankingCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
           files=(
             site/tmpl/ranking/default.php
             site/tmpl/billardlivegames/default.php

@@ -8,6 +8,7 @@ on:
       - 'site/src/View/SportsManagementHtmlView.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch686.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/View/SportsManagementHtmlView.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch686.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
 
           files=(
             admin/src/Service/MatchTimelineWriteService.php
             site/src/View/SportsManagementHtmlView.php
-            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,13 +71,6 @@ jobs:
           if base_view.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('SportsManagementHtmlView should resolve the site application only in its helper')
 
-          sports = Path('modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php').read_text()
-          if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in sports:
-              raise SystemExit('SportsTypeStatistics legacy Joomla DB helper is missing')
-          if '$database = self::joomlaDatabase($database);' not in sports:
-              raise SystemExit('SportsTypeStatistics legacy helper bypasses centralized Joomla DB access')
-          if sports.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('SportsTypeStatistics should have exactly one Joomla DB container access')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

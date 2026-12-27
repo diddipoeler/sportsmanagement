@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch648.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/src/Model/NextmatchModel.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch648.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           files=(
             admin/src/Model/RoundsModel.php
             site/src/Model/NextmatchModel.php
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -69,13 +72,6 @@ jobs:
           if "$row->project_slug = (int) ($row->prid ?? 0) . ':'" not in segment:
               raise SystemExit('Shared-project Nextmatch slug is not built in PHP')
 
-          helper = Path('modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php').read_text()
-          if 'private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface' not in helper:
-              raise SystemExit('ActSeason database helper is missing')
-          if '$database = self::joomlaDatabase($database);' not in helper:
-              raise SystemExit('ActSeason result helper does not use centralized DB fallback')
-          if helper.count('Factory::getContainer()->get(DatabaseInterface::class)') != 1:
-              raise SystemExit('ActSeason helper should have exactly one Joomla DB container fallback')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

@@ -35,6 +35,7 @@ on:
       - 'admin/tmpl/jlextindividualsportes/default_matches.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
@@ -74,6 +75,7 @@ on:
       - 'admin/tmpl/jlextindividualsportes/default_matches.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/helper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
@@ -97,7 +99,7 @@ jobs:
         run: |
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/allprojects/tmpl/default_items.php
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           files=(
             site/views/allleagues/tmpl/default_items.php
             site/views/allplaygrounds/tmpl/default_items.php
@@ -115,7 +117,7 @@ jobs:
             admin/views/imagelist/tmpl/default_image_4.php
             admin/views/jlextindividualsportes/tmpl/default_generate.php
             admin/views/jlextindividualsportes/tmpl/default_matches.php
-            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php
           )
           for file in "${files[@]}"; do
@@ -156,7 +158,7 @@ jobs:
         run: |
           set -euo pipefail
           helpers=(
-            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
           )
           for file in "${helpers[@]}"; do
             if grep -Fq -- 'Factory::getApplication()' "$file"; then

@@ -31,9 +31,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
 
           files=(
-            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/services/provider.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php
@@ -90,7 +91,6 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/SportsTypeStatisticsHelper.php').read_text(encoding='utf-8')
-          facade = (base / 'src/Helper/SportsTypeStatisticsCompatibilityHelper.php').read_text(encoding='utf-8')
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -101,8 +101,6 @@ jobs:
               'dispatcher helper call': (dispatcher, "getHelper('SportsTypeStatisticsHelper')"),
               'database helper signature': (helper, 'DatabaseInterface $fallbackDatabase'),
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve('),
-              'facade public database container': (facade, 'Factory::getContainer()->get(DatabaseInterface::class)'),
-              'facade native helper': (facade, '(new SportsTypeStatisticsHelper())->getData($registry, $database)'),
               'escaped layout': (template, 'htmlspecialchars('),
           }
           for name, (text, needle) in expected.items():
@@ -123,7 +121,7 @@ jobs:
           for name, text in {
               'dispatcher': dispatcher,
               'native helper': helper,
-              'compatibility facade': facade,
+
               'template': template,
           }.items():
               for needle in forbidden:
@@ -133,8 +131,6 @@ jobs:
           if r'\Joomla\CMS\Factory::' in helper or 'CMSApplicationInterface' in helper:
               raise SystemExit('Sports Type Statistics native helper must receive its database dependency')
 
-          if 'SiteApplication' in facade:
-              raise SystemExit('Sports Type Statistics legacy facade should not resolve an unused application')
 
           print('Sports Type Statistics Joomla 5/6 contracts OK')
           PY

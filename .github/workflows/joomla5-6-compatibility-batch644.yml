@@ -8,6 +8,7 @@ on:
       - 'site/src/Model/ClubplanModel.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch644.yml'
   pull_request:
@@ -17,6 +18,7 @@ on:
       - 'site/src/Model/ClubplanModel.php'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch644.yml'
 
@@ -37,12 +39,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           files=(
             admin/src/Model/PlaygroundModel.php
             site/src/Model/ClubplanModel.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -78,13 +81,6 @@ jobs:
           if '$match->time_present = substr($timePresent, 0, 5);' not in matches_segment:
               raise SystemExit('Clubplan match time is not normalized in PHP')
 
-          birthday = Path('modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php').read_text() + '\n' + Path('modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php').read_text()
-          if birthday.count('private static function joomlaDatabase(?DatabaseInterface $database = null): DatabaseInterface') != 2:
-              raise SystemExit('Birthday helper facades do not centralize their database fallback')
-          if birthday.count('Factory::getContainer()->get(DatabaseInterface::class)') != 2:
-              raise SystemExit('Birthday helper should have one container DB fallback per compatibility facade')
-          if birthday.count('self::joomlaDatabase($database)') != 2:
-              raise SystemExit('Birthday helper facades do not use centralized database fallback')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

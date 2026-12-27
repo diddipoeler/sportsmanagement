@@ -42,6 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/tables/clubname.php
           files=(
             site/models/allprojects.php
@@ -105,7 +106,6 @@ jobs:
           provider='modules/mod_sportsmanagement_act_season/services/provider.php'
           dispatcher='modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php'
           helper='modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
-          legacy_helper='modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
           layout='modules/mod_sportsmanagement_act_season/tmpl/default.php'
 
           grep -Fq 'ModuleDispatcherFactory' "$provider"
@@ -116,8 +116,6 @@ jobs:
           grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$dispatcher"
           grep -Fq 'SportsManagementDatabaseResolver::resolve' "$helper"
           grep -Fq 'DatabaseInterface' "$helper"
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$legacy_helper" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
-          grep -Fq 'new ActSeasonHelper()' "$legacy_helper" modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           grep -Fq 'SiteRouteHelper::view' "$layout"
       - name: Verify retired module helper files and native dispatchers
         shell: bash

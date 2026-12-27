@@ -20,6 +20,7 @@ on:
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch267.yml'
   pull_request:
     branches:
@@ -41,6 +42,7 @@ on:
       - 'modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch267.yml'
 
 permissions:
@@ -60,7 +62,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingCompatibilityHelper.php modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           files=(
             site/tmpl/clubs/default.php
             site/tmpl/curve/default.php
@@ -73,7 +75,6 @@ jobs:
             admin/views/projectpositions/tmpl/default.php
             admin/views/projectreferees/tmpl/default.php
             modules/mod_sportsmanagement_teamstats_ranking/src/Helper/TeamStatsRankingHelper.php
-            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
             modules/mod_sportsmanagement_playgroundplan/src/Dispatcher/Dispatcher.php
           )
 
@@ -116,7 +117,6 @@ jobs:
           fi
 
           helpers=(
-            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
           )
 
           for file in "${helpers[@]}"; do

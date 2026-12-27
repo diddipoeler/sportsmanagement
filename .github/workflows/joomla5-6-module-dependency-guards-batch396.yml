@@ -6,6 +6,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/helper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php'
@@ -42,9 +44,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataCompatibilityHelper.php modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterCompatibilityHelper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
             modules/mod_sportsmanagement_trainingsdata/src/Helper/TrainingsDataHelper.php
             modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php
           )
@@ -57,7 +59,6 @@ jobs:
           done
           test ! -e modules/mod_sportsmanagement_act_season/helper.php
           grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class ActSeasonCompatibilityHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_trainingsdata/helper.php
           grep -Fq "getHelper('TrainingsDataHelper')" modules/mod_sportsmanagement_trainingsdata/src/Dispatcher/Dispatcher.php
           grep -Fq -- 'TeamstatsModel::getHighest(' modules/mod_sportsmanagement_teamstatistics_counter/src/Helper/TeamStatisticsCounterHelper.php

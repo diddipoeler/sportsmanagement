@@ -6,6 +6,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
@@ -19,6 +20,7 @@ on:
     paths:
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - 'modules/mod_sportsmanagement_club_birthday/helper.php'
       - 'modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php'
@@ -44,10 +46,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanCompatibilityHelper.php modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           files=(
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
             modules/mod_sportsmanagement_club_birthday/src/Helper/ClubBirthdayHelper.php
             modules/mod_sportsmanagement_playgroundplan/src/Helper/PlaygroundPlanHelper.php
           )
@@ -61,7 +63,6 @@ jobs:
           done
           test ! -e modules/mod_sportsmanagement_birthday/helper.php
           grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class BirthdayCompatibilityHelper' modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_club_birthday/helper.php
           grep -Fq "getHelper('ClubBirthdayHelper')" modules/mod_sportsmanagement_club_birthday/src/Dispatcher/Dispatcher.php
           test ! -e modules/mod_sportsmanagement_playgroundplan/helper.php

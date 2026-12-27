@@ -90,7 +90,7 @@ jobs:
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/elements/dependsql.php admin/elements/multidependsql.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/controllers/update.php
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_new_project/src/Helper/NewProjectCompatibilityHelper.php modules/mod_sportsmanagement_count_rekord/src/Helper/CountRekordCompatibilityHelper.php modules/mod_sportsmanagement_gcalendar/src/Helper/GcalendarCompatibilityHelper.php modules/mod_sportsmanagement_projectmap/src/Helper/ProjectMapCompatibilityHelper.php modules/mod_sportsmanagement_firstleagueoverview/src/Helper/FirstLeagueOverviewCompatibilityHelper.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/views/json/view.html.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionusers.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionentry.php
@@ -119,7 +119,7 @@ jobs:
             modules/mod_sportsmanagement_new_project/src/Helper/NewProjectHelper.php
             modules/mod_sportsmanagement_new_project/tmpl/default.php
             modules/mod_sportsmanagement_new_project/tmpl/native.php
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
             modules/mod_sportsmanagement_act_season/services/provider.php
             modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php

@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_randomplayer/src/Helper/RandomPlayerCompatibilityHelper.php modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
 
           files=(
             admin/src/Model/MatchstatisticModel.php
@@ -32,7 +32,7 @@ jobs:
             site/src/Model/EventModel.php
             site/src/Model/HitlistModel.php
             site/src/Model/JsonfeedModel.php
-            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php
+            modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php
             modules/mod_sportsmanagement_sports_type_statistics/services/provider.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php
@@ -90,7 +90,6 @@ jobs:
           ! grep -Fq '$app->getContainer()' "$sts/src/Dispatcher/Dispatcher.php"
           ! grep -Fq -- '->getApplication()->getContainer()' "$sts/src/Dispatcher/Dispatcher.php"
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$sts/src/Helper/SportsTypeStatisticsHelper.php"
-          grep -Fq 'class SportsTypeStatisticsCompatibilityHelper' "$sts/src/Helper/SportsTypeStatisticsCompatibilityHelper.php"
 
           random=modules/mod_sportsmanagement_randomplayer
           grep -Fq 'ModuleDispatcherFactory' "$random/services/provider.php"

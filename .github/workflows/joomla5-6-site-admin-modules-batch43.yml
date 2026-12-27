@@ -15,6 +15,7 @@ on:
       - '.github/scripts/build-joomla56-package.py'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch43.yml'
   pull_request:
@@ -31,6 +32,7 @@ on:
       - '.github/scripts/build-joomla56-package.py'
       - 'modules/mod_sportsmanagement_birthday/helper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php'
       - 'modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php'
       - '.github/workflows/joomla5-6-site-admin-modules-batch43.yml'
 
@@ -44,12 +46,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           python3 .github/tests/joomla56_legacy_bridge_contract.py site/controllers/predictionranking.php
 
           files=(
             site/src/Controller/PredictionrankingController.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -67,11 +70,8 @@ jobs:
 
           python3 .github/tests/joomla56_retired_form_bridges.py --lint admin/models/fields/userlist.php
 
-          birthday='modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php'
           test ! -e modules/mod_sportsmanagement_birthday/helper.php
           grep -Fq "getHelper('BirthdayHelper')" modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class BirthdayCompatibilityHelper' modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$birthday" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           if grep -n '@version[[:space:]]*4\.24' "${files[@]}"; then
             echo 'Old 4.24 metadata remains in Batch 43 PHP files.' >&2

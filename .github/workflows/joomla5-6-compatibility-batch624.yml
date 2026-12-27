@@ -9,6 +9,7 @@ on:
       - 'admin/views/match/view.html.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch624.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -18,6 +19,7 @@ on:
       - 'admin/views/match/view.html.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch624.yml'
 
 permissions:
@@ -36,11 +38,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           files=(
             site/views/predictionentry/tmpl/default_view_tippentry_do.php
             admin/views/match/view.html.php
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -62,7 +65,5 @@ jobs:
           python3 .github/tests/joomla56_legacy_bridge_contract.py admin/views/match/view.html.php Match sportsmanagementViewMatch
           grep -Fq -- '$positionOptions = [HTMLHelper::_(' admin/src/View/Match/HtmlView.php
 
-          module_file=modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_act_season/helper.php
           grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
-          grep -Fq 'class ActSeasonCompatibilityHelper' modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php

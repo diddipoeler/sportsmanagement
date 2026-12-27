@@ -35,6 +35,15 @@ namespace Joomla\Registry {
     }
 }
 
+namespace Joomla\CMS\Dispatcher {
+    abstract class AbstractModuleDispatcher {}
+}
+
+namespace Joomla\CMS\Helper {
+    interface HelperFactoryAwareInterface {}
+    trait HelperFactoryAwareTrait {}
+}
+
 namespace Joomla\CMS {
     final class Factory
     {
@@ -361,100 +370,40 @@ namespace {
         throw new \RuntimeException('Native statistics rejected valid imported sport ID.');
     }
 
-    // Legacy template overrides should use the validated record ID, not
-    // cast arbitrary raw module settings into an array index.
-    if (!defined('JPATH_SITE')) {
-        define('JPATH_SITE', dirname(__DIR__, 2));
-    }
-    require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsCompatibilityHelper.php';
-    // Invalid sport selectors must return before obtaining the Joomla DB
-    // from the container, which is intentionally unavailable in this test.
-    $legacySelector = new \ReflectionMethod(\Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsCompatibilityHelper::class, 'selectedSportId');
-
-    foreach ([
-        [7, 7], ['0007', 7], [0, 0], ['000', 0],
-        [false, 0], [true, 0], [['7'], 0],
-        ['7junk', 0], ['7.5', 0], ['-7', 0],
-        ['99999999999999999999999999', 0],
-    ] as [$raw, $expected]) {
-        if ($legacySelector->invoke(null, $raw) !== $expected) {
-            throw new \RuntimeException('Legacy statistics sport ID validation failed.');
+    foreach ([0, '0000', '7junk', ['7'], true, false] as $invalid) {
+        $guardDb = new SportsStatsDatabase();
+        $before = count($resolver::$selections);
+        if ($helper->getData(new \Joomla\Registry\Registry(['sportstypes' => $invalid]), $guardDb)
+                !== ['sportstype' => null, 'counts' => ['projects' => 0]]
+            || $guardDb->queries !== [] || count($resolver::$selections) !== $before) {
+            throw new \RuntimeException('Invalid native sport selection reached the database.');
         }
     }
-
-    foreach ([0, '0000', '7junk', ['7'], true] as $invalid) {
-        $params = new \Joomla\Registry\Registry(['sportstypes' => $invalid]);
-
-        if (\Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsCompatibilityHelper::getData($params) !== ['sportstype' => [], 'projectscount' => 0]) {
-            throw new \RuntimeException('Invalid legacy sport selection tried to open the database.');
-        }
-    }
-
-    // Invalid legacy database selectors must be rejected even when a sport
-    // has been selected. No container service is installed in this fixture.
-    $legacyDatabase = new \ReflectionMethod(\Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsCompatibilityHelper::class, 'databaseSelector');
-    foreach ([
-        [0, 0], [1, 1], ['0000', 0], ['0001', 1],
-        [true, null], [false, null], [[], null],
-        [2, null], ['2', null], ['1bad', null],
-        [' 1', null], ['1.0', null], [str_repeat('0', 65), null],
-    ] as [$raw, $expected]) {
-        if ($legacyDatabase->invoke(null, $raw) !== $expected) {
-            throw new \RuntimeException('Legacy statistics database selector guard failed.');
-        }
-    }
-
-    foreach ([true, 2, '2', '1bad', ['1']] as $invalidDatabase) {
+    foreach ([true, false, 2, '2', '1bad', ['1'], ' 1', '1.0', str_repeat('0', 129)] as $invalidDatabase) {
+        $guardDb = new SportsStatsDatabase();
+        $before = count($resolver::$selections);
         $invalidParams = new \Joomla\Registry\Registry([
-            'sportstypes' => 7,
-            'cfg_which_database' => $invalidDatabase,
+            'sportstypes' => 7, 'cfg_which_database' => $invalidDatabase,
         ]);
-        if (\Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsCompatibilityHelper::getData($invalidParams)
-            !== ['sportstype' => [], 'projectscount' => 0]) {
-            throw new \RuntimeException('Invalid legacy database selector reached Joomla.');
+        if ($helper->getData($invalidParams, $guardDb) !== ['sportstype' => null, 'counts' => ['projects' => 0]]
+            || $guardDb->queries !== [] || count($resolver::$selections) !== $before) {
+            throw new \RuntimeException('Invalid native database selector reached Joomla.');
         }
     }
 
-    $configured = new \Joomla\Registry\Registry(['sportstypes' => 7]);
+    require_once dirname(__DIR__, 2) . '/modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php';
+    $dispatcherClass = new \ReflectionClass(\Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Dispatcher\Dispatcher::class);
+    $dispatcher = $dispatcherClass->newInstanceWithoutConstructor();
+    $databaseMethod = $dispatcherClass->getMethod('joomlaDatabase');
     try {
-        \Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsCompatibilityHelper::getData($configured);
-        throw new \RuntimeException('Missing legacy database was silently accepted.');
+        $databaseMethod->invoke($dispatcher);
+        throw new \RuntimeException('Missing native database was silently accepted.');
     } catch (\RuntimeException $exception) {
         if ($exception->getCode() !== 500
             || str_contains($exception->getMessage(), 'private-dsn-password')
             || $exception->getPrevious()?->getMessage() !== 'private-dsn-password-should-not-leak') {
-            throw new \RuntimeException('Legacy statistics container failure leaked credentials.');
+            throw new \RuntimeException('Native statistics container failure leaked credentials.');
         }
-    }
-
-    $legacyParams = new \Joomla\Registry\Registry($disabled + [
-        'sportstypes' => '0007',
-        'show_leagues' => 1,
-        'show_seasons' => 1,
-    ]);
-    $bridgeDb = new SportsStatsDatabase();
-    $legacy = \Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsCompatibilityHelper::getData($legacyParams, $bridgeDb);
-
-    if (!isset($legacy['sportstype'][7])
-        || $legacy['projectscount'] !== 4
-        || $legacy['leaguescount'] !== 2) {
-        throw new \RuntimeException('Legacy statistics bridge dropped a valid sport.');
-    }
-
-    $mismatchedRecordDb = new SportsStatsDatabase();
-    $mismatchedRecordDb->sportRecordId = 8;
-    $mismatchedRecord = \Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsCompatibilityHelper::getData($legacyParams, $mismatchedRecordDb);
-
-    if ($mismatchedRecord['sportstype'] !== []) {
-        throw new \RuntimeException('Legacy statistics bridge displayed an unselected sport.');
-    }
-
-    $invalidRecordDb = new SportsStatsDatabase();
-    $invalidRecordDb->sportRecordId = '7junk';
-    $invalidRecord = \Diddipoeler\Module\SportsManagementSportsTypeStatistics\Site\Helper\SportsTypeStatisticsCompatibilityHelper::getData($legacyParams, $invalidRecordDb);
-
-    if ($invalidRecord['sportstype'] !== []) {
-        throw new \RuntimeException('Legacy statistics bridge accepted malformed sport ID.');
     }
 
     echo "Sports Type Statistics project dimensions and icon URLs OK\n";

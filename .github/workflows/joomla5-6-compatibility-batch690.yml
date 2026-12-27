@@ -8,6 +8,7 @@ on:
       - 'site/router.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch690.yml'
   pull_request:
     branches: [joomla5-6, master]
@@ -16,6 +17,7 @@ on:
       - 'site/router.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - '.github/workflows/joomla5-6-compatibility-batch690.yml'
 
 permissions:
@@ -35,11 +37,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           files=(
             admin/src/Helper/ExtraFieldsReadHelper.php
             site/router.php
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
           )
 
           for file in "${files[@]}"; do
@@ -68,13 +71,6 @@ jobs:
           if router.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
               raise SystemExit('Legacy site router should resolve the site application only in its helper')
 
-          season = Path('modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php').read_text()
-          if 'private static function siteApplication(): CMSApplicationInterface' not in season:
-              raise SystemExit('ActSeason legacy site application helper is missing')
-          if '$app = self::siteApplication();' not in season:
-              raise SystemExit('ActSeason legacy helper bypasses centralized site application access')
-          if season.count('SportsManagementSiteApplicationResolver::resolve()') != 1:
-              raise SystemExit('ActSeason should resolve the site application only in its helper')
           PY
       - name: Verify retired module helper files and native dispatchers
         shell: bash

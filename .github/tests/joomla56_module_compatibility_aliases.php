@@ -55,13 +55,13 @@ namespace {
         'eventsranking' => ['EventsRanking', 'EventsRankingHelper', ['modSMEventsrankingHelper']],
         'playground_ticker' => ['PlaygroundTicker', 'PlaygroundTickerHelper', ['modJSMPlaygroundTicker', 'modJSMPlaygroundTickerHelper', 'ModSportsmanagementPlaygroundTickerHelper']],
         'uefawertung' => ['UefaWertung', 'UefaWertungHelper', ['modJSMUefaWERTUNG']],
-        'act_season' => ['ActSeason', 'ActSeasonCompatibilityHelper', ['modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper']],
-        'birthday' => ['Birthday', 'BirthdayCompatibilityHelper', ['modSportsmanagementBirthdayHelper']],
+        'act_season' => ['ActSeason', 'ActSeasonHelper', ['modJSMActSeasonHelper', 'ModSportsmanagementActSeasonHelper']],
+        'birthday' => ['Birthday', 'BirthdayHelper', ['modSportsmanagementBirthdayHelper']],
         'firstleagueoverview' => ['FirstLeagueOverview', 'FirstLeagueOverviewHelper', ['modjsmfirstleagueoverview']],
         'playgroundplan' => ['PlaygroundPlan', 'PlaygroundPlanHelper', ['modSportsmanagementPlaygroundplanHelper']],
         'projectmap' => ['ProjectMap', 'ProjectMapHelper', ['modJSMprojectmaphelper']],
         'ranking' => ['Ranking', 'RankingCompatibilityHelper', ['modJSMRankingHelper']],
-        'sports_type_statistics' => ['SportsTypeStatistics', 'SportsTypeStatisticsCompatibilityHelper', ['modJSMSportsHelper']],
+        'sports_type_statistics' => ['SportsTypeStatistics', 'SportsTypeStatisticsHelper', ['modJSMSportsHelper']],
         'teamplayers' => ['TeamPlayers', 'TeamPlayersHelper', ['modSportsmanagementTeamPlayersHelper']],
         'teamstats_ranking' => ['TeamStatsRanking', 'TeamStatsRankingHelper', ['modSportsmanagementTeamStatHelper']],
     ];
@@ -84,10 +84,9 @@ namespace {
         }
     }
 
-    require_once $root . '/modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php';
     require_once $root . '/modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php';
     require_once $root . '/modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php';
-    $birthdayNative = \Diddipoeler\Module\SportsManagementBirthday\Site\Helper\BirthdayDataCompatibilityHelper::class;
+    $birthdayNative = \Diddipoeler\Module\SportsManagementBirthday\Site\Helper\BirthdayHelper::class;
     if ((new \ReflectionClass($birthdayNative))->getName() !== $birthdayNative
         || class_exists('modSportsmanagementBirthdayDataHelper', false)
         || function_exists('jsm_birthday_sort')) {
@@ -117,13 +116,13 @@ namespace {
         'modSMEventsrankingHelper' => ['getData' => [false, false]],
         'modJSMPlaygroundTicker' => ['getData' => [false, false]],
         'modJSMUefaWERTUNG' => ['getData' => [false, false]],
-        'modJSMActSeasonHelper' => ['getData' => [true, false], 'getDataFederation' => [true, false], 'getDataCcountryFederation' => [true, false]],
-        'modSportsmanagementBirthdayHelper' => ['getData' => [true, false]],
+        'modJSMActSeasonHelper' => ['getData' => [false, false]],
+        'modSportsmanagementBirthdayHelper' => ['getData' => [false, false]],
         'modjsmfirstleagueoverview' => ['getData' => [false, false]],
         'modSportsmanagementPlaygroundplanHelper' => ['getData' => [false, false]],
         'modJSMprojectmaphelper' => ['getData' => [false, false]],
         'modJSMRankingHelper' => ['getData' => [true, true], 'getShrinkedDataAroundOneTeam' => [true, false], 'getCountGames' => [true, false], 'getColValue' => [true, false], 'getLogo' => [true, false], 'getTeamLink' => [true, false]],
-        'modJSMSportsHelper' => ['getData' => [true, true]],
+        'modJSMSportsHelper' => ['getData' => [false, false]],
         'modSportsmanagementTeamPlayersHelper' => ['getData' => [false, false]],
         'modSportsmanagementTeamStatHelper' => ['getData' => [false, false]],
         'modSportsmanagementBirthdayDataHelper' => ['getData' => [false, false]],

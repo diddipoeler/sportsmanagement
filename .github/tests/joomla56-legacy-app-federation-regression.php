@@ -19,10 +19,6 @@ namespace Diddipoeler\Component\SportsManagement\Site\Service {
     class SportsManagementSiteApplicationResolver {}
 }
 
-namespace Diddipoeler\Module\SportsManagementActSeason\Site\Helper {
-    class ActSeasonHelper {}
-}
-
 namespace {
     define('_JEXEC', 1);
     define('JPATH_SITE', dirname(__DIR__, 2));
@@ -30,7 +26,7 @@ namespace {
     $root = dirname(__DIR__, 2);
     $site = (string) file_get_contents($root . '/site/src/Model/SportsmanagementLegacyModel.php');
     $admin = (string) file_get_contents($root . '/admin/src/Helper/SportsManagementHelper.php');
-    $module = (string) file_get_contents($root . '/modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php');
+    $module = (string) file_get_contents($root . '/modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php');
 
     foreach (['site' => $site, 'admin' => $admin, 'modules' => $module] as $area => $source) {
         if (preg_match('~\A<\?php\s*/\*\*(.*?)\*/~s', $source, $match) !== 1) {
@@ -53,41 +49,8 @@ namespace {
         throw new \RuntimeException('Legacy Joomla application or input access regression.');
     }
 
-    require_once $root . '/modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php';
-    $rows = [
-        (object) ['federation' => '0007', 'federation_name' => 'Regional'],
-        (object) ['federation' => 7, 'federation_name' => 'Duplicate'],
-        (object) ['federation' => 3, 'federation_name' => ['not a name']],
-        (object) ['federation' => '0009', 'federation_name' => null],
-        (object) ['federation' => true, 'federation_name' => 'invalid bool'],
-        (object) ['federation' => ['1'], 'federation_name' => 'invalid array'],
-        (object) ['federation' => '7trailing', 'federation_name' => 'invalid suffix'],
-        (object) ['federation' => PHP_INT_MAX . '0', 'federation_name' => 'overflow'],
-        (object) ['federation' => 0, 'federation_name' => 'invalid zero'],
-        (object) ['federation' => -2, 'federation_name' => 'invalid negative'],
-        (object) ['federation' => new \stdClass(), 'federation_name' => 'invalid object'],
-        ['federation' => 10, 'federation_name' => 'not an object row'],
-    ];
-
-    // Treat notices as errors so malformed stored values are not silently cast.
-    set_error_handler(static function (int $severity, string $message): never {
-        throw new \ErrorException($message, 0, $severity);
-    });
-
-    try {
-        $federations = \Diddipoeler\Module\SportsManagementActSeason\Site\Helper\ActSeasonCompatibilityHelper::getDataFederation($rows);
-    } finally {
-        restore_error_handler();
-    }
-
-    if (array_keys($federations) !== [7, 3, 9]
-        || $federations[7]->name !== 'Regional'
-        || $federations[3]->name !== '3'
-        || $federations[9]->name !== '9') {
-        throw new \RuntimeException('Invalid or duplicate federation rows were accepted.');
-    }
-
-    $id = new \ReflectionMethod(\Diddipoeler\Module\SportsManagementActSeason\Site\Helper\ActSeasonCompatibilityHelper::class, 'positiveFederationId');
+    require_once $root . '/modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php';
+    $id = new \ReflectionMethod(\Diddipoeler\Module\SportsManagementActSeason\Site\Helper\ActSeasonHelper::class, 'positiveId');
 
     foreach ([
         ['0004', 4], [5, 5], ['0', 0], [false, 0],

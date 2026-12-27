@@ -21,14 +21,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           files=(
             admin/src/Model/ClubModel.php
             admin/src/Helper/RemoteImageDownloadHelper.php
             site/src/Model/AllclubsModel.php
             site/src/Service/SportsManagementSiteApplicationResolver.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
             modules/mod_sportsmanagement_birthday/services/provider.php
             modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
@@ -76,7 +77,6 @@ jobs:
           birthday_provider=modules/mod_sportsmanagement_birthday/services/provider.php
           birthday_dispatcher=modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php
           birthday_helper=modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
-          birthday_facade=modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php
 
           grep -Fq 'ModuleDispatcherFactory' "$birthday_provider"
           grep -Fq 'HelperFactory' "$birthday_provider"
@@ -90,18 +90,15 @@ jobs:
           grep -Fq 'SportsManagementDatabaseResolver::resolve(' "$birthday_helper"
           grep -Fq 'SiteRouteHelper::view(' "$birthday_helper"
           grep -Fq 'public static function sortPersons(' modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php
-          grep -Fq 'SportsManagementSiteApplicationResolver::resolve()' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
-          grep -Fq 'Factory::getContainer()->get(DatabaseInterface::class)' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
-          ! grep -Fq '$app->getContainer()->get(DatabaseInterface::class)' "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
 
           if grep -E -- 'sportsmanagementHelperRoute::|Factory::getApplication\(|Factory::getDbo\(|Factory::getDBO\(|JFactory::|JRequest::|JLoader::|jimport\(' \
-            "$birthday_provider" "$birthday_dispatcher" "$birthday_helper" "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php; then
+            "$birthday_provider" "$birthday_dispatcher" "$birthday_helper" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php; then
             echo 'Birthday module regressed to a legacy Joomla runtime API' >&2
             exit 1
           fi
 
           if grep -E -- '\$[A-Za-z_][A-Za-z0-9_]*app[A-Za-z0-9_]*->getContainer\(|->getApplication\(\)->getContainer\(' \
-            "$birthday_dispatcher" "$birthday_facade" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php; then
+            "$birthday_dispatcher" modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php; then
             echo 'Birthday module calls protected CMSApplication::getContainer().' >&2
             exit 1
           fi

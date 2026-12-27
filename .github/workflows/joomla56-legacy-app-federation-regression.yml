@@ -11,6 +11,7 @@ name: Joomla 5/6 legacy application and federation regression
       - 'admin/src/Helper/SportsManagementHelper.php'
       - 'modules/mod_sportsmanagement_act_season/helper.php'
       - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php'
+      - 'modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php'
       - '.github/tests/joomla56-legacy-app-federation-regression.php'
       - '.github/workflows/joomla56-legacy-app-federation-regression.yml'
   pull_request:
@@ -39,21 +40,22 @@ jobs:
           test ! -e admin/helpers/sportsmanagement.php
           php -l admin/src/Helper/SportsManagementHelper.php
           php -l site/src/Service/LegacyPresentationLoader.php
-          php -l modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          php -l modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
           php -l .github/tests/joomla56-legacy-app-federation-regression.php
-          php .github/scripts/check-php-headers.php site/src/Model/SportsmanagementLegacyModel.php site/src/Service/LegacyPresentationLoader.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+          php .github/scripts/check-php-headers.php site/src/Model/SportsmanagementLegacyModel.php site/src/Service/LegacyPresentationLoader.php modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
       - name: Confirm full function descriptions in site, admin and module
         run: |
           php .github/scripts/check-php-function-docs.php \
             site/src/Model/SportsmanagementLegacyModel.php \
             site/src/Service/LegacyPresentationLoader.php \
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php \
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php \
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
       - name: Verify legacy resolvers and bounded federation IDs
         run: php .github/tests/joomla56-legacy-app-federation-regression.php
       - name: Verify retired module helper files and native dispatchers
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
           test ! -e modules/mod_sportsmanagement_act_season/helper.php
           grep -Fq "getHelper('ActSeasonHelper')" modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php

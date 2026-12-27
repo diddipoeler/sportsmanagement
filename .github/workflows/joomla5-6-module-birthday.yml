@@ -27,12 +27,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php
           for file in \
             modules/mod_sportsmanagement_birthday/services/provider.php \
             modules/mod_sportsmanagement_birthday/src/Dispatcher/Dispatcher.php \
             modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php \
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayCompatibilityHelper.php \
-            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayDataCompatibilityHelper.php \
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php \
+            modules/mod_sportsmanagement_birthday/src/Helper/BirthdayHelper.php \
             modules/mod_sportsmanagement_birthday/tmpl/default.php \
             site/src/Service/SportsManagementSiteApplicationResolver.php; do
             test -f "$file"
@@ -67,7 +68,6 @@ jobs:
           provider = (base / 'services/provider.php').read_text(encoding='utf-8')
           dispatcher = (base / 'src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = (base / 'src/Helper/BirthdayHelper.php').read_text(encoding='utf-8')
-          facade = '\n'.join((base / name).read_text(encoding='utf-8') for name in ('src/Helper/BirthdayCompatibilityHelper.php', 'src/Helper/BirthdayDataCompatibilityHelper.php'))
           template = (base / 'tmpl/default.php').read_text(encoding='utf-8')
           resolver = Path('site/src/Service/SportsManagementSiteApplicationResolver.php').read_text(encoding='utf-8')
 
@@ -82,8 +82,6 @@ jobs:
               'native bootstrap carousel': (dispatcher, "useScript('bootstrap.carousel')"),
               'native helper application': (helper, 'CMSApplicationInterface $app'),
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve('),
-              'compatibility facade application resolver': (facade, 'SportsManagementSiteApplicationResolver::resolve()'),
-              'compatibility facade public container': (facade, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'site client resolver': (resolver, "isClient('site')"),
               'bootstrap 5 template': (template, 'data-bs-ride="carousel"'),
           }
@@ -105,14 +103,12 @@ jobs:
           for name, text in {
               'dispatcher': dispatcher,
               'helper': helper,
-              'facade': facade,
+
           }.items():
               for needle in forbidden:
                   if needle in text:
                       raise SystemExit(f'Birthday {name} deprecated API regression: {needle}')
 
-          if 'use Joomla\\CMS\\Application\\SiteApplication;' in facade:
-              raise SystemExit('Birthday compatibility facade regressed to concrete SiteApplication coupling')
 
           if '<script' in template or 'onclick=' in template or 'onchange=' in template:
               raise SystemExit('Birthday default template regressed to inline JavaScript')

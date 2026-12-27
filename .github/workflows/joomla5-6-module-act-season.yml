@@ -29,12 +29,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_retired_module_helper_contract.py modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
 
           files=(
             modules/mod_sportsmanagement_act_season/services/provider.php
             modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php
             modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
-            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php
+            modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php
             modules/mod_sportsmanagement_act_season/tmpl/default.php
           )
           required_tags=(
@@ -90,7 +91,6 @@ jobs:
 
           dispatcher = Path('modules/mod_sportsmanagement_act_season/src/Dispatcher/Dispatcher.php').read_text(encoding='utf-8')
           helper = Path('modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonHelper.php').read_text(encoding='utf-8')
-          facade = Path('modules/mod_sportsmanagement_act_season/src/Helper/ActSeasonCompatibilityHelper.php').read_text(encoding='utf-8')
           template = Path('modules/mod_sportsmanagement_act_season/tmpl/default.php').read_text(encoding='utf-8')
 
           expected = {
@@ -101,8 +101,6 @@ jobs:
               'database resolver': (helper, 'SportsManagementDatabaseResolver::resolve'),
               'optional dispatcher failure': (dispatcher, 'catch (\\Throwable $e)'),
               'empty dispatcher result': (dispatcher, '$result = [];'),
-              'facade site application': (facade, 'SportsManagementSiteApplicationResolver::resolve()'),
-              'facade public database container': (facade, 'Factory::getContainer()->get(DatabaseInterface::class)'),
               'native route helper': (template, 'SiteRouteHelper::view('),
           }
           for name, (text, needle) in expected.items():
@@ -127,7 +125,7 @@ jobs:
           for name, text in {
               'dispatcher': dispatcher,
               'helper': helper,
-              'facade': facade,
+
               'template': template,
           }.items():
               for needle in forbidden:
