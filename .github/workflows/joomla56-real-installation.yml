@@ -1059,6 +1059,19 @@ jobs:
               docker exec jsm-joomla test ! -e "$path"
             done
           fi
+      - name: Verify native calendar assets and historical layout fallback
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          base=/var/www/html/modules/mod_sportsmanagement_calendar
+          for path in tmpl/default_tuicalendar.php tmpl/default_arrobefr.php tmpl/default_jsm.php assets/js/mod_sportsmanagement_calendar.js assets/css/mod_sportsmanagement_calendar.css; do
+            docker exec jsm-joomla test -f "$base/$path"
+          done
+          docker exec jsm-joomla grep -Fq "require __DIR__ . '/default_jsm.php';" "$base/tmpl/default_tuicalendar.php"
+          if [[ "$SCENARIO" != "upgrade" ]]; then
+            docker exec jsm-joomla test ! -e "$base/tuicalendar"
+          fi
       - name: Verify native calendar and plugin assets and preserve existing legacy copies
         env:
           SCENARIO: ${{ matrix.scenario }}

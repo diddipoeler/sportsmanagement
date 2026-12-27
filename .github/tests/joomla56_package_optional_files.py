@@ -6,6 +6,7 @@ import importlib.util
 from pathlib import Path, PurePosixPath
 import unittest
 import re
+import shutil
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
@@ -1914,6 +1915,14 @@ class OptionalFilesTest(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Retired Project Map vector asset returned"):
                     audit.audit(root, names)
                 (root / retired_map).unlink()
+                tui = "modules/mod_sportsmanagement_calendar/tuicalendar"
+                tui_asset = tui + "/fonts/icon.woff"
+                with self.assertRaisesRegex(SystemExit, "Retired TOAST UI Calendar assets in installer"):
+                    audit.audit(root, names | {tui_asset})
+                write(tui_asset, "legacy font")
+                with self.assertRaisesRegex(SystemExit, "Retired TOAST UI Calendar assets returned"):
+                    audit.audit(root, names)
+                shutil.rmtree(root / tui)
                 for filename in ("countrymap.js", "de.js", "mapdata.js", "mapdatasoccer.js"):
                     static_asset = projectmap + "/htmlworldmap/" + filename
                     with self.assertRaisesRegex(SystemExit, "Retired Project Map static asset in installer"):

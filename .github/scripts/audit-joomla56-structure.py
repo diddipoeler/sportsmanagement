@@ -271,6 +271,16 @@ def audit(root, archive_names=None):
             for name in archive_names):
         errors.append("Retired Google Calendar FullCalendar distribution in installer")
 
+    # The historic TOAST UI layout is a native fallback alias. Its former
+    # asset directory was not declared by the calendar module manifest.
+    retired_tui = "modules/mod_sportsmanagement_calendar/tuicalendar"
+    if (root / retired_tui).exists() or (root / retired_tui).is_symlink():
+        errors.append("Retired TOAST UI Calendar assets returned")
+    if archive_names is not None and any(
+            name == retired_tui or name.startswith(retired_tui + "/")
+            for name in archive_names):
+        errors.append("Retired TOAST UI Calendar assets in installer")
+
     # These component calendar assets and redundant hockey plugin stylesheet
     # have no bundled consumers. Existing installed copies are not purged.
     for retired_asset in (
