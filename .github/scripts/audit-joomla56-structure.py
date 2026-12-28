@@ -307,6 +307,15 @@ def audit(root, archive_names=None):
         if archive_names is not None and retired_asset in archive_names:
             errors.append(f"Retired calendar or plugin asset in installer: {retired_asset}")
 
+    # Both historical color field names now delegate to Joomla's native ColorField.
+    retired_color = "admin/assets/js/jscolor"
+    if (root / retired_color).exists() or (root / retired_color).is_symlink():
+        errors.append("Retired jscolor distribution returned")
+    if archive_names is not None and any(
+            name == retired_color or name.startswith(retired_color + "/")
+            for name in archive_names):
+        errors.append("Retired jscolor distribution in installer")
+
     # The shared native component map layout uses Leaflet or Google Maps.
     # Old standalone SimpleMaps trial scripts have no bundled consumers.
     for directory in ("site/tmpl/globalviews", "site/views/globalviews/tmpl"):
@@ -346,7 +355,8 @@ def audit(root, archive_names=None):
                      "tmpl/default.php", "tmpl/vectormap.php"):
         check_file(projectmap / filename)
     for historical_note in ("site/views/editmatch/tmpl/phpcs.txt",
-                            "site/views/jltournamenttree/tmpl/default.txt"):
+                            "site/views/jltournamenttree/tmpl/default.txt",
+                            "site/assets/css/highslide/graphics/outlines/Outlines.psd"):
         if (root / historical_note).exists() or (root / historical_note).is_symlink():
             errors.append(f"Retired development file returned: {historical_note}")
         if archive_names is not None and historical_note in archive_names:

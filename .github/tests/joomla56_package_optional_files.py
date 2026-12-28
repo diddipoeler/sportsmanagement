@@ -1930,6 +1930,13 @@ class OptionalFilesTest(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Retired Project Map vector asset returned"):
                     audit.audit(root, names)
                 (root / retired_map).unlink()
+                retired_color = "admin/assets/js/jscolor/jscolor.js"
+                with self.assertRaisesRegex(SystemExit, "Retired jscolor distribution in installer"):
+                    audit.audit(root, names | {retired_color})
+                write(retired_color, "legacy color picker")
+                with self.assertRaisesRegex(SystemExit, "Retired jscolor distribution returned"):
+                    audit.audit(root, names)
+                shutil.rmtree(root / "admin/assets/js/jscolor")
                 for directory in ("site/tmpl/globalviews", "site/views/globalviews/tmpl"):
                     for filename in ("simplemaps.js", "simplemaps1.js", "simplemaps2.js"):
                         old_map = directory + "/" + filename
@@ -2438,6 +2445,7 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertEqual({p.name for p in BUILDER.DEVELOPMENT_FILES},
                          {"Outlines.psd", "phpunit.xml", "phpcs.txt", "default.txt"})
         retired = {
+            PurePosixPath("site/assets/css/highslide/graphics/outlines/Outlines.psd"),
             PurePosixPath("site/views/editmatch/tmpl/phpcs.txt"),
             PurePosixPath("site/views/jltournamenttree/tmpl/default.txt"),
         }

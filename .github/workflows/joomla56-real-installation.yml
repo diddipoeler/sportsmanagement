@@ -489,6 +489,16 @@ jobs:
           docker exec --user www-data jsm-joomla sh -c 'printf "\n// JSM CI customized vector asset\n" >> "$1"' sh "$base/jquery.vmap.js"
           docker exec --user www-data jsm-joomla sh -c 'printf "// JSM CI unknown local map\n" > "$1"' sh "$base/maps/jsm-ci-local.js"
           docker exec jsm-joomla sha256sum "$base/jquery.vmap.js" "$base/jquery.vmap.min.js" "$base/maps/jquery.vmap.world.js" "$base/maps/jsm-ci-local.js" > projectmap-legacy-before.txt
+      - name: Seed customized historical administrator color picker
+        if: matrix.scenario == 'upgrade'
+        run: |
+          set -euo pipefail
+          base=/var/www/html/administrator/components/com_sportsmanagement/assets/js/jscolor
+          paths=("$base/jscolor.js" "$base/demo.html" "$base/arrow.gif" "$base/cross.gif" "$base/hs.png" "$base/hv.png")
+          for path in "${paths[@]}"; do
+            docker exec --user www-data jsm-joomla sh -c 'mkdir -p "$(dirname "$1")"; printf "\nJSM CI customized color asset\n" >> "$1"' sh "$path"
+          done
+          docker exec jsm-joomla sha256sum "${paths[@]}" > jscolor-before.txt
       - name: Seed customized historical component map assets
         if: matrix.scenario == 'upgrade'
         run: |
@@ -1058,6 +1068,23 @@ jobs:
             docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.js"
             docker exec jsm-joomla test ! -e "$base/dist/jquery.vmap.min.js"
             docker exec jsm-joomla test ! -e "$base/dist/maps"
+          fi
+      - name: Verify native color fields and preserve existing color picker assets
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          base=/var/www/html/administrator/components/com_sportsmanagement
+          for file in ColorField.php ColorpickerField.php; do
+            docker exec jsm-joomla grep -Fq 'extends JoomlaColorField' "$base/src/Field/$file"
+          done
+          legacy="$base/assets/js/jscolor"
+          paths=("$legacy/jscolor.js" "$legacy/demo.html" "$legacy/arrow.gif" "$legacy/cross.gif" "$legacy/hs.png" "$legacy/hv.png")
+          if [[ "$SCENARIO" == "upgrade" ]]; then
+            docker exec jsm-joomla sha256sum "${paths[@]}" > jscolor-after.txt
+            diff -u jscolor-before.txt jscolor-after.txt
+          else
+            docker exec jsm-joomla test ! -e "$legacy"
           fi
       - name: Verify component map layout and preserve historical map assets
         env:
