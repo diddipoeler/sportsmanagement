@@ -41,14 +41,21 @@ namespace Joomla\CMS\Application {
 namespace Joomla\CMS {
     final class Factory
     {
+        private static ?object $container = null;
+
+        public static function reset(): void
+        {
+            self::$container = null;
+        }
+
         public static function getContainer(): object
         {
-            return new class {
+            return self::$container ??= new class {
+                private ?object $app = null;
+
                 public function get(string $class): object
                 {
-                    static $app = null;
-
-                    return $app ??= new $class();
+                    return $this->app ??= new $class();
                 }
             };
         }
@@ -58,16 +65,22 @@ namespace Joomla\CMS {
 namespace {
     \define('_JEXEC', 1);
 
-    require \dirname(__DIR__, 2) . '/admin/src/Helper/SportsManagementAdministratorApplicationResolver.php';
+    // The component has two resolvers. The global helper uses the one in Service.
+    foreach (['Helper', 'Service'] as $folder) {
+        require \dirname(__DIR__, 2) . "/admin/src/$folder/SportsManagementAdministratorApplicationResolver.php";
 
-    $resolver = \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementAdministratorApplicationResolver::class;
+        $resolver = "Diddipoeler\\Component\\SportsManagement\\Administrator\\$folder\\SportsManagementAdministratorApplicationResolver";
 
-    foreach ([1, 2] as $call) {
-        $resolver::resolve();
+        // A new container per resolver, so each one creates the application itself.
+        \Joomla\CMS\Factory::reset();
 
-        if (\Joomla\CMS\Uri\Uri::root(true) !== '/subfolder') {
-            \fwrite(STDERR, "Site root changed on call $call\n");
-            exit(1);
+        foreach ([1, 2] as $call) {
+            $resolver::resolve();
+
+            if (\Joomla\CMS\Uri\Uri::root(true) !== '/subfolder') {
+                \fwrite(STDERR, "Site root changed by the $folder resolver on call $call\n");
+                exit(1);
+            }
         }
     }
 
