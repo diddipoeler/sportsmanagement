@@ -87,7 +87,8 @@ namespace {
         $query = end($db->queries);
         if (array_keys($rows) !== [21] || $query->ids !== [$alias . '.match_id' => [21]]
             || $query->bindings !== [':refereeProjectId' => 37]
-            || !in_array('m.project_id = :refereeProjectId', $query->where, true)
+            || !in_array('r.project_id = :refereeProjectId', $query->where, true)
+            || !str_contains(implode(' ', $query->joins), 'r.id = m.round_id')
             || !str_contains(implode(' ', $query->joins), 'm.id = ' . $alias . '.match_id')) {
             throw new RuntimeException('Teamplan referee read lost its project or match boundary.');
         }
