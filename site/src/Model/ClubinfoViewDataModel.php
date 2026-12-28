@@ -199,7 +199,7 @@ final class ClubinfoViewDataModel extends SportsManagementProjectModel
             ->from($db->quoteName('#__sportsmanagement_team', 't'))
             ->where($db->quoteName('t.club_id') . ' = :teamsClubId')
             ->bind(':teamsClubId', $clubId, ParameterType::INTEGER)
-            ->order($db->quoteName('project_id') . ' ASC, ' . $db->quoteName('t.name') . ' ASC');
+            ->order($db->quoteName('t.name') . ' ASC, ' . $db->quoteName('t.id') . ' ASC');
 
         if ($mode === 2) {
             $seasonIds = $this->normaliseIds(

@@ -94,5 +94,32 @@ namespace {
         || $db->queries !== $queries) {
         throw new \RuntimeException('Malformed playground selection reached the database.');
     }
+
+    // The primary order must be the team name, not the latest project ID.
+    // Use independent query objects, because the reader builds correlated subqueries.
+    $GLOBALS['clubDb'] = new class {
+        public ?object $query = null;
+        public function quoteName(string $name, ?string $alias = null): string {
+            return $alias === null ? $name : $name . ' AS ' . $alias;
+        }
+        public function createQuery(): object {
+            return new class {
+                public array $ordering = [];
+                public function order(string $ordering): static {
+                    $this->ordering[] = $ordering;
+                    return $this;
+                }
+                public function __call(string $method, array $arguments): static { return $this; }
+                public function __toString(): string { return 'SELECT 1'; }
+            };
+        }
+        public function setQuery(object $query): void { $this->query = $query; }
+        public function loadObjectList(): array { return []; }
+    };
+    $model->getTeamsByClub(7, 1);
+    if ($GLOBALS['clubDb']->query?->ordering !== ['t.name ASC, t.id ASC']) {
+        throw new \RuntimeException('Clubinfo teams must be ordered by name ascending, then ID.');
+    }
+
     echo "Club visit counter and identifier guards OK\n";
 }
