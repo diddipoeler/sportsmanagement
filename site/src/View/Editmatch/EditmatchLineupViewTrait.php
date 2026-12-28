@@ -264,6 +264,9 @@ trait EditmatchLineupViewTrait
         $document->addScriptOptions('com_sportsmanagement.editmatch', [
             'baseAjaxUrl' => Uri::root() . 'index.php?option=com_sportsmanagement',
             'matchId' => $matchId,
+            // Das Skript sendet beides mit; ohne die Angaben lehnt der Server Auswechslungen mit 403 ab.
+            'projectId' => $this->project_id,
+            'databaseSelector' => $this->databaseSelector,
             'teamId' => $this->tid,
             'projectTime' => $this->eventsprojecttime,
             'useEventTime' => $this->useeventtime,

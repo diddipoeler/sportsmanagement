@@ -144,6 +144,14 @@ final class MatchMutationService
         }
     }
 
+    /** Zeilen-ID der zuletzt gespeicherten Auswechslung; das Skript braucht sie für „Löschen". */
+    private int $lastSubstitutionId = 0;
+
+    public function lastSubstitutionId(): int
+    {
+        return $this->lastSubstitutionId;
+    }
+
     /**
      * Save an incoming/outgoing player substitution for a match.
      * Validates both player identifiers and relation context before persisting the linked substitution records needed by SportsManagement match statistics.
@@ -198,7 +206,8 @@ final class MatchMutationService
             $incoming->project_position_id = $positionId;
             $incoming->modified = $this->modified;
             $incoming->modified_by = $this->userId;
-            $db->insertObject('#__sportsmanagement_match_player', $incoming);
+            $db->insertObject('#__sportsmanagement_match_player', $incoming, 'id');
+            $this->lastSubstitutionId = (int) ($incoming->id ?? 0);
 
             // Kept for parity with the historic method even though the legacy
             // validation above makes this branch unreachable for current calls.

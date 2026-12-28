@@ -81,7 +81,7 @@
         url.searchParams.set('task', `matches.${action}`);
         url.searchParams.set('tmpl', 'component');
 
-        const form = document.querySelector('#editevents, #editlineup, #adminForm, form[data-editmatch-form]');
+        const form = document.querySelector('#editmatch, #editevents, #editlineup, #adminForm, form[data-editmatch-form]');
         const tokenName = window.Joomla && typeof window.Joomla.getOptions === 'function'
             ? window.Joomla.getOptions('csrf.token')
             : null;

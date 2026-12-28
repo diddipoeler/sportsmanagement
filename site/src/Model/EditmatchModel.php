@@ -380,7 +380,8 @@ final class EditmatchModel extends AdminModel
 
         $form = $this->loadForm(
             'com_sportsmanagement.' . $this->name,
-            $this->name,
+            // Die Formulardatei im Frontend heißt nach der Ansicht (site/forms/editmatch.xml), nicht nach der Tabelle.
+            'editmatch',
             ['load_data' => $loadData]
         );
 
