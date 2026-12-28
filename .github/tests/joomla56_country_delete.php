@@ -111,6 +111,12 @@ namespace {
             throw new LogicException('Country delete toolbar permission mismatch.');
         }
     }
+    // The toolbar is the sole entry point for permanent country deletion.
+    $layout = file_get_contents($root . '/admin/tmpl/jlextcountries/default.php');
+    if (str_contains($layout, 'jsm-country-delete') || str_contains($layout, 'jlextcountries.delete')
+        || str_contains($layout, 'JTOOLBAR_DELETE')) {
+        throw new LogicException('Duplicate country delete button in list layout.');
+    }
     $dispatcher = file_get_contents($root . '/admin/src/Dispatcher/Dispatcher.php');
     if (!str_contains($dispatcher, "'jlextcountries.delete'")) {
         throw new LogicException('Country deletion is not routed to native MVC.');
