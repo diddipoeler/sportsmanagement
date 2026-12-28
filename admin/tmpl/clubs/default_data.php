@@ -12,14 +12,28 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\ClubCrestHelper;
 
-
+$listOrder = (string) $this->state->get('list.ordering', 'a.name');
+$listDirn = strtoupper((string) $this->state->get('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+$nameSorted = in_array($listOrder, ['a.name', 'name'], true);
+$yearSorted = in_array($listOrder, ['a.founded_year', 'founded_year'], true);
+$nameNextDir = $nameSorted && $listDirn === 'ASC' ? 'DESC' : 'ASC';
+$yearNextDir = $yearSorted && $listDirn === 'ASC' ? 'DESC' : 'ASC';
 ?>
 <div class="table-responsive">
                     <table class="table table-striped table-hover mb-0">
                         <thead>
                             <tr>
                                 <th class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></th>
-                                <th><?php echo Text::_('JGLOBAL_TITLE'); ?></th>
+                                <th scope="col"<?php echo $nameSorted ? ' aria-sort="' . ($listDirn === 'ASC' ? 'ascending' : 'descending') . '"' : ''; ?>>
+                                    <button type="submit" class="btn btn-link p-0 fw-semibold text-start" onclick="this.form.elements['filter_order'].value='a.name'; this.form.elements['filter_order_Dir'].value='<?php echo $nameNextDir; ?>'; if (this.form.elements['limitstart']) { this.form.elements['limitstart'].value = 0; }">
+                                        <?php echo Text::_('JGLOBAL_TITLE'); ?><?php echo $nameSorted ? ($listDirn === 'ASC' ? ' ↑' : ' ↓') : ''; ?>
+                                    </button>
+                                </th>
+                                <th scope="col" class="text-nowrap"<?php echo $yearSorted ? ' aria-sort="' . ($listDirn === 'ASC' ? 'ascending' : 'descending') . '"' : ''; ?>>
+                                    <button type="submit" class="btn btn-link p-0 fw-semibold text-start" onclick="this.form.elements['filter_order'].value='a.founded_year'; this.form.elements['filter_order_Dir'].value='<?php echo $yearNextDir; ?>'; if (this.form.elements['limitstart']) { this.form.elements['limitstart'].value = 0; }">
+                                        <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUB_FOUNDED_YEAR'); ?><?php echo $yearSorted ? ($listDirn === 'ASC' ? ' ↑' : ' ↓') : ''; ?>
+                                    </button>
+                                </th>
                                 <th><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUB_COUNTRY'); ?></th>
                                 <th><?php echo Text::_('JGLOBAL_FIELD_LOCATION_LABEL'); ?></th>
                                 <th><?php echo Text::_('JSTATUS'); ?></th>
@@ -28,7 +42,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\ClubCrestHelper;
                         </thead>
                         <tbody>
                         <?php if (!$this->items) : ?>
-                            <tr><td colspan="6" class="text-center py-4"><?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?></td></tr>
+                            <tr><td colspan="7" class="text-center py-4"><?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?></td></tr>
                         <?php else : ?>
                             <?php foreach ($this->items as $i => $item) : ?>
                                 <tr>
@@ -67,6 +81,8 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\ClubCrestHelper;
                                             </div>
                                         <?php endif; ?>
                                     </td>
+                                    <?php $foundedYear = trim((string) ($item->founded_year ?? '')); ?>
+                                    <td class="text-nowrap"><?php echo in_array($foundedYear, ['', '0', '0000'], true) ? '–' : htmlspecialchars($foundedYear, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                                     <td><?php echo ($this->countryPresentation[strtoupper(trim((string) ($item->country ?? '')))] ?? htmlspecialchars((string) ($item->country ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?></td>
                                     <td><?php echo htmlspecialchars(trim((string) $item->zipcode . ' ' . (string) $item->location), ENT_QUOTES, 'UTF-8'); ?></td>
                                     <td>

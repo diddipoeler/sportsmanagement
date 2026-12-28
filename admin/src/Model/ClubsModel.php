@@ -38,6 +38,7 @@ class ClubsModel extends SportsManagementListModel
             'a.country', 'country',
             'a.state', 'state',
             'a.location', 'location',
+            'a.founded_year', 'founded_year',
             'a.id', 'id',
             'a.published', 'published',
             'a.ordering', 'ordering',
@@ -252,6 +253,8 @@ class ClubsModel extends SportsManagementListModel
             'state' => $db->quoteName('a.state'),
             'a.location' => $db->quoteName('a.location'),
             'location' => $db->quoteName('a.location'),
+            'a.founded_year' => $db->quoteName('a.founded_year'),
+            'founded_year' => $db->quoteName('a.founded_year'),
             'a.id' => $db->quoteName('a.id'),
             'id' => $db->quoteName('a.id'),
             'a.published' => $db->quoteName('a.published'),
@@ -263,6 +266,9 @@ class ClubsModel extends SportsManagementListModel
         ];
 
         $query->order(($orderMap[$ordering] ?? $orderMap['a.name']) . ' ' . $direction);
+        if (in_array($ordering, ['a.founded_year', 'founded_year'], true)) {
+            $query->order($db->quoteName('a.name') . ' ASC, ' . $db->quoteName('a.id') . ' ASC');
+        }
 
         return $query;
     }
