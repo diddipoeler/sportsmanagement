@@ -134,7 +134,7 @@ final class HtmlView extends BaseHtmlView
                 'items' => [
                     $this->link('clubs', 'COM_SPORTSMANAGEMENT_D_MENU_CLUBS', 'icon-users'),
                     $this->link('teams', 'COM_SPORTSMANAGEMENT_D_MENU_TEAMS', 'icon-users'),
-                    $this->link('jsmpersons', 'COM_SPORTSMANAGEMENT_D_MENU_PERSONS', 'icon-user'),
+                    $this->link('players', 'COM_SPORTSMANAGEMENT_D_MENU_PERSONS', 'icon-user'),
                     $this->link('playgrounds', 'COM_SPORTSMANAGEMENT_D_MENU_VENUES', 'icon-location'),
                     $this->link('rosterpositions', 'COM_SPORTSMANAGEMENT_D_MENU_ROSTER_POSITION', 'icon-list'),
                 ],

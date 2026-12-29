@@ -6,6 +6,13 @@ on:
     paths:
       - 'site/src/Controller/DisplayController.php'
       - 'admin/src/Controller/DisplayController.php'
+      - 'admin/src/Dispatcher/Dispatcher.php'
+      - 'admin/src/View/Cpanel/HtmlView.php'
+      - 'admin/tmpl/cpanel/default.php'
+      - 'admin/src/View/Players/HtmlView.php'
+      - 'admin/src/Model/PlayersModel.php'
+      - 'admin/tmpl/players/default.php'
+      - '.github/tests/joomla56_admin_persons_route.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
@@ -30,6 +37,13 @@ on:
     paths:
       - 'site/src/Controller/DisplayController.php'
       - 'admin/src/Controller/DisplayController.php'
+      - 'admin/src/Dispatcher/Dispatcher.php'
+      - 'admin/src/View/Cpanel/HtmlView.php'
+      - 'admin/tmpl/cpanel/default.php'
+      - 'admin/src/View/Players/HtmlView.php'
+      - 'admin/src/Model/PlayersModel.php'
+      - 'admin/tmpl/players/default.php'
+      - '.github/tests/joomla56_admin_persons_route.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Dispatcher/Dispatcher.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/src/Helper/SportsTypeStatisticsHelper.php'
       - 'modules/mod_sportsmanagement_sports_type_statistics/helper.php'
@@ -91,6 +105,13 @@ jobs:
             admin/src/Controller/GithubController.php \
             admin/src/Model/GithubModel.php \
             admin/src/View/Github/HtmlView.php
+      - name: Verify native persons route and old bookmarks
+        run: |
+          php -l admin/src/Dispatcher/Dispatcher.php
+          php -l admin/src/View/Cpanel/HtmlView.php
+          php -l admin/tmpl/cpanel/default.php
+          php -l .github/tests/joomla56_admin_persons_route.php
+          php .github/tests/joomla56_admin_persons_route.php
       - name: View input contracts
         run: php .github/tests/joomla56_display_view_input_contract.php
       - name: Verify protected administrator project actions

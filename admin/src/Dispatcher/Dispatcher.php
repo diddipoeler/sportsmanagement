@@ -102,6 +102,14 @@ final class Dispatcher extends ComponentDispatcher
         $layout = $this->validatedIdentifier('layout', 'default');
         $format = $this->validatedIdentifier('format', 'html');
 
+        // Old dashboard shortcuts and bookmarks used jsmpersons for the
+        // persons list. Route that exact display alias to the native view.
+        if ($task === 'display' && $format === 'html' && $view === 'jsmpersons'
+            && in_array($controller, ['', 'display'], true)) {
+            $view = 'players';
+            $this->input->set('view', $view);
+        }
+
         // Historical season assignment URLs now use the native team/person views.
         if ($task === 'display' && $format === 'html' && $view === 'seasons'
             && in_array($controller, ['', 'display'], true)) {
