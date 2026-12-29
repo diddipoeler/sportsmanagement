@@ -6,6 +6,8 @@ name: Joomla 5/6 image POST and matches slider
     paths:
       - 'admin/src/Model/ClubModel.php'
       - 'admin/src/Model/LeagueModel.php'
+      - 'admin/src/Model/ProjectteamModel.php'
+      - 'admin/forms/projectteam.xml'
       - 'admin/forms/club.xml'
       - 'admin/forms/league.xml'
       - '.github/tests/joomla56_admin_club_image_folder_config.php'
@@ -23,6 +25,8 @@ name: Joomla 5/6 image POST and matches slider
     paths:
       - 'admin/src/Model/ClubModel.php'
       - 'admin/src/Model/LeagueModel.php'
+      - 'admin/src/Model/ProjectteamModel.php'
+      - 'admin/forms/projectteam.xml'
       - 'admin/forms/club.xml'
       - 'admin/forms/league.xml'
       - '.github/tests/joomla56_admin_club_image_folder_config.php'
@@ -69,8 +73,9 @@ jobs:
           php .github/tests/phpdoc_metadata.php "${files[@]}"
       - name: Image POST and matches slider regression
         run: php .github/tests/joomla56_image_post_matchesslider_contract.php
-      - name: Club and league image tool regression
+      - name: Club, league and project-team image tool regression
         run: |
           php -l admin/src/Model/LeagueModel.php
+          php -l admin/src/Model/ProjectteamModel.php
           php -l .github/tests/joomla56_admin_club_image_folder_config.php
           php .github/tests/joomla56_admin_club_image_folder_config.php

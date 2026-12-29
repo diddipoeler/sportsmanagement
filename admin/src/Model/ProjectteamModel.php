@@ -13,6 +13,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectteamTable;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -23,15 +24,46 @@ use Joomla\Database\DatabaseInterface;
 final class ProjectteamModel extends SportsManagementAdminModel
 {
     /**
-     * Load the Joomla project-team administrator form.
+     * Load the project-team form with the configured club and league image tool.
      *
-     * @param array $data data value.
-     * @param mixed $loadData loadData value.
-     * @return mixed
+     * Keep each image in its existing directory. The custom selector uses
+     * command-safe folder aliases and the dedicated project-team photo upload.
+     * @param array<string,mixed> $data Submitted or existing project-team fields.
+     * @param bool $loadData Whether Joomla should load the saved record.
+     * @return mixed Joomla form instance or false when unavailable.
      */
     public function getForm($data = [], $loadData = true)
     {
-        return parent::getForm($data, $loadData);
+        $form = parent::getForm($data, $loadData);
+
+        if (!$form) {
+            return false;
+        }
+
+        $params = ComponentHelper::getParams('com_sportsmanagement');
+        $mediaTool = $params->get('cfg_which_media_tool', 'media');
+        $mediaTool = is_string($mediaTool) ? trim($mediaTool) : 'media';
+
+        if (!in_array($mediaTool, ['media', 'imageselect'], true)) {
+            $mediaTool = 'media';
+        }
+
+        $imageFolders = [
+            'logo_big' => ['clubs_large', 'clubs/large'],
+            'picture' => ['projectteams', 'projectteams'],
+            'trikot_home' => ['clubkits_home', 'clubs/trikot_home'],
+            'trikot_away' => ['clubkits_away', 'clubs/trikot_away'],
+        ];
+
+        foreach ($imageFolders as $fieldName => [$folderType, $folderPath]) {
+            if ($form->getField($fieldName)) {
+                $form->setFieldAttribute($fieldName, 'targetfolder', $folderType);
+                $form->setFieldAttribute($fieldName, 'directory', 'images/com_sportsmanagement/database/' . $folderPath);
+                $form->setFieldAttribute($fieldName, 'type', $mediaTool);
+            }
+        }
+
+        return $form;
     }
 
     /**

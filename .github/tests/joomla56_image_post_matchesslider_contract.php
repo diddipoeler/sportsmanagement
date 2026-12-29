@@ -349,11 +349,14 @@ namespace {
         ensureSame(false, str_contains($html, $fragment), "Legacy image upload dependency: $fragment");
     }
     $dialog->type = $dialog->folder = 'projectteams';
+    $dialog->field = 'jform[picture]';
+    $dialog->fieldid = 'jform_picture';
     $dialog->pid = 42;
     $dialog->imagelist = 1;
     $html = $dialog->render($uploadPath);
     foreach (['name="task" value="imagehandler.uploadprojectteams"', 'name="pid" value="42"',
-        'name="imagelist" value="1"'] as $fragment) {
+        'name="imagelist" value="1"', 'name="field" value="jform[picture]"',
+        'name="fieldid" value="jform_picture"'] as $fragment) {
         ensureSame(true, str_contains($html, $fragment), "Project team upload context missing: $fragment");
     }
 

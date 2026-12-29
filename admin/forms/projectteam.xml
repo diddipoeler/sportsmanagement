@@ -202,7 +202,6 @@ filter="unset"
             class="inputbox"
             preview="show"
             targetfolder="clubs_large"
-			showon="show_info:1[AND]show_image:1"
             directory="images/com_sportsmanagement/database/clubs/large"
         />			
 </fieldset>	
@@ -232,7 +231,6 @@ class="inputbox"
 				class="inputbox"
 				preview="show"
 				targetfolder="projectteams"
-				showon="show_info:1[AND]show_image:1"
             directory="images/com_sportsmanagement/database/projectteams"
 				/>
 				
@@ -259,8 +257,7 @@ class="inputbox"
 				description="COM_SPORTSMANAGEMENT_ADMIN_TEAM_TRIKOT_HOME_DESC"
 				class="inputbox"
 				preview="show"
-	     targetfolder="clubs_trikot_home"
-				showon="show_info:1[AND]show_image:1"
+	     targetfolder="clubkits_home"
             directory="images/com_sportsmanagement/database/clubs/trikot_home"
 				/>				
 			<field
@@ -271,8 +268,7 @@ default="images/com_sportsmanagement/database/clubs/trikot_away/placeholder_smal
 				description="COM_SPORTSMANAGEMENT_ADMIN_TEAM_TRIKOT_AWAY_DESC"
 				class="inputbox"
 				preview="show"
-			       targetfolder="clubs_trikot_away"
-				showon="show_info:1[AND]show_image:1"
+			       targetfolder="clubkits_away"
             directory="images/com_sportsmanagement/database/clubs/trikot_away"
 				/>
         
