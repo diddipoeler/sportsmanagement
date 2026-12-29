@@ -71,7 +71,7 @@ namespace Joomla\CMS\Language {
         public static function _(string $key): string { return $key; }
     }
 }
-namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     /** Isolated administrator application resolver. */
     final class SportsManagementAdministratorApplicationResolver {
         /**
@@ -90,10 +90,6 @@ namespace {
         public static \Joomla\CMS\Application\CMSApplicationInterface $app;
     }
     $root = dirname(__DIR__, 2);
-    class_alias(
-        \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementAdministratorApplicationResolver::class,
-        'Diddipoeler\\Component\\SportsManagement\\Administrator\\Service\\SportsManagementAdministratorApplicationResolver'
-    );
     require_once $root . '/site/src/Helper/ExtraFieldsReadHelper.php';
     require_once $root . '/admin/src/Helper/ExtraFieldsReadHelper.php';
     require_once $root . '/modules/mod_sportsmanagement_google_calendar/src/Helper/GoogleCalendarHelper.php';
