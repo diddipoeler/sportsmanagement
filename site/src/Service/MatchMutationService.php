@@ -147,6 +147,7 @@ final class MatchMutationService
     /** Zeilen-ID der zuletzt gespeicherten Auswechslung; das Skript braucht sie für „Löschen". */
     private int $lastSubstitutionId = 0;
 
+    /** Zeilen-ID der zuletzt gespeicherten Auswechslung. */
     public function lastSubstitutionId(): int
     {
         return $this->lastSubstitutionId;
