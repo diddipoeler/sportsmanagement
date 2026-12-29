@@ -161,6 +161,10 @@ namespace {
 
     $root = dirname(__DIR__, 2);
     require_once $root . '/site/src/Helper/LocationAddressHelper.php';
+    class_alias(
+        \Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementAdministratorApplicationResolver::class,
+        'Diddipoeler\\Component\\SportsManagement\\Administrator\\Service\\SportsManagementAdministratorApplicationResolver'
+    );
     require_once $root . '/admin/src/Helper/ExtraFieldsSaveHelper.php';
     require_once $root . '/modules/mod_sportsmanagement_teamplayers/src/Dispatcher/Dispatcher.php';
 
