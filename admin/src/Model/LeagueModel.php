@@ -15,12 +15,48 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\ExtraFieldsSaveH
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SeasonReferenceHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\LeagueTable;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\MediaHelper;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 
 final class LeagueModel extends SportsManagementAdminModel
 {
+    /**
+     * Load the league editor with the same configurable image tool as clubs.
+     *
+     * The custom image selector uses the leagues folder alias, while Joomla
+     * media uses the existing league image directory. Preserve the field
+     * name and stored image path in both modes.
+     * @param array<string,mixed> $data Submitted or existing league fields.
+     * @param bool $loadData Whether Joomla should load the saved league values.
+     * @return mixed Joomla form instance or false when unavailable.
+     */
+    public function getForm($data = [], $loadData = true)
+    {
+        $form = parent::getForm($data, $loadData);
+
+        if (!$form) {
+            return false;
+        }
+
+        $params = ComponentHelper::getParams('com_sportsmanagement');
+        $mediaTool = $params->get('cfg_which_media_tool', 'media');
+        $mediaTool = is_string($mediaTool) ? trim($mediaTool) : 'media';
+
+        if (!in_array($mediaTool, ['media', 'imageselect'], true)) {
+            $mediaTool = 'media';
+        }
+
+        if ($form->getField('picture')) {
+            $form->setFieldAttribute('picture', 'targetfolder', 'leagues');
+            $form->setFieldAttribute('picture', 'directory', 'images/com_sportsmanagement/database/leagues');
+            $form->setFieldAttribute('picture', 'type', $mediaTool);
+        }
+
+        return $form;
+    }
+
     /**
      * Resolve the native Joomla league table for edits and inline saves.
      * Uses LeagueTable with the model's active database for league rows

@@ -4,6 +4,11 @@ name: Joomla 5/6 image POST and matches slider
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Model/ClubModel.php'
+      - 'admin/src/Model/LeagueModel.php'
+      - 'admin/forms/club.xml'
+      - 'admin/forms/league.xml'
+      - '.github/tests/joomla56_admin_club_image_folder_config.php'
       - 'admin/src/Controller/ImagehandlerController.php'
       - 'admin/src/View/Imagehandler/HtmlView.php'
       - 'site/src/Controller/ImagehandlerController.php'
@@ -16,6 +21,11 @@ name: Joomla 5/6 image POST and matches slider
       - '.github/workflows/joomla5-6-image-post-matchesslider.yml'
   pull_request:
     paths:
+      - 'admin/src/Model/ClubModel.php'
+      - 'admin/src/Model/LeagueModel.php'
+      - 'admin/forms/club.xml'
+      - 'admin/forms/league.xml'
+      - '.github/tests/joomla56_admin_club_image_folder_config.php'
       - 'admin/src/Controller/ImagehandlerController.php'
       - 'admin/src/View/Imagehandler/HtmlView.php'
       - 'site/src/Controller/ImagehandlerController.php'
@@ -59,3 +69,8 @@ jobs:
           php .github/tests/phpdoc_metadata.php "${files[@]}"
       - name: Image POST and matches slider regression
         run: php .github/tests/joomla56_image_post_matchesslider_contract.php
+      - name: Club and league image tool regression
+        run: |
+          php -l admin/src/Model/LeagueModel.php
+          php -l .github/tests/joomla56_admin_club_image_folder_config.php
+          php .github/tests/joomla56_admin_club_image_folder_config.php

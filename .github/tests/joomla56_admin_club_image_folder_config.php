@@ -1,6 +1,6 @@
 <?php
 /**
- * Regression for Joomla 5/6 club editor configurable image folder fields.
+ * Regression for Joomla 5/6 club and league editor configurable image folder fields.
  *
  * @version    5.6.0
  * @author     SportsManagement contributors
@@ -192,5 +192,38 @@ namespace {
         }
     }
 
-    echo "Joomla 5/6 club edit image selector has valid logo/trikot folder types: OK\n";
+    // The league's main picture must follow the same component setting as clubs.
+    require dirname(__DIR__, 2) . '/admin/src/Model/LeagueModel.php';
+
+    $league = new \Diddipoeler\Component\SportsManagement\Administrator\Model\LeagueModel();
+    foreach ([
+        ['imageselect', 'imageselect'],
+        ['media', 'media'],
+        [' imageselect ', 'imageselect'],
+        ['0', 'media'],
+        ['unknown', 'media'],
+    ] as [$mediaTool, $expectedType]) {
+        \Joomla\CMS\Component\ComponentHelper::$mediaTool = $mediaTool;
+        $league->clubForm->fields = [
+            'picture' => ['type' => 'media'],
+            'cr_picture' => ['type' => 'text'],
+        ];
+        $form = $league->getForm();
+        if ($form->fields['picture'] !== [
+            'type' => $expectedType,
+            'targetfolder' => 'leagues',
+            'directory' => 'images/com_sportsmanagement/database/leagues',
+        ] || $form->fields['cr_picture'] !== ['type' => 'text']) {
+            throw new \RuntimeException('League editor image tool or folder mismatch: ' . $mediaTool);
+        }
+    }
+
+    $leagueXml = simplexml_load_file(dirname(__DIR__, 2) . '/admin/forms/league.xml');
+    $picture = $leagueXml === false ? [] : $leagueXml->xpath('//field[@name="picture"]');
+    if (count($picture ?: []) !== 1 || (string) $picture[0]['targetfolder'] !== 'leagues'
+        || (string) $picture[0]['directory'] !== 'images/com_sportsmanagement/database/leagues') {
+        throw new \RuntimeException('League XML form must retain the league logo folder.');
+    }
+
+    echo "Joomla 5/6 club and league edit image selector has valid logo/trikot folder types: OK\n";
 }
