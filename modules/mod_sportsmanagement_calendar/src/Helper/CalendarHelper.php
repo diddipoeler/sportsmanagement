@@ -179,6 +179,7 @@ final class CalendarHelper
         return [
             'ajax' => $ajax,
             'ajaxmod' => $ajaxModuleId,
+            'item_id' => max(0, $input->getInt('Itemid', 0)),
             'year' => $year,
             'month' => $month,
             'day' => $day,
