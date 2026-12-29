@@ -30,9 +30,11 @@ final class SportsManagementAdministratorApplicationResolver
         // Joomla's AdministratorApplication moves the site root one folder up when it
         // is created. On the site this drops the folder of an installation in a
         // subdirectory from all assets and links, so the current root is restored.
-        $rootPath = Uri::root(true);
+        $rootPath = class_exists(Uri::class) ? Uri::root(true) : null;
         $app = Factory::getContainer()->get(AdministratorApplication::class);
-        Uri::root(false, $rootPath);
+        if ($rootPath !== null) {
+            Uri::root(false, $rootPath);
+        }
 
         if (!$app instanceof AdministratorApplication || !$app->isClient('administrator')) {
             throw new \RuntimeException('SportsManagement administrator application is unavailable.', 500);
