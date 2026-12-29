@@ -53,6 +53,23 @@ namespace Joomla\CMS\Component {
     }
 }
 
+namespace Joomla\CMS\HTML {
+    final class HTMLHelper
+    {
+        public static function _(string $key): string
+        {
+            return $key === 'form.token' ? '<input type="hidden" name="testtoken" value="1">' : '';
+        }
+    }
+}
+
+namespace Joomla\CMS\Language {
+    final class Text
+    {
+        public static function _(string $key): string { return $key; }
+    }
+}
+
 namespace Joomla\CMS\Uri {
     final class Uri
     {
@@ -287,6 +304,58 @@ namespace {
         && str_contains($adminView, "\$this->type = (string) (\$data['type'] ?? '');")
         && str_contains($adminView, "\$this->folder = ImageSelectHelper::getFolder(\$this->type);"),
         'Administrator image upload layouts must supply their POST image type.');
+
+    // The upload dialog must render a usable native form without loading JavaScript or a CDN.
+    $dialog = new class {
+        public string $request_url = 'index.php?option=com_sportsmanagement&view=imagehandler';
+        public string $option = 'com_sportsmanagement';
+        public string $type = 'clubs_large';
+        public string $field = 'jform[logo_big]';
+        public string $fieldid = 'jform_logo_big';
+        public string $folder = 'clubs/large';
+        public int $pid = 0;
+        public int $mid = 0;
+        public int $imagelist = 0;
+
+        public function escape(string $value): string
+        {
+            return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+        }
+
+        public function render(string $path): string
+        {
+            ob_start();
+            try {
+                require $path;
+                return (string) ob_get_contents();
+            } finally {
+                ob_end_clean();
+            }
+        }
+    };
+    $uploadPath = $root . '/admin/tmpl/imagehandler/uploaddraganddrop.php';
+    $html = $dialog->render($uploadPath);
+    foreach ([
+        'enctype="multipart/form-data"', 'method="post"', 'name="userfile"', 'type="file"',
+        'type="submit"', 'name="task" value="imagehandler.upload"',
+        'name="type" value="clubs_large"', 'name="field" value="jform[logo_big]"',
+        'name="fieldid" value="jform_logo_big"', 'name="folder" value="clubs/large"',
+        'name="pid" value="0"', 'name="mid" value="0"', 'name="imagelist" value="0"',
+        'name="testtoken" value="1"', '&amp;view=imagehandler',
+    ] as $fragment) {
+        ensureSame(true, str_contains($html, $fragment), "Native image upload form missing: $fragment");
+    }
+    foreach (['file-loading', 'fileinput', 'jQuery', '<script', 'cdn.jsdelivr.net'] as $fragment) {
+        ensureSame(false, str_contains($html, $fragment), "Legacy image upload dependency: $fragment");
+    }
+    $dialog->type = $dialog->folder = 'projectteams';
+    $dialog->pid = 42;
+    $dialog->imagelist = 1;
+    $html = $dialog->render($uploadPath);
+    foreach (['name="task" value="imagehandler.uploadprojectteams"', 'name="pid" value="42"',
+        'name="imagelist" value="1"'] as $fragment) {
+        ensureSame(true, str_contains($html, $fragment), "Project team upload context missing: $fragment");
+    }
 
     echo "Joomla 5/6 image POST and portable matches slider regressions OK.\n";
 }
