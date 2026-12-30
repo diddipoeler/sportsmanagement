@@ -13,6 +13,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 
@@ -105,14 +106,14 @@ $seasonId = $this->input->getInt('s', 0);
         <?php if (!empty($this->config['show_club_info']) && $this->club) : ?>
             <?php if ($this->clubAddress !== '') : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_ADDRESS'); ?></strong><br>
+                    <strong><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_ADDRESS')); ?></strong><br>
                     <?php echo $escape($this->clubAddress); ?>
                 </address>
             <?php endif; ?>
 
             <?php if (!empty($this->club->phone)) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_PHONE'); ?></strong>
+                    <strong><?php echo IconHelper::label('phone', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_PHONE')); ?></strong>
                     <?php echo $escape($this->club->phone); ?>
                 </address>
             <?php endif; ?>
@@ -120,7 +121,7 @@ $seasonId = $this->input->getInt('s', 0);
             <?php if (!empty($this->club->fax)) : ?>
                 <div class="jl_parentContainer">
                     <span class="clubinfo_listing_item">
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_FAX'); ?></strong>
+                        <strong><?php echo IconHelper::label('fax', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_FAX')); ?></strong>
                     </span>
                     <span class="clubinfo_listing_value"><?php echo $escape($this->club->fax); ?></span>
                 </div>
@@ -129,7 +130,7 @@ $seasonId = $this->input->getInt('s', 0);
             <?php if (!empty($this->club->email)) : ?>
                 <div class="jl_parentContainer">
                     <span class="clubinfo_listing_item">
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_EMAIL'); ?></strong>
+                        <strong><?php echo IconHelper::label('email', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_EMAIL')); ?></strong>
                     </span>
                     <span class="clubinfo_listing_value">
                         <?php
@@ -146,7 +147,7 @@ $seasonId = $this->input->getInt('s', 0);
             <?php endif; ?>
 
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_NAME'); ?></strong>
+                <strong><?php echo IconHelper::label('club', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_NAME')); ?></strong>
                 <?php
                 $clubLink = SiteRouteHelper::view('clubinfo', [
                     'cfg_which_database' => $databaseSelector,
@@ -160,7 +161,7 @@ $seasonId = $this->input->getInt('s', 0);
 
             <?php if (($clubWebsite = $webUrl($this->club->website ?? null)) !== '') : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_SITE'); ?></strong>
+                    <strong><?php echo IconHelper::label('website', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_CLUB_SITE')); ?></strong>
                     <a href="<?php echo $escape($clubWebsite); ?>" target="_blank" rel="noopener noreferrer">
                         <?php echo $escape($clubWebsite); ?>
                     </a>
@@ -206,7 +207,7 @@ $seasonId = $this->input->getInt('s', 0);
             $teamInfoRoute['ptid'] = $this->input->getInt('ptid', 0);
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TEAM_NAME'); ?></strong>
+                <strong><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TEAM_NAME')); ?></strong>
                 <a href="<?php echo $escape(SiteRouteHelper::view('teaminfo', $teamInfoRoute)); ?>">
                     <?php echo $escape($this->team->tname ?? $teamName); ?>
                 </a>
@@ -228,7 +229,7 @@ $seasonId = $this->input->getInt('s', 0);
 
             <?php if (($teamWebsite = $webUrl($this->team->team_website ?? null)) !== '') : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TEAM_SITE'); ?></strong>
+                    <strong><?php echo IconHelper::label('website', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TEAM_SITE')); ?></strong>
                     <a href="<?php echo $escape($teamWebsite); ?>" target="_blank" rel="noopener noreferrer">
                         <?php echo $escape($teamWebsite); ?>
                     </a>
@@ -237,7 +238,7 @@ $seasonId = $this->input->getInt('s', 0);
 
             <?php if (!empty($this->team->team_email)) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TEAM_EMAIL'); ?></strong>
+                    <strong><?php echo IconHelper::label('email', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TEAM_EMAIL')); ?></strong>
                     <?php
                     $identity = $this->app->getIdentity();
                     $email = (string) $this->team->team_email;

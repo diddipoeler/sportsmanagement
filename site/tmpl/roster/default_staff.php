@@ -12,6 +12,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagement
 use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
@@ -86,11 +87,11 @@ if (count($this->stafflist) > 0)
 				echo '&nbsp;';
 				if ($this->config['show_team_shortform'] == 1)
 				{
-					echo Text::sprintf('COM_SPORTSMANAGEMENT_ROSTER_STAFF_OF2', $this->team->name, $this->team->short_name);
+					echo IconHelper::icon('staff') . ' ' . Text::sprintf('COM_SPORTSMANAGEMENT_ROSTER_STAFF_OF2', $this->team->name, $this->team->short_name);
 				}
 				else
 				{
-					echo Text::sprintf('COM_SPORTSMANAGEMENT_ROSTER_STAFF_OF', $this->team->name);
+					echo IconHelper::icon('staff') . ' ' . Text::sprintf('COM_SPORTSMANAGEMENT_ROSTER_STAFF_OF', $this->team->name);
 				}
 				?>
             </td>

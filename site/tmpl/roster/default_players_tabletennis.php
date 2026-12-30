@@ -16,6 +16,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\IndividualMatchReadService;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 
@@ -102,7 +103,7 @@ foreach ($this->projectpositions as $position) {
                         $routeparameter['tid'] = $this->team->slug;
                         $routeparameter['pid'] = $row->person_slug;
                         $link = RouteHelper::getSportsmanagementRoute('player', $routeparameter);
-                        echo HTMLHelper::link($link, $playerName);
+                        echo HTMLHelper::link($link, IconHelper::icon('person') . ' ' . $playerName);
                     } else {
                         echo $playerName;
                     }

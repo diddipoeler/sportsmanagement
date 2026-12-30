@@ -15,6 +15,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\MatchTimeHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\NamePresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $databaseSelector = (int) $this->databaseSelector;
@@ -32,7 +33,7 @@ foreach ($this->matches as $game) {
         <?php $firstGame = $games[0] ?? null; ?>
         <?php if (!$firstGame) { continue; } ?>
 
-        <h3><?php echo HTMLHelper::date((string) $firstGame->match_date, Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_MATCHDATE')); ?></h3>
+        <h3><?php echo IconHelper::icon('calendar') . ' ' . HTMLHelper::date((string) $firstGame->match_date, Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_MATCHDATE')); ?></h3>
         <?php if (!empty($firstGame->roundname)) : ?>
             <p><strong><?php echo $this->escape((string) $firstGame->roundname); ?></strong></p>
         <?php endif; ?>
@@ -156,7 +157,7 @@ foreach ($this->matches as $game) {
                     <?php if (!empty($game->cancel)) : ?>
                         <td colspan="3" class="text-center"><?php echo $this->escape((string) ($game->cancel_reason ?? '')); ?></td>
                     <?php elseif (!empty($this->config['show_matchreport_link'])) : ?>
-                        <td colspan="3" class="text-center"><?php echo HTMLHelper::link($matchreportLink, $this->escape($homeResult . '-' . $awayResult)); ?></td>
+                        <td colspan="3" class="text-center"><?php echo HTMLHelper::link($matchreportLink, IconHelper::icon('report') . ' ' . $this->escape($homeResult . '-' . $awayResult)); ?></td>
                     <?php else : ?>
                         <td class="text-center"><?php echo $this->escape($homeResult); ?></td>
                         <td class="text-center">-</td>

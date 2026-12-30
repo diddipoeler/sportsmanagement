@@ -124,6 +124,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
     protected function prepareView(): void
     {
         $this->document = $this->getDocument();
+        if ($this->document instanceof HtmlDocument) {
+            $this->document->getWebAssetManager()->useStyle('fontawesome');
+        }
 
         /** @var ClubinfoModel $model */
         $model = $this->getModel();

@@ -13,6 +13,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
@@ -80,7 +81,7 @@ $clubEmblemTitle = str_replace(
         <?php if (!empty($this->config['show_club_info'])) : ?>
             <?php if (!empty($this->address_string)) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_ADDRESS'); ?></strong><br>
+                    <strong><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_ADDRESS')); ?></strong><br>
                     <?php echo $escape($this->address_string); ?>
 
                     <?php if ($this->clubassoc && !empty($this->clubassoc->name)) : ?>
@@ -117,21 +118,21 @@ $clubEmblemTitle = str_replace(
 
             <?php if (!empty($this->club->phone)) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_PHONE'); ?></strong>
+                    <strong><?php echo IconHelper::label('phone', Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_PHONE')); ?></strong>
                     <span itemprop="telephone"><?php echo $escape($this->club->phone); ?></span>
                 </address>
             <?php endif; ?>
 
             <?php if (!empty($this->club->fax)) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_FAX'); ?></strong>
+                    <strong><?php echo IconHelper::label('fax', Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_FAX')); ?></strong>
                     <span itemprop="faxNumber"><?php echo $escape($this->club->fax); ?></span>
                 </address>
             <?php endif; ?>
 
             <?php if (!empty($this->club->email)) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_EMAIL'); ?></strong>
+                    <strong><?php echo IconHelper::label('email', Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_EMAIL')); ?></strong>
                     <?php
                     $email = (string) $this->club->email;
                     $identity = $this->app->getIdentity();
@@ -157,7 +158,7 @@ $clubEmblemTitle = str_replace(
                 <?php $url = trim((string) ($this->club->{$property} ?? '')); ?>
                 <?php if ($url !== '') : ?>
                     <address>
-                        <strong><?php echo Text::_($label); ?></strong>
+                        <strong><?php echo IconHelper::label('website', Text::_($label)); ?></strong>
                         <span itemprop="url">
                             <?php echo HTMLHelper::link($url, $escape($url), ['target' => '_blank', 'rel' => 'noopener noreferrer']); ?>
                         </span>
@@ -167,28 +168,28 @@ $clubEmblemTitle = str_replace(
 
             <?php if (!empty($this->club->president)) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_PRESIDENT'); ?></strong>
+                    <strong><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_PRESIDENT')); ?></strong>
                     <?php echo $escape($this->club->president); ?>
                 </address>
             <?php endif; ?>
 
             <?php if (!empty($this->club->manager)) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_MANAGER'); ?></strong>
+                    <strong><?php echo IconHelper::label('staff', Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_MANAGER')); ?></strong>
                     <?php echo $escape($this->club->manager); ?>
                 </address>
             <?php endif; ?>
 
             <?php if (!empty($this->club->founded) && $this->club->founded !== '0000-00-00' && !empty($this->config['show_founded'])) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_FOUNDED'); ?></strong>
+                    <strong><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_FOUNDED')); ?></strong>
                     <?php echo HTMLHelper::date($this->club->founded, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_CALENDAR_DATE')); ?>
                 </address>
             <?php endif; ?>
 
             <?php if (!empty($this->club->founded_year) && !empty($this->config['show_founded_year'])) : ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_FOUNDED_YEAR'); ?></strong>
+                    <strong><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_CLUBINFO_FOUNDED_YEAR')); ?></strong>
                     <?php echo $escape($this->club->founded_year); ?>
                 </address>
             <?php endif; ?>

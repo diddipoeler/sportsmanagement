@@ -67,6 +67,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->config['show_staff_layout'] = $this->typestaff;
 
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
 
         if ($this->projectteam) {
             $this->team = $model->getTeam();

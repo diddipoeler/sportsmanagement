@@ -13,6 +13,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagement
 use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 foreach ($this->rows as $position_id => $players): ?>
@@ -23,7 +24,7 @@ foreach ($this->rows as $position_id => $players): ?>
 		$position = $row->position;
 		$k        = 0;
 		$colspan  = (($this->config['show_birthday'] > 0) ? '6' : '5'); ?>
-        <h2><?php echo '&nbsp;' . Text::_($row->position); ?></h2>
+        <h2><?php echo IconHelper::label('team', Text::_($row->position)); ?></h2>
 		<?php
 
 		foreach ($players as $row): ?>

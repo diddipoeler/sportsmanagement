@@ -15,6 +15,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\NamePresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $databaseSelector = (int) $this->databaseSelector;
@@ -29,8 +30,8 @@ $previousDate = '';
             <tr class="sectiontableheader">
                 <?php if (!empty($this->config['show_matchday'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_MATCHDAY'); ?></th><?php endif; ?>
                 <?php if (!empty($this->config['show_match_nr'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_MATCH_NR'); ?></th><?php endif; ?>
-                <?php if (!empty($this->config['show_match_date'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_DATE'); ?></th><?php endif; ?>
-                <?php if (!empty($this->config['show_match_time'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_TIME'); ?></th><?php endif; ?>
+                <?php if (!empty($this->config['show_match_date'])) : ?><th><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_DATE')); ?></th><?php endif; ?>
+                <?php if (!empty($this->config['show_match_time'])) : ?><th><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_TIME')); ?></th><?php endif; ?>
                 <?php if (!empty($this->config['show_time_present'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_TIME_PRESENT'); ?></th><?php endif; ?>
                 <?php if (!empty($this->config['show_league'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_LEAGUE'); ?></th><?php endif; ?>
                 <th></th>
@@ -38,9 +39,9 @@ $previousDate = '';
                 <th></th>
                 <?php if (!empty($this->config['show_club_logo'])) : ?><th></th><?php endif; ?>
                 <th></th>
-                <?php if (!empty($this->config['show_referee'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_REFEREE'); ?></th><?php endif; ?>
-                <?php if (!empty($this->config['show_playground'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_PLAYGROUND'); ?></th><?php endif; ?>
-                <th colspan="3" class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_RESULT'); ?></th>
+                <?php if (!empty($this->config['show_referee'])) : ?><th><?php echo IconHelper::label('referee', Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_REFEREE')); ?></th><?php endif; ?>
+                <?php if (!empty($this->config['show_playground'])) : ?><th><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_PLAYGROUND')); ?></th><?php endif; ?>
+                <th colspan="3" class="text-center"><?php echo IconHelper::label('report', Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_RESULT')); ?></th>
                 <?php if (!empty($this->config['show_thumbs_picture'])) : ?><th></th><?php endif; ?>
             </tr>
             </thead>
@@ -200,7 +201,7 @@ $previousDate = '';
                 <?php if (!empty($game->cancel)) : ?>
                     <td colspan="3" class="text-center"><?php echo $this->escape((string) ($game->cancel_reason ?? '')); ?></td>
                 <?php elseif (!empty($this->config['show_matchreport_link'])) : ?>
-                    <td colspan="3" class="text-center"><?php echo HTMLHelper::link($matchreportLink, $this->escape($homeResult . '-' . $awayResult)); ?></td>
+                    <td colspan="3" class="text-center"><?php echo HTMLHelper::link($matchreportLink, IconHelper::icon('report') . ' ' . $this->escape($homeResult . '-' . $awayResult)); ?></td>
                 <?php else : ?>
                     <td class="text-center"><?php echo $this->escape($homeResult); ?></td>
                     <td class="text-center">-</td>

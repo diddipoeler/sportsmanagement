@@ -16,6 +16,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonProfileRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
@@ -34,7 +35,7 @@ $name = PersonNameFormatter::format(
 );
 ?>
 <!-- person data START -->
-<h4><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_PERSONAL_DATA'); ?></h4>
+<h4><?php echo IconHelper::label('id', Text::_('COM_SPORTSMANAGEMENT_PERSON_PERSONAL_DATA')); ?></h4>
 
 <div class="row table-responsive" id="player">
     <div class="col-xs-5 col-sm-5 col-md-5 col-lg-5">
@@ -169,7 +170,7 @@ $name = PersonNameFormatter::format(
             }
             ?>
             <address>
-                <strong><?php echo Text::_($outputStr); ?></strong>
+                <strong><?php echo IconHelper::label('birthday', Text::_($outputStr)); ?></strong>
                 <?php echo $birthdateStr; ?>
             </address>
             <?php
@@ -191,7 +192,7 @@ $name = PersonNameFormatter::format(
         if (!empty($person->address) && !empty($config['show_person_address']) && $isContactDataVisible) {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_ADDRESS'); ?></strong>
+                <strong><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_PERSON_ADDRESS')); ?></strong>
                 <?php
                 echo CountryPresentationHelper::address(
                     '',
@@ -210,7 +211,7 @@ $name = PersonNameFormatter::format(
         if (!empty($person->phone) && !empty($config['show_person_phone']) && $isContactDataVisible) {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_PHONE'); ?></strong>
+                <strong><?php echo IconHelper::label('phone', Text::_('COM_SPORTSMANAGEMENT_PERSON_PHONE')); ?></strong>
                 <?php echo $escape($person->phone); ?>
             </address>
             <?php
@@ -219,7 +220,7 @@ $name = PersonNameFormatter::format(
         if (!empty($person->mobile) && !empty($config['show_person_mobile']) && $isContactDataVisible) {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_MOBILE'); ?></strong>
+                <strong><?php echo IconHelper::label('mobile', Text::_('COM_SPORTSMANAGEMENT_PERSON_MOBILE')); ?></strong>
                 <?php echo $escape($person->mobile); ?>
             </address>
             <?php
@@ -229,7 +230,7 @@ $name = PersonNameFormatter::format(
             $user = $this->app->getIdentity();
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_EMAIL'); ?></strong>
+                <strong><?php echo IconHelper::label('email', Text::_('COM_SPORTSMANAGEMENT_PERSON_EMAIL')); ?></strong>
                 <?php if (!empty($user->id) || empty($overallConfig['nospam_email'])) : ?>
                     <a href="mailto:<?php echo $escape($person->email); ?>"><?php echo $escape($person->email); ?></a>
                 <?php else : ?>
@@ -242,7 +243,7 @@ $name = PersonNameFormatter::format(
         if (!empty($person->website) && !empty($config['show_person_website'])) {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_WEBSITE'); ?></strong>
+                <strong><?php echo IconHelper::label('website', Text::_('COM_SPORTSMANAGEMENT_PERSON_WEBSITE')); ?></strong>
                 <?php echo HTMLHelper::link(
                     (string) $person->website,
                     (string) $person->website,
@@ -307,7 +308,7 @@ $name = PersonNameFormatter::format(
         if (!empty($config['show_player_number']) && $jerseyNumber > 0) {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_NUMBER'); ?></strong>
+                <strong><?php echo IconHelper::label('number', Text::_('COM_SPORTSMANAGEMENT_PERSON_NUMBER')); ?></strong>
                 <?php
                 if (!empty($config['player_number_picture'])) {
                     echo HTMLHelper::image(
@@ -326,7 +327,7 @@ $name = PersonNameFormatter::format(
         if (!empty($teamPlayer->position_id)) {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_ROSTERPOSITION'); ?></strong>
+                <strong><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PERSON_ROSTERPOSITION')); ?></strong>
                 <?php echo Text::_((string) ($teamPlayer->position_name ?? '')); ?>
             </address>
             <?php

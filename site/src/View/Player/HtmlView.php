@@ -214,6 +214,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $title = Text::sprintf('COM_SPORTSMANAGEMENT_PLAYER_INFORMATION', $this->playername);
         $this->headertitle = $title;
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
         $document->setTitle($title);
 
         if ($document instanceof HtmlDocument) {

@@ -17,6 +17,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\LocationAddressHelper;
 use Diddipoeler\Component\SportsManagement\Site\Legacy\RankingProjectFacade;
 use Diddipoeler\Component\SportsManagement\Site\Model\TeaminfoModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView;
+use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;
 
 final class HtmlView extends SportsManagementProjectHtmlView
@@ -58,6 +59,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         // historical property for the tmpl files, but initialise it only once
         // display() has started and the Document is available.
         $this->document = $this->getDocument();
+        if ($this->document instanceof HtmlDocument) {
+            $this->document->getWebAssetManager()->useStyle('fontawesome');
+        }
 
         /** @var TeaminfoModel $model */
         $model = $this->getModel();

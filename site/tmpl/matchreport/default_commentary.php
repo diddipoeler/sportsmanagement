@@ -14,9 +14,8 @@
 
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\HTML\HTMLHelper;
-use Joomla\CMS\Uri\Uri;
 
 ?>
     <!-- START of match commentary -->
@@ -52,7 +51,7 @@ if (!empty($this->matchcommentary))
             <td class="list">
                 <dl>
 					<?php
-					echo HTMLHelper::image(Uri::root() . 'media/com_sportsmanagement/jl_images/discuss_active.gif', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTARY'), ['title' => Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTARY')]);
+					echo IconHelper::icon('comment', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTARY'));
 					?>
                 </dl>
             </td>

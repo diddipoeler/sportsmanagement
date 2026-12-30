@@ -1,0 +1,111 @@
+name: Joomla 5/6 frontend icons
+
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Helper/IconHelper.php'
+      - 'site/tmpl/clubinfo/default_clubinfo.php'
+      - 'site/tmpl/teaminfo/default_teaminfo.php'
+      - 'site/tmpl/teaminfo/default_teamseasons.php'
+      - 'site/tmpl/roster/default_players.php'
+      - 'site/tmpl/roster/default_players_small_bore_rifle.php'
+      - 'site/tmpl/roster/default_players_card.php'
+      - 'site/tmpl/roster/default_players_johncage.php'
+      - 'site/tmpl/roster/default_staff.php'
+      - 'site/tmpl/roster/default_staff_card.php'
+      - 'site/tmpl/roster/default_staff_johncage.php'
+      - 'site/tmpl/roster/default_person_player.php'
+      - 'site/tmpl/player/default_info.php'
+      - 'site/tmpl/player/default_playercareer.php'
+      - 'site/tmpl/clubplan/default_datenav.php'
+      - 'site/tmpl/clubplan/default_matches.php'
+      - 'site/tmpl/clubplan/default_matches_sorted_by_date.php'
+      - 'site/tmpl/matchreport/default_details.php'
+      - 'site/tmpl/matchreport/default_commentary.php'
+      - 'site/tmpl/matchreport/default_events_ticker.php'
+      - 'site/src/View/Clubinfo/HtmlView.php'
+      - 'site/src/View/Teaminfo/HtmlView.php'
+      - 'site/src/View/Roster/HtmlView.php'
+      - 'site/src/View/Player/HtmlView.php'
+      - 'site/src/View/Clubplan/HtmlView.php'
+      - 'site/src/View/Matchreport/HtmlView.php'
+      - 'site/tmpl/roster/default_players_tabletennis.php'
+      - '.github/tests/joomla56_frontend_icons.php'
+      - '.github/workflows/joomla56-frontend-icons.yml'
+  pull_request:
+    paths:
+      - 'site/src/Helper/IconHelper.php'
+      - 'site/tmpl/clubinfo/default_clubinfo.php'
+      - 'site/tmpl/teaminfo/default_teaminfo.php'
+      - 'site/tmpl/teaminfo/default_teamseasons.php'
+      - 'site/tmpl/roster/default_players.php'
+      - 'site/tmpl/roster/default_players_small_bore_rifle.php'
+      - 'site/tmpl/roster/default_players_card.php'
+      - 'site/tmpl/roster/default_players_johncage.php'
+      - 'site/tmpl/roster/default_staff.php'
+      - 'site/tmpl/roster/default_staff_card.php'
+      - 'site/tmpl/roster/default_staff_johncage.php'
+      - 'site/tmpl/roster/default_person_player.php'
+      - 'site/tmpl/player/default_info.php'
+      - 'site/tmpl/player/default_playercareer.php'
+      - 'site/tmpl/clubplan/default_datenav.php'
+      - 'site/tmpl/clubplan/default_matches.php'
+      - 'site/tmpl/clubplan/default_matches_sorted_by_date.php'
+      - 'site/tmpl/matchreport/default_details.php'
+      - 'site/tmpl/matchreport/default_commentary.php'
+      - 'site/tmpl/matchreport/default_events_ticker.php'
+      - 'site/src/View/Clubinfo/HtmlView.php'
+      - 'site/src/View/Teaminfo/HtmlView.php'
+      - 'site/src/View/Roster/HtmlView.php'
+      - 'site/src/View/Player/HtmlView.php'
+      - 'site/src/View/Clubplan/HtmlView.php'
+      - 'site/src/View/Matchreport/HtmlView.php'
+      - 'site/tmpl/roster/default_players_tabletennis.php'
+      - '.github/tests/joomla56_frontend_icons.php'
+      - '.github/workflows/joomla56-frontend-icons.yml'
+
+jobs:
+  frontend-icons:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - name: Lint updated frontend files
+        run: |
+          set -e
+          php -l site/src/Helper/IconHelper.php
+          php -l site/tmpl/clubinfo/default_clubinfo.php
+          php -l site/tmpl/teaminfo/default_teaminfo.php
+          php -l site/tmpl/teaminfo/default_teamseasons.php
+          php -l site/tmpl/roster/default_players.php
+          php -l site/tmpl/roster/default_players_small_bore_rifle.php
+          php -l site/tmpl/roster/default_players_card.php
+          php -l site/tmpl/roster/default_players_johncage.php
+          php -l site/tmpl/roster/default_staff.php
+          php -l site/tmpl/roster/default_staff_card.php
+          php -l site/tmpl/roster/default_staff_johncage.php
+          php -l site/tmpl/roster/default_person_player.php
+          php -l site/tmpl/player/default_info.php
+          php -l site/tmpl/player/default_playercareer.php
+          php -l site/tmpl/clubplan/default_datenav.php
+          php -l site/tmpl/clubplan/default_matches.php
+          php -l site/tmpl/clubplan/default_matches_sorted_by_date.php
+          php -l site/tmpl/matchreport/default_details.php
+          php -l site/tmpl/matchreport/default_commentary.php
+          php -l site/tmpl/matchreport/default_events_ticker.php
+          php -l site/src/View/Clubinfo/HtmlView.php
+          php -l site/src/View/Teaminfo/HtmlView.php
+          php -l site/src/View/Roster/HtmlView.php
+          php -l site/src/View/Player/HtmlView.php
+          php -l site/src/View/Clubplan/HtmlView.php
+          php -l site/src/View/Matchreport/HtmlView.php
+          php -l site/tmpl/roster/default_players_tabletennis.php
+          php -l .github/tests/joomla56_frontend_icons.php
+      - name: Check icon rendering and view contracts
+        run: php .github/tests/joomla56_frontend_icons.php

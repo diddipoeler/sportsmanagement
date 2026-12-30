@@ -13,6 +13,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Factory;
@@ -197,7 +198,7 @@ if (!empty($this->playertool[0]->away))
 					?>
                     <div>
 						<span class="jl_roster_persondetails_label">
-		<?php echo Text::_("COM_SPORTSMANAGEMENT_PERSON_BIRTHDAY"); ?>
+		<?php echo IconHelper::label('birthday', Text::_("COM_SPORTSMANAGEMENT_PERSON_BIRTHDAY")); ?>
 						</span>
                         <span class="jl_roster_persondetails_data">
 		<?php echo HTMLHelper::date($this->row->birthday, $birthdayformat); ?>

@@ -12,6 +12,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagement
 use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
@@ -297,7 +298,7 @@ if (!empty($this->rows))
                 <thead>
                 <tr class="sectiontableheader rosterheader">
                     <th class="" width="" colspan="">
-						<?php echo '&nbsp;' . Text::_($row->position); ?>
+						<?php echo IconHelper::label('team', Text::_($row->position)); ?>
                     </th>
 					<?php
 					
@@ -333,7 +334,7 @@ if (!empty($this->rows))
 									break;
 							}
 
-							echo Text::_($outputStr);
+							echo IconHelper::label('birthday', Text::_($outputStr));
 							?>
                         </th>
 						<?php

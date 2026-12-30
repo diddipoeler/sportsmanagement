@@ -9,6 +9,7 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $totalEvents = array();
@@ -24,7 +25,7 @@ if (count($this->rows) > 0)
 			?>
             <div class="jl_rosterposition sectiontableheader">
 				<?php
-				echo $position;
+				echo IconHelper::label('team', $position);
 				?>
             </div>
 			<?php

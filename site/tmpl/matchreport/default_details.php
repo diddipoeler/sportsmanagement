@@ -14,6 +14,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatchTimeHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\MatchNameFormatter;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
@@ -35,7 +36,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
 	{
 		?>
         <address>
-            <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_OLD_MATCH'); ?></strong>
+            <strong><?php echo IconHelper::label('previous', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_OLD_MATCH')); ?></strong>
 			<?php echo HTMLHelper::link(SiteRouteHelper::view('nextmatch', $routeContext + ['mid' => $this->match->old_match_id]), $escape($this->oldmatchtext)); ?>
         </address>
 		<?php
@@ -47,7 +48,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
 	{
 		?>
         <address>
-            <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_NEW_MATCH'); ?></strong>
+            <strong><?php echo IconHelper::label('next', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_NEW_MATCH')); ?></strong>
 			<?php echo HTMLHelper::link(SiteRouteHelper::view('nextmatch', $routeContext + ['mid' => $this->match->new_match_id]), $escape($this->newmatchtext)); ?>
         </address>
 		<?php
@@ -66,7 +67,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
 <!-- <div class="col-xs-<?php echo $this->config['extended_cols']; ?> col-sm-<?php echo $this->config['extended_cols']; ?> col-md-<?php echo $this->config['extended_cols']; ?> col-lg-<?php echo $this->config['extended_cols']; ?>"> -->
                     <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
 
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_DATE'); ?></strong>
+                        <strong><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_DATE')); ?></strong>
                     </div>
                     <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
 
@@ -82,7 +83,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
             <div class="row">
                 <!-- <div class="col-xs-<?php echo $this->config['extended_cols']; ?> col-sm-<?php echo $this->config['extended_cols']; ?> col-md-<?php echo $this->config['extended_cols']; ?> col-lg-<?php echo $this->config['extended_cols']; ?>"> -->
                     <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_DATE'); ?></strong>
+                        <strong><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_DATE')); ?></strong>
                     </div>
                     <div class="col-xs-<?php echo $this->config['extended_value_cols']; ?> col-sm-<?php echo $this->config['extended_value_cols']; ?> col-md-<?php echo $this->config['extended_value_cols']; ?> col-lg-<?php echo $this->config['extended_value_cols']; ?>">
 						<?php echo ''; ?>
@@ -104,7 +105,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
             <div class="row">
                 <!-- <div class="col-xs-<?php echo $this->config['extended_cols']; ?> col-sm-<?php echo $this->config['extended_cols']; ?> col-md-<?php echo $this->config['extended_cols']; ?> col-lg-<?php echo $this->config['extended_cols']; ?>"> -->
                     <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIME'); ?></strong>
+                        <strong><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIME')); ?></strong>
                     </div>
                     <div class="col-xs-<?php echo $this->config['extended_value_cols']; ?> col-sm-<?php echo $this->config['extended_value_cols']; ?> col-md-<?php echo $this->config['extended_value_cols']; ?> col-lg-<?php echo $this->config['extended_value_cols']; ?>">
 
@@ -120,7 +121,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
             <div class="row">
 <!--                <div class="col-xs-<?php echo $this->config['extended_cols']; ?> col-sm-<?php echo $this->config['extended_cols']; ?> col-md-<?php echo $this->config['extended_cols']; ?> col-lg-<?php echo $this->config['extended_cols']; ?>"> -->
                     <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIME'); ?></strong>
+                        <strong><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_TIME')); ?></strong>
                     </div>
                     <div class="col-xs-<?php echo $this->config['extended_value_cols']; ?> col-sm-<?php echo $this->config['extended_value_cols']; ?> col-md-<?php echo $this->config['extended_value_cols']; ?> col-lg-<?php echo $this->config['extended_value_cols']; ?>">
 						<?php echo ''; ?>
@@ -138,7 +139,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
         <div class="row">
             <!-- <div class="col-xs-<?php echo $this->config['extended_cols']; ?> col-sm-<?php echo $this->config['extended_cols']; ?> col-md-<?php echo $this->config['extended_cols']; ?> col-lg-<?php echo $this->config['extended_cols']; ?>"> -->
                 <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_PRESENT'); ?></strong>
+                    <strong><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_PRESENT')); ?></strong>
                 </div>
                 <div class="col-xs-<?php echo $this->config['extended_value_cols']; ?> col-sm-<?php echo $this->config['extended_value_cols']; ?> col-md-<?php echo $this->config['extended_value_cols']; ?> col-lg-<?php echo $this->config['extended_value_cols']; ?>">
 
@@ -191,7 +192,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
             <div class="row">
                 <!-- <div class="col-xs-<?php echo $this->config['extended_cols']; ?> col-sm-<?php echo $this->config['extended_cols']; ?> col-md-<?php echo $this->config['extended_cols']; ?> col-lg-<?php echo $this->config['extended_cols']; ?>"> -->
                     <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_PLAYGROUND'); ?></strong>
+                        <strong><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_PLAYGROUND')); ?></strong>
                     </div>
                     <div class="col-xs-<?php echo $this->config['extended_value_cols']; ?> col-sm-<?php echo $this->config['extended_value_cols']; ?> col-md-<?php echo $this->config['extended_value_cols']; ?> col-lg-<?php echo $this->config['extended_value_cols']; ?>">
 						<?php
@@ -236,7 +237,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
             <div class="row">
                 <!-- <div class="col-xs-<?php echo $this->config['extended_cols']; ?> col-sm-<?php echo $this->config['extended_cols']; ?> col-md-<?php echo $this->config['extended_cols']; ?> col-lg-<?php echo $this->config['extended_cols']; ?>"> -->
                     <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_REFEREE'); ?></strong>
+                        <strong><?php echo IconHelper::label('referee', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_REFEREE')); ?></strong>
                     </div>
                     <div class="col-xs-<?php echo $this->config['extended_value_cols']; ?> col-sm-<?php echo $this->config['extended_value_cols']; ?> col-md-<?php echo $this->config['extended_value_cols']; ?> col-lg-<?php echo $this->config['extended_value_cols']; ?>">
 						<?php
@@ -302,7 +303,7 @@ $routeContext = ['cfg_which_database' => $input->getInt('cfg_which_database', 0)
             <div class="row">
                 <!-- <div class="col-xs-<?php echo $this->config['extended_cols']; ?> col-sm-<?php echo $this->config['extended_cols']; ?> col-md-<?php echo $this->config['extended_cols']; ?> col-lg-<?php echo $this->config['extended_cols']; ?>"> -->
                     <div class="col-xs-<?php echo $this->config['extended_description_cols']; ?> col-sm-<?php echo $this->config['extended_description_cols']; ?> col-md-<?php echo $this->config['extended_description_cols']; ?> col-lg-<?php echo $this->config['extended_description_cols']; ?>">
-                        <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_ATTENDANCES').':'; ?></strong>
+                        <strong><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_ATTENDANCES')) . ':'; ?></strong>
                     </div>
                     <div class="col-xs-<?php echo $this->config['extended_value_cols']; ?> col-sm-<?php echo $this->config['extended_value_cols']; ?> col-md-<?php echo $this->config['extended_value_cols']; ?> col-lg-<?php echo $this->config['extended_value_cols']; ?>">
 						<?php echo number_format($this->match->crowd, 0, ',', '.'); ?>

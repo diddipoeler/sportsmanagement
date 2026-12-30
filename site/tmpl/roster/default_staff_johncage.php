@@ -9,6 +9,7 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 // Show team-staff as defined
@@ -22,11 +23,11 @@ if (count($this->stafflist) > 0)
 
 			if ($this->config['show_team_shortform'] == 1)
 			{
-				echo Text::sprintf('COM_SPORTSMANAGEMENT_ROSTER_STAFF_OF2', $this->team->name, $this->team->short_name);
+				echo IconHelper::icon('staff') . ' ' . Text::sprintf('COM_SPORTSMANAGEMENT_ROSTER_STAFF_OF2', $this->team->name, $this->team->short_name);
 			}
 			else
 			{
-				echo Text::sprintf('COM_SPORTSMANAGEMENT_ROSTER_STAFF_OF', $this->team->name);
+				echo IconHelper::icon('staff') . ' ' . Text::sprintf('COM_SPORTSMANAGEMENT_ROSTER_STAFF_OF', $this->team->name);
 			}
 			?>
         </div><!-- /.jl_roster_staffheading -->

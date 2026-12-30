@@ -15,6 +15,7 @@
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 // Render team-specific information only with a valid team and project.
@@ -90,7 +91,8 @@ $seasonFilter = $this->input->getInt('s', 0);
         ];
         echo HTMLHelper::link(
             SiteRouteHelper::view('roster', $routeparameter),
-            Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_SEASON_PLAYERS')
+            IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_SEASON_PLAYERS')),
+            ['class' => 'btn btn-sm btn-outline-primary my-1']
         );
         ?>
 
@@ -108,7 +110,8 @@ $seasonFilter = $this->input->getInt('s', 0);
         ];
         echo HTMLHelper::link(
             SiteRouteHelper::view('results', $routeparameter),
-            Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_SEASON_RESULTS')
+            IconHelper::label('results', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_SEASON_RESULTS')),
+            ['class' => 'btn btn-sm btn-outline-primary my-1']
         );
         ?>
 
@@ -126,7 +129,8 @@ $seasonFilter = $this->input->getInt('s', 0);
         ];
         echo HTMLHelper::link(
             SiteRouteHelper::view('ranking', $routeparameter),
-            Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_SEASON_TABLES')
+            IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_SEASON_TABLES')),
+            ['class' => 'btn btn-sm btn-outline-primary my-1']
         );
         ?>
         <br>

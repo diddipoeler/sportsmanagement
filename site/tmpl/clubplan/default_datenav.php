@@ -13,6 +13,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SportsManagementDateHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
@@ -101,10 +102,12 @@ $pictureUrl = static function (string $picture) use ($pictureServer): string {
                     ?>
                 </td>
                 <td>
-                    <input type="submit"
-                           class="<?php echo $this->escape((string) ($this->config['button_style'] ?? 'btn')); ?>"
-                           name="reload View"
-                           value="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_GLOBAL_FILTER')); ?>">
+                    <button type="submit"
+                            class="<?php echo $this->escape((string) ($this->config['button_style'] ?? 'btn')); ?>"
+                            name="reload View"
+                            value="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_GLOBAL_FILTER')); ?>">
+                        <?php echo IconHelper::label('filter', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_FILTER')); ?>
+                    </button>
                 </td>
                 <td>
                     <?php

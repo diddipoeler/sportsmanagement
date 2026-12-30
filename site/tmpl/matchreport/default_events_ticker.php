@@ -14,6 +14,7 @@
 
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Site\Helper\TeamLogoHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
@@ -180,7 +181,7 @@ if ($this->config['show_timeline'] && !$this->config['show_timeline_under_result
 		else
 		{
 			//EventType 0, therefore text comment
-			$txt_tab = HTMLHelper::image('media/com_sportsmanagement/jl_images/discuss.gif', '', '');
+			$txt_tab = IconHelper::icon('comment', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_MATCH_COMMENTARY'));
 			echo '<td colspan="" style="text-align:center">' . $txt_tab . '</td>';
 			echo '<td colspan= style="text-align:center">...</td>';
 

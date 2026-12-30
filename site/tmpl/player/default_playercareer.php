@@ -13,6 +13,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $history = is_array($this->historyPlayer ?? null) ? $this->historyPlayer : [];
@@ -37,7 +38,7 @@ $showTeam = !empty($config['show_plcareer_team']);
 $showPersonPicture = !empty($config['show_plcareer_ppicture']);
 ?>
 <div class="<?php echo $containerClass; ?> table-responsive" id="defaultplayercareer">
-    <h2><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_PLAYING_CAREER'); ?></h2>
+    <h2><?php echo IconHelper::label('history', Text::_('COM_SPORTSMANAGEMENT_PERSON_PLAYING_CAREER')); ?></h2>
 
     <table id="playerhistory" class="<?php echo $tableClass; ?> table-responsive">
         <thead>
