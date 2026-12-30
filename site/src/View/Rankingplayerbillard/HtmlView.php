@@ -20,16 +20,29 @@ final class HtmlView extends SportsManagementProjectHtmlView
     public array $ranking = [];
     public array $rounds = [];
 
+    /**
+     * Use the native model and calculator without the historical presentation bootstrap.
+     * @return bool False because this ranking needs no legacy dependencies.
+     */
     protected function requiresLegacyPresentationDependencies(): bool
     {
         return false;
     }
 
+    /**
+     * Disable the legacy media lightbox for the ranking table and export controls.
+     * @return bool False because the view does not render modal images.
+     */
     protected function requiresJceMediaBox(): bool
     {
         return false;
     }
 
+    /**
+     * Validate the selected project, calculate billiards ranking rows, and register export assets.
+     * @return void
+     * @throws \RuntimeException If the model or published project is unavailable.
+     */
     protected function prepareView(): void
     {
         $model = $this->getModel();

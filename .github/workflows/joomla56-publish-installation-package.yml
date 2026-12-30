@@ -17,7 +17,36 @@ concurrency:
   group: joomla56-publish-${{ github.sha }}
   cancel-in-progress: false
 jobs:
+  verify-frontend:
+    if: github.ref == 'refs/heads/joomla5-6'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Gate verified candidates on native frontend and asset regressions
+        run: |
+          set -euo pipefail
+          php .github/scripts/check-php-function-docs.php site/src/View/Rankingplayerbillard/HtmlView.php
+          php .github/tests/joomla56_frontend_icons.php
+          php .github/tests/joomla56_shared_icon_document.php
+          php .github/tests/joomla56_site_document_assets.php
+          php .github/tests/joomla56_prediction_icon_navigation.php
+          php .github/tests/joomla56_prediction_native_presentation.php
+          php .github/tests/joomla56_tournament_tree_native_view.php
+          php .github/tests/joomla56_uefa_native_view.php
+          php .github/tests/joomla56_matrix_native_template.php
+          php .github/tests/joomla56_resultsmatrix_native_view.php
+          php .github/tests/joomla56_alltime_ranking_presentation.php
+          php .github/tests/joomla56_ranking_frontend_presentation.php
   verify-installation:
+    needs: verify-frontend
     if: github.ref == 'refs/heads/joomla5-6'
     uses: ./.github/workflows/joomla56-real-installation.yml
     permissions:

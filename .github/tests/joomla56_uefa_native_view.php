@@ -122,6 +122,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View {
 
 namespace {
     define('_JEXEC', 1);
+    require dirname(__DIR__, 2) . '/site/src/Helper/IconHelper.php';
     require dirname(__DIR__, 2) . '/site/src/View/Uefawertung/HtmlView.php';
     $klass = \Diddipoeler\Component\SportsManagement\Site\View\Uefawertung\HtmlView::class;
     $model = new \Diddipoeler\Component\SportsManagement\Site\Model\UefawertungModel();

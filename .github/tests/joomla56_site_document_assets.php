@@ -102,7 +102,8 @@ namespace {
     $name = 'com_sportsmanagement.site.modal-image-popup';
     if ($view->document !== $html || $other->document !== $html
         || $assets->registered !== [$name => ['/joomla/components/com_sportsmanagement/assets/js/modal-image-popup.js', ['version' => 'auto'], ['defer' => true]]]
-        || $assets->used !== [$name, $name, $name]) {
+        || $assets->used !== [$name, $name, $name]
+        || $assets->usedStyles !== ['fontawesome', 'fontawesome', 'fontawesome']) {
         throw new \RuntimeException('Shared HTML assets were not registered and activated correctly.');
     }
     $projectView = new class extends \Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView {
@@ -135,7 +136,8 @@ namespace {
     $jce = 'com_sportsmanagement.site.jcemediabox';
     if (count($assets->styles) !== 7 || count($assets->registered) !== 2
         || $assets->dependencies[$jce] !== ['jquery']
-        || count($assets->usedStyles) !== 21) {
+        || count($assets->usedStyles) !== 27
+        || count(array_filter($assets->usedStyles, static fn (string $style): bool => $style === 'fontawesome')) !== 6) {
         throw new \RuntimeException('Project presentation assets were not reused across views.');
     }
     echo "Native document injection and shared project assets OK\n";
