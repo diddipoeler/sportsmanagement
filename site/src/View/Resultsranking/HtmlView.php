@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Resultsranking;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
+
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsrankingModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView;
 use Joomla\CMS\Language\Text;
@@ -80,6 +82,10 @@ final class HtmlView extends SportsManagementProjectHtmlView
      */
     protected function prepareView(): void
     {
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
         $model = $this->getModel();
 
         if (!$model instanceof ResultsrankingModel) {

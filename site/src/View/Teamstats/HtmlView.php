@@ -66,6 +66,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         }
 
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
 
         if ($document instanceof HtmlDocument && !empty($this->config['show_goals_stats_flash'])) {
             $document->getWebAssetManager()->registerAndUseScript(

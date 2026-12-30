@@ -31,6 +31,38 @@ on:
       - 'site/src/View/Clubplan/HtmlView.php'
       - 'site/src/View/Matchreport/HtmlView.php'
       - 'site/tmpl/roster/default_players_tabletennis.php'
+      - 'site/tmpl/stats/default_stats.php'
+      - 'site/tmpl/stats/default_attendance_stats.php'
+      - 'site/tmpl/teamstats/default_stats.php'
+      - 'site/tmpl/teamstats/default_attendance_stats.php'
+      - 'site/tmpl/statsrankingteams/default_stats.php'
+      - 'site/tmpl/curve/default_sectionheader.php'
+      - 'site/tmpl/hitlist/default_items.php'
+      - 'site/tmpl/nextmatch/default_details.php'
+      - 'site/tmpl/nextmatch/default_stats.php'
+      - 'site/tmpl/rosteralltime/default_players.php'
+      - 'site/tmpl/rosteralltime/default_players_tab.php'
+      - 'site/tmpl/event/default.php'
+      - 'site/tmpl/resultsranking/default.php'
+      - 'site/tmpl/resultsmatrix/default.php'
+      - 'site/tmpl/resultsrankingmatrix/default.php'
+      - 'site/tmpl/rankingmatrix/default.php'
+      - 'site/tmpl/matrix/default.php'
+      - 'site/src/View/Stats/HtmlView.php'
+      - 'site/src/View/Teamstats/HtmlView.php'
+      - 'site/src/View/Statsrankingteams/HtmlView.php'
+      - 'site/src/View/Curve/HtmlView.php'
+      - 'site/src/View/Hitlist/HtmlView.php'
+      - 'site/src/View/Nextmatch/HtmlView.php'
+      - 'site/src/View/Rosteralltime/HtmlView.php'
+      - 'site/src/View/Event/HtmlView.php'
+      - 'site/src/View/Resultsranking/HtmlView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
+      - 'site/src/View/Resultsmatrix/HtmlView.php'
+      - 'site/src/View/Resultsrankingmatrix/HtmlView.php'
+      - 'site/src/View/Matrix/HtmlView.php'
+      - '.github/tests/joomla56-event-playground-google-compat-site.php'
+      - '.github/tests/joomla56_native_competition_layouts.php'
       - '.github/tests/joomla56_frontend_icons.php'
       - '.github/workflows/joomla56-frontend-icons.yml'
   pull_request:
@@ -62,6 +94,38 @@ on:
       - 'site/src/View/Clubplan/HtmlView.php'
       - 'site/src/View/Matchreport/HtmlView.php'
       - 'site/tmpl/roster/default_players_tabletennis.php'
+      - 'site/tmpl/stats/default_stats.php'
+      - 'site/tmpl/stats/default_attendance_stats.php'
+      - 'site/tmpl/teamstats/default_stats.php'
+      - 'site/tmpl/teamstats/default_attendance_stats.php'
+      - 'site/tmpl/statsrankingteams/default_stats.php'
+      - 'site/tmpl/curve/default_sectionheader.php'
+      - 'site/tmpl/hitlist/default_items.php'
+      - 'site/tmpl/nextmatch/default_details.php'
+      - 'site/tmpl/nextmatch/default_stats.php'
+      - 'site/tmpl/rosteralltime/default_players.php'
+      - 'site/tmpl/rosteralltime/default_players_tab.php'
+      - 'site/tmpl/event/default.php'
+      - 'site/tmpl/resultsranking/default.php'
+      - 'site/tmpl/resultsmatrix/default.php'
+      - 'site/tmpl/resultsrankingmatrix/default.php'
+      - 'site/tmpl/rankingmatrix/default.php'
+      - 'site/tmpl/matrix/default.php'
+      - 'site/src/View/Stats/HtmlView.php'
+      - 'site/src/View/Teamstats/HtmlView.php'
+      - 'site/src/View/Statsrankingteams/HtmlView.php'
+      - 'site/src/View/Curve/HtmlView.php'
+      - 'site/src/View/Hitlist/HtmlView.php'
+      - 'site/src/View/Nextmatch/HtmlView.php'
+      - 'site/src/View/Rosteralltime/HtmlView.php'
+      - 'site/src/View/Event/HtmlView.php'
+      - 'site/src/View/Resultsranking/HtmlView.php'
+      - 'site/src/View/Rankingmatrix/HtmlView.php'
+      - 'site/src/View/Resultsmatrix/HtmlView.php'
+      - 'site/src/View/Resultsrankingmatrix/HtmlView.php'
+      - 'site/src/View/Matrix/HtmlView.php'
+      - '.github/tests/joomla56-event-playground-google-compat-site.php'
+      - '.github/tests/joomla56_native_competition_layouts.php'
       - '.github/tests/joomla56_frontend_icons.php'
       - '.github/workflows/joomla56-frontend-icons.yml'
 
@@ -106,6 +170,38 @@ jobs:
           php -l site/src/View/Clubplan/HtmlView.php
           php -l site/src/View/Matchreport/HtmlView.php
           php -l site/tmpl/roster/default_players_tabletennis.php
+          php -l site/tmpl/stats/default_stats.php
+          php -l site/tmpl/stats/default_attendance_stats.php
+          php -l site/tmpl/teamstats/default_stats.php
+          php -l site/tmpl/teamstats/default_attendance_stats.php
+          php -l site/tmpl/statsrankingteams/default_stats.php
+          php -l site/tmpl/curve/default_sectionheader.php
+          php -l site/tmpl/hitlist/default_items.php
+          php -l site/tmpl/nextmatch/default_details.php
+          php -l site/tmpl/nextmatch/default_stats.php
+          php -l site/tmpl/rosteralltime/default_players.php
+          php -l site/tmpl/rosteralltime/default_players_tab.php
+          php -l site/tmpl/event/default.php
+          php -l site/tmpl/resultsranking/default.php
+          php -l site/tmpl/resultsmatrix/default.php
+          php -l site/tmpl/resultsrankingmatrix/default.php
+          php -l site/tmpl/rankingmatrix/default.php
+          php -l site/tmpl/matrix/default.php
+          php -l site/src/View/Stats/HtmlView.php
+          php -l site/src/View/Teamstats/HtmlView.php
+          php -l site/src/View/Statsrankingteams/HtmlView.php
+          php -l site/src/View/Curve/HtmlView.php
+          php -l site/src/View/Hitlist/HtmlView.php
+          php -l site/src/View/Nextmatch/HtmlView.php
+          php -l site/src/View/Rosteralltime/HtmlView.php
+          php -l site/src/View/Event/HtmlView.php
+          php -l site/src/View/Resultsranking/HtmlView.php
+          php -l site/src/View/Rankingmatrix/HtmlView.php
+          php -l site/src/View/Resultsmatrix/HtmlView.php
+          php -l site/src/View/Resultsrankingmatrix/HtmlView.php
+          php -l site/src/View/Matrix/HtmlView.php
+          php -l .github/tests/joomla56-event-playground-google-compat-site.php
+          php -l .github/tests/joomla56_native_competition_layouts.php
           php -l .github/tests/joomla56_frontend_icons.php
       - name: Check icon rendering and view contracts
         run: php .github/tests/joomla56_frontend_icons.php

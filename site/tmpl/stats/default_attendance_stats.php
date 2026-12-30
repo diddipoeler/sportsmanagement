@@ -13,6 +13,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $total = (int) ($this->totals->sumspectators ?? 0);
@@ -24,7 +25,7 @@ $tableClass = trim((string) ($this->config['attendance_table_class'] ?? 'table')
     <table class="<?php echo $this->escape($tableClass); ?>">
         <tbody>
             <tr class="sectiontableheader">
-                <th colspan="2"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE'); ?></th>
+                <th colspan="2"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE')); ?></th>
             </tr>
             <tr class="sectiontableentry1">
                 <td class="statlabel"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATS_ATTENDANCE_TOTAL'); ?>:</td>

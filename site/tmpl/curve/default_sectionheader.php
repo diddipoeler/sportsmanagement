@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $title = Text::_('COM_SPORTSMANAGEMENT_CURVE_TITLE');
@@ -17,5 +18,5 @@ if ($this->division && trim((string) ($this->division->name ?? '')) !== '') {
 }
 ?>
 <div class="<?php echo $this->escape($this->divclassrow); ?> mb-3" id="curve-sectionheader">
-    <h2 class="h4 mb-0"><?php echo $this->escape($title); ?></h2>
+    <h2 class="h4 mb-0"><?php echo IconHelper::label('curve', $title); ?></h2>
 </div>

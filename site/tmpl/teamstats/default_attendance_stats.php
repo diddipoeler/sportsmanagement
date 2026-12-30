@@ -13,6 +13,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $rows = [
@@ -26,7 +27,7 @@ $rows = [
     <table class="table">
         <tbody>
             <tr class="sectiontableheader">
-                <th colspan="2"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_ATTENDANCE'); ?></th>
+                <th colspan="2"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_ATTENDANCE')); ?></th>
             </tr>
             <?php foreach ($rows as $index => [$label, $value]) : ?>
                 <tr class="<?php echo $index % 2 === 0 ? 'sectiontableentry1' : 'sectiontableentry2'; ?>">

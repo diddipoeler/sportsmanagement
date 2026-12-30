@@ -9,6 +9,7 @@
  */
 defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
@@ -146,7 +147,7 @@ try {
 
         <dl class="row mb-0">
             <?php if ($calendarName !== '') : ?>
-                <dt class="col-sm-3"><?= $escape(Text::_('COM_SPORTSMANAGEMENT_JSMGCALENDAR_GCALENDAR_VIEW_CALENDAR_LIST')) ?></dt>
+                <dt class="col-sm-3"><?= IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_JSMGCALENDAR_GCALENDAR_VIEW_CALENDAR_LIST')) ?></dt>
                 <dd class="col-sm-9">
                     <?php if ($calendarUrl !== '') : ?>
                         <a href="<?= $escape($calendarUrl) ?>"><?= $escape($calendarName) ?></a>
@@ -157,14 +158,14 @@ try {
             <?php endif; ?>
 
             <?php if ($displayDate !== '') : ?>
-                <dt class="col-sm-3"><?= $escape(Text::_('JDATE')) ?></dt>
+                <dt class="col-sm-3"><?= IconHelper::label('calendar', Text::_('JDATE')) ?></dt>
                 <dd class="col-sm-9">
                     <time datetime="<?= $escape($start) ?>"><?= $escape($displayDate) ?></time>
                 </dd>
             <?php endif; ?>
 
             <?php if ($location !== '') : ?>
-                <dt class="col-sm-3"><?= $escape(Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TRAINING_LOCATION')) ?></dt>
+                <dt class="col-sm-3"><?= IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_TRAINING_LOCATION')) ?></dt>
                 <dd class="col-sm-9">
                     <a href="<?= $escape($mapsUrl) ?>" target="_blank" rel="noopener noreferrer"><?= $escape($location) ?></a>
                 </dd>
@@ -179,7 +180,7 @@ try {
         <?php if ($googleUrl !== '') : ?>
             <p class="mt-4 mb-0">
                 <a class="btn btn-outline-primary" href="<?= $escape($googleUrl) ?>" target="_blank" rel="noopener noreferrer">
-                    Google Calendar
+                    <?= IconHelper::label('calendar', 'Google Calendar') ?>
                 </a>
             </p>
         <?php endif; ?>

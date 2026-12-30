@@ -15,6 +15,7 @@
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
@@ -26,13 +27,13 @@ use Joomla\CMS\HTML\HTMLHelper;
         <thead>
         <tr class="sectiontableheader">
             <th>&nbsp;</th>
-            <th align="right" width=""><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_TOTAL'); ?></th>
+            <th align="right" width=""><?php echo IconHelper::label('total', Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_TOTAL')); ?></th>
 			<?php
 			if ($this->config['home_away_stats'])
 				:
 				?>
-                <th align="right" width=""><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_HOME'); ?></th>
-                <th align="right" width=""><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_AWAY'); ?></th>
+                <th align="right" width=""><?php echo IconHelper::label('home', Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_HOME')); ?></th>
+                <th align="right" width=""><?php echo IconHelper::label('away', Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_AWAY')); ?></th>
 			<?php endif; ?>
         </tr>
         </thead>
@@ -44,7 +45,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 			$totalplayedmatches = $this->totalshome->playedmatches + $this->totalsaway->playedmatches;
 			?>
             <tr class="sectiontableentry1">
-                <td class="statlabel"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_MATCHES_OVERALL'); ?>:</td>
+                <td class="statlabel"><?php echo IconHelper::label('results', Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_MATCHES_OVERALL')); ?>:</td>
                 <td class="statvalue"><?php echo $totalmatches; ?></td>
 				<?php
 				if ($this->config['home_away_stats'])
@@ -55,7 +56,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 				<?php endif; ?>
             </tr>
             <tr class="sectiontableentry2">
-                <td class="statlabel"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_MATCHES_PLAYED'); ?>:</td>
+                <td class="statlabel"><?php echo IconHelper::label('stats', Text::_('COM_SPORTSMANAGEMENT_TEAMSTATS_MATCHES_PLAYED')); ?>:</td>
                 <td class="statvalue"><?php echo $totalplayedmatches; ?></td>
 				<?php
 				if ($this->config['home_away_stats'])

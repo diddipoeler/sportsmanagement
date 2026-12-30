@@ -10,6 +10,7 @@
 
 use Diddipoeler\Component\SportsManagement\Site\Service\MediaWikiPublisher;
 use Diddipoeler\Component\SportsManagement\Site\Service\RankingWikiExport;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Component\ComponentHelper;
@@ -85,13 +86,13 @@ if (($this->rankingPresentation['hasRounds'] ?? true) === false) {
     <?php if (!empty($this->config['show_button_download_pdf']) || !empty($this->config['show_button_download_excel']) || !empty($this->config['show_button_download_mediawiki'])) : ?>
         <div class="d-flex flex-wrap gap-2 mb-3 ranking-export-controls">
             <?php if (!empty($this->config['show_button_download_pdf'])) : ?>
-                <button type="button" class="btn btn-secondary" data-ranking-export="print">PDF / <?= $escape(Text::_('JGLOBAL_PRINT')) ?></button>
+                <button type="button" class="btn btn-secondary" data-ranking-export="print"><?= IconHelper::label('print', 'PDF / ' . Text::_('JGLOBAL_PRINT')) ?></button>
             <?php endif; ?>
             <?php if (!empty($this->config['show_button_download_excel'])) : ?>
-                <button type="button" class="btn btn-secondary" data-ranking-export="excel">Excel</button>
+                <button type="button" class="btn btn-secondary" data-ranking-export="excel"><?= IconHelper::label('excel', 'Excel') ?></button>
             <?php endif; ?>
             <?php if (!empty($this->config['show_button_download_mediawiki'])) : ?>
-                <button type="button" class="btn btn-secondary" data-ranking-export="mediawiki">MediaWiki</button>
+                <button type="button" class="btn btn-secondary" data-ranking-export="mediawiki"><?= IconHelper::label('mediawiki', 'MediaWiki') ?></button>
             <?php endif; ?>
         </div>
     <?php endif; ?>

@@ -20,6 +20,9 @@ final class HtmlView extends \Diddipoeler\Component\SportsManagement\Site\View\R
     {
         parent::prepareView();
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
         if ($this->project && $document instanceof HtmlDocument
             && (!empty($this->config['show_button_download_pdf'])
                 || !empty($this->config['show_button_download_excel'])

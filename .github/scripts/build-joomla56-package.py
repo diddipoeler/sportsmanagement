@@ -2747,7 +2747,7 @@ PROMOTED_PRESENTATION_HELPERS = {
     }),
     "site/helpers/comments.php": ("ef234221a964895e5f58accd7a8b287db4183f2f5eb8c5b84df2cc0b63784ec3", {
         "site/src/Legacy/LegacyBootstrap.php": "272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7",
-        "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
+        "site/src/View/Results/HtmlView.php": "5988285846dc8fced35c3ebed108d2c4f8933c75d5643957e8ff085b527d6c75",
         "site/src/Helper/LegacyCommentsFacade.php": "45f6469fd600cc7d584a9f59aea97a935dfcbeb67aa44bc7396f6fae0a3db584",
         "site/src/Helper/MatchCommentsHelper.php": "73fdf5b4b604cf58564b43b2e98906dc6c418166986b4cf09e68b4f7ba40fda2",
         "site/src/Service/SportsManagementDatabaseResolver.php": "e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8",
@@ -2763,7 +2763,7 @@ PROMOTED_PRESENTATION_HELPERS = {
         "site/src/Service/LegacyPresentationLoader.php": "5c16fb4b22ff0462afd8628201582b5f43e34adada001bbfb408b8ff0d7ed500",
         "site/src/Legacy/LegacyBootstrap.php": "272a5189827f70d59112ebac4ea1ec09cbe0626ad513270612b71e77d56c7eb7",
         "admin/src/Legacy/LegacyBootstrap.php": "eb735d6f22b65977ff355b53c4b91cdcf35ea208ea429380918a40874b692ead",
-        "site/src/View/Results/HtmlView.php": "876f5cb64e6bdb8fb56eb74a8f08bd5032cda4465d370673143b0fba073be4c7",
+        "site/src/View/Results/HtmlView.php": "5988285846dc8fced35c3ebed108d2c4f8933c75d5643957e8ff085b527d6c75",
         "site/src/Helper/CountriesHelper.php": "25465f1d81c911007de91b408a8fb6508b9a76fd4721e7fe3d119d7b6b70c548",
         "site/src/Service/SportsManagementDatabaseResolver.php": "e07e60fd3f6fbeaff97bd34d26da61d2a255c739e0f8b0b3f1d2355cb57355c8",
     }),

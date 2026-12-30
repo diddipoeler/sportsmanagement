@@ -25,6 +25,9 @@ final class IconHelper
         'ranking' => 'list-ol', 'results' => 'list-alt', 'stats' => 'chart-bar',
         'id' => 'id-card', 'number' => 'hashtag', 'mobile' => 'mobile-alt',
         'previous' => 'arrow-left', 'next' => 'arrow-right',
+        'matrix' => 'table', 'print' => 'print', 'excel' => 'file-excel',
+        'mediawiki' => 'file-export', 'curve' => 'chart-line', 'home' => 'home',
+        'away' => 'plane', 'hits' => 'eye', 'total' => 'calculator',
     ];
 
     /**

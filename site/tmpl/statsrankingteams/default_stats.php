@@ -16,6 +16,7 @@
 
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Component\ComponentHelper;
 
@@ -24,8 +25,8 @@ $input = $this->input;
 <table class="<?php echo $this->config['table_class']; ?>">
     <thead>
     <tr class="">
-        <th class="td_r rank"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_RANK'); ?></th>
-        <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_TEAM'); ?></th>
+        <th class="td_r rank"><?php echo IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_RANK')); ?></th>
+        <th class="td_l"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_TEAM')); ?></th>
         <?php
         foreach ($this->stats as $rows)
         {

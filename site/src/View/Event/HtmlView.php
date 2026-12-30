@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Event;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
+
 use Diddipoeler\Component\SportsManagement\Site\Model\EventModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
 
@@ -35,6 +37,10 @@ final class HtmlView extends SportsManagementHtmlView
      */
     public function display($tpl = null)
     {
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
         $model = $this->getModel();
 
         if (!$model instanceof EventModel) {

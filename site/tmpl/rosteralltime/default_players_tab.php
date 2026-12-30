@@ -16,6 +16,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\PersonAgeHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 	$k           = 1;
@@ -265,7 +266,7 @@ echo HTMLHelper::_('bootstrap.addTab', 'myTab', $k , Text::_($position_id->name)
 								$routeparameter['pid']                = $players->person_slug;
 
 								$link = SiteRouteHelper::view('player', $routeparameter);
-								echo HTMLHelper::link($link, '<span class="playername">' . $playerName . '</span>');
+								echo HTMLHelper::link($link, IconHelper::icon('person') . ' <span class="playername">' . $playerName . '</span>');
 							}
 							else
 							{

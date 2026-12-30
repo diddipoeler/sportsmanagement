@@ -13,6 +13,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagement
 use Diddipoeler\Component\SportsManagement\Site\Helper\HtmlPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountriesHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RouteHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Factory;
@@ -267,7 +268,7 @@ if (!empty($this->rows))
 								$routeparameter['pid']                = $players->person_slug;
 
 								$link = RouteHelper::getSportsmanagementRoute('player', $routeparameter);
-								echo HTMLHelper::link($link, '<span class="playername">' . $playerName . '</span>');
+								echo HTMLHelper::link($link, IconHelper::icon('person') . ' <span class="playername">' . $playerName . '</span>');
 							}
 							else
 							{

@@ -13,6 +13,7 @@ use Diddipoeler\Component\SportsManagement\Site\Helper\MatchTimeHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -38,7 +39,7 @@ $projectRoute = $this->project->slug ?? $this->project->id ?? 0;
             ?>
             <tr>
                 <td colspan="3">
-                    <span><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_OLD_MATCH'); ?></span>
+                    <span><?php echo IconHelper::label('previous', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_OLD_MATCH')); ?></span>
                     <span><?php echo HTMLHelper::link($oldLink, $escape($this->oldmatchtext)); ?></span>
                 </td>
             </tr>
@@ -55,7 +56,7 @@ $projectRoute = $this->project->slug ?? $this->project->id ?? 0;
             ?>
             <tr>
                 <td colspan="3">
-                    <span><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_NEW_MATCH'); ?></span>
+                    <span><?php echo IconHelper::label('next', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_NEW_MATCH')); ?></span>
                     <span><?php echo HTMLHelper::link($newLink, $escape($this->newmatchtext)); ?></span>
                 </td>
             </tr>
@@ -64,7 +65,7 @@ $projectRoute = $this->project->slug ?? $this->project->id ?? 0;
         <?php if (!empty($this->config['show_match_date']) && !empty($this->match->match_date)) : ?>
             <tr>
                 <td colspan="3">
-                    <span><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_DATE'); ?></span>
+                    <span><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_DATE')); ?></span>
                     <span><?php echo HTMLHelper::date(
                         (string) $this->match->match_date,
                         Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_GAMES_DATE')
@@ -76,7 +77,7 @@ $projectRoute = $this->project->slug ?? $this->project->id ?? 0;
         <?php if (!empty($this->config['show_match_time']) && !empty($this->match->match_date)) : ?>
             <tr>
                 <td colspan="3">
-                    <span><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_TIME'); ?></span>
+                    <span><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_TIME')); ?></span>
                     <span><?php echo MatchTimeHelper::format(
                         $this->match,
                         $this->config,
@@ -90,7 +91,7 @@ $projectRoute = $this->project->slug ?? $this->project->id ?? 0;
         <?php if (!empty($this->config['show_time_present']) && !empty($this->match->time_present)) : ?>
             <tr>
                 <td colspan="3">
-                    <span><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_PRESENT'); ?></span>
+                    <span><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_PRESENT')); ?></span>
                     <span><?php echo $escape($this->match->time_present); ?></span>
                 </td>
             </tr>
@@ -99,7 +100,7 @@ $projectRoute = $this->project->slug ?? $this->project->id ?? 0;
         <?php if (!empty($this->config['show_match_number']) && !empty($this->match->match_number)) : ?>
             <tr>
                 <td colspan="3">
-                    <span><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_NUMBER'); ?></span>
+                    <span><?php echo IconHelper::label('number', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_NUMBER')); ?></span>
                     <span><?php echo $escape($this->match->match_number); ?></span>
                 </td>
             </tr>
@@ -127,7 +128,7 @@ $projectRoute = $this->project->slug ?? $this->project->id ?? 0;
             ?>
             <tr>
                 <td colspan="3">
-                    <span><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_PLAYGROUND'); ?></span>
+                    <span><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_PLAYGROUND')); ?></span>
                     <span>
                         <?php echo isset($this->playground->name)
                             ? HTMLHelper::link($playgroundLink, $escape($this->playground->name))
@@ -164,7 +165,7 @@ $projectRoute = $this->project->slug ?? $this->project->id ?? 0;
             ?>
             <tr>
                 <td colspan="3">
-                    <span><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_REFEREE'); ?></span>
+                    <span><?php echo IconHelper::label('referee', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_REFEREE')); ?></span>
                     <span><?php echo implode(', ', $refereeLinks); ?></span>
                 </td>
             </tr>

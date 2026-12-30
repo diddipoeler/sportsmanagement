@@ -22,12 +22,18 @@ class FormParser(HTMLParser):
         self.rows = set()
         self.club_rows = set()
         self.selects = set()
+        self.toolbar_tasks = []
+        self.element_ids = []
         self.admin_tokens = []
         self.in_admin_form = False
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if attrs.get('id'):
+            self.element_ids.append(attrs['id'])
+        if tag == 'joomla-toolbar-button' and attrs.get('task'):
+            self.toolbar_tasks.append(attrs['task'])
         if tag == "form":
             self.in_admin_form = attrs.get("id") == "adminForm" or attrs.get("name") == "adminForm"
         if tag == "input" and attrs.get("name"):
@@ -182,7 +188,9 @@ def main():
     form = FormParser(request(club_url, fields))
     assert len(form.club_rows.intersection(club_ids)) == 2, "Club page size did not reset"
     country_source = request(BASE + "?option=com_sportsmanagement&view=jlextcountries")
-    assert 'id="jsm-country-delete"' in country_source and 'jlextcountries.delete' in country_source, "Country delete action missing"
+    country_form = FormParser(country_source)
+    assert country_form.toolbar_tasks.count("jlextcountries.delete") == 1, "Expected exactly one native country delete toolbar action"
+    assert "jsm-country-delete" not in country_form.element_ids, "Redundant legacy country delete button returned"
 
     # Exercise additional native administrator list layouts in the same authenticated session.
     # These are read-only requests; no publication or deletion tasks are submitted.

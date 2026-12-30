@@ -11,6 +11,7 @@
 
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -67,7 +68,7 @@ $this->notes = [Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_H2H')];
         <thead>
         <tr class="text-center">
             <th class="h2h" style="width:33%"><?php echo $escape($homeName); ?></th>
-            <th class="h2h" style="width:33%"><?php echo Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_STATS'); ?></th>
+            <th class="h2h" style="width:33%"><?php echo IconHelper::label('stats', Text::_('COM_SPORTSMANAGEMENT_NEXTMATCH_STATS')); ?></th>
             <th class="h2h"><?php echo $escape($awayName); ?></th>
         </tr>
         </thead>

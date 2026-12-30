@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Resultsmatrix;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatrixPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsmatrixModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView;
@@ -89,6 +91,10 @@ final class HtmlView extends SportsManagementProjectHtmlView
      */
     protected function prepareView(): void
     {
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
         $model = $this->getModel();
 
         if (!$model instanceof ResultsmatrixModel) {

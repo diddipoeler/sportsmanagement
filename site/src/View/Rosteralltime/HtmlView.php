@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Rosteralltime;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
+
 use Diddipoeler\Component\SportsManagement\Site\Model\RosteralltimeModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView;
 use Joomla\CMS\Language\Text;
@@ -42,6 +44,10 @@ final class HtmlView extends SportsManagementProjectHtmlView
      */
     protected function prepareView(): void
     {
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
         /** @var RosteralltimeModel $model */
         $model = $this->getModel();
         if (!$model instanceof RosteralltimeModel) {

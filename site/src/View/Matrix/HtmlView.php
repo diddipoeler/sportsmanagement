@@ -115,6 +115,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
             $pageTitle .= ': ' . $this->project->name;
         }
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
         $document->setTitle($pageTitle);
 
         if ($document instanceof HtmlDocument) {

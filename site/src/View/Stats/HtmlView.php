@@ -54,6 +54,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         }
 
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
 
         if ($document instanceof HtmlDocument) {
             $assets = $document->getWebAssetManager();

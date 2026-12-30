@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 if (!$this->project) {
@@ -36,7 +37,7 @@ $labels = [
         <ul class="nav nav-pills mb-3">
             <?php foreach ($panels as $panel) : ?>
                 <li class="nav-item"><a class="nav-link" href="#resultsmatrix-<?= $panel ?>">
-                    <?= $escapeCombined($labels[$panel]) ?>
+                    <?= IconHelper::label($panel, $labels[$panel]) ?>
                 </a></li>
             <?php endforeach; ?>
         </ul>

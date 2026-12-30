@@ -68,6 +68,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->cfg_which_database = $model->getDatabaseSelector();
 
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
 
         if ($document instanceof HtmlDocument && !empty($this->config['which_curve'])) {
             $document->getWebAssetManager()->registerAndUseScript(

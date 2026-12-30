@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Hitlist;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
+
 use Diddipoeler\Component\SportsManagement\Site\Model\HitlistModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
 
@@ -33,6 +35,10 @@ final class HtmlView extends SportsManagementHtmlView
      */
     public function display($tpl = null)
     {
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
         /** @var HitlistModel $model */
         $model = $this->getModel();
 

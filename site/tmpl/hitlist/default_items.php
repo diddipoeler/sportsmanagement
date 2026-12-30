@@ -9,12 +9,14 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 foreach (($this->model_hits ?? []) as $key => $values) :
 ?>
     <table class="<?php echo htmlspecialchars((string) $this->tableclass, ENT_QUOTES, 'UTF-8'); ?>">
         <thead>
             <tr>
-                <th colspan="2"><?php echo htmlspecialchars((string) $key, ENT_QUOTES, 'UTF-8'); ?></th>
+                <th colspan="2"><?php echo IconHelper::label('hits', (string) $key); ?></th>
             </tr>
         </thead>
         <tbody>

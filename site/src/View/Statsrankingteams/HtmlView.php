@@ -51,6 +51,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         // Register assets with Joomla's WebAssetManager instead of the legacy
         // document addScript API; multiple view renders share one registry.
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
 
         if ($document instanceof HtmlDocument) {
             $assets = $document->getWebAssetManager();

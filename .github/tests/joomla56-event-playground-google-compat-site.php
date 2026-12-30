@@ -147,6 +147,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Helper/IconHelper.php';
     require_once dirname(__DIR__, 2) . '/site/src/View/Event/HtmlView.php';
     $eventView = \Diddipoeler\Component\SportsManagement\Site\View\Event\HtmlView::class;
     $model = new \Diddipoeler\Component\SportsManagement\Site\Model\EventModel();

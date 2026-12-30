@@ -37,6 +37,7 @@ namespace Joomla\CMS\Session {
 }
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Helper/IconHelper.php';
     $root = dirname(__DIR__, 2);
     $views = ['results', 'ranking', 'matrix', 'rankingalltime', 'rankingmatrix',
         'eventsranking', 'statsranking', 'statsrankingteams', 'resultsranking', 'resultsmatrix'];

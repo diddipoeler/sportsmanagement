@@ -10,6 +10,7 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 \defined('_JEXEC') or die;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $this->tips = array();
@@ -20,11 +21,11 @@ echo $this->loadTemplate('jsm_tips');
     <table class="<?php echo $this->config['stats_table_class']; ?>">
         <tbody>
         <tr class="sectiontableentry1">
-            <td class="statlabel"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATS_MATCHDAYS'); ?>:</td>
+            <td class="statlabel"><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_STATS_MATCHDAYS')); ?>:</td>
             <td class="statvalue"><?php echo $this->totalrounds; ?></td>
         </tr>
         <tr class="sectiontableentry2">
-            <td class="statlabel"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATS_CURRENT_MATCHDAY'); ?>:
+            <td class="statlabel"><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_STATS_CURRENT_MATCHDAY')); ?>:
             </td>
             <td class="statvalue"><?php echo $this->actualround; ?></td>
         </tr>
@@ -34,11 +35,11 @@ echo $this->loadTemplate('jsm_tips');
             </td>
         </tr>
         <tr class="sectiontableentry2">
-            <td class="statlabel"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATS_MATCHES_OVERALL'); ?>:</td>
+            <td class="statlabel"><?php echo IconHelper::label('results', Text::_('COM_SPORTSMANAGEMENT_STATS_MATCHES_OVERALL')); ?>:</td>
             <td class="statvalue"><?php echo $this->totals->totalmatches; ?></td>
         </tr>
         <tr class="sectiontableentry1">
-            <td class="statlabel"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATS_MATCHES_PLAYED'); ?>:</td>
+            <td class="statlabel"><?php echo IconHelper::label('stats', Text::_('COM_SPORTSMANAGEMENT_STATS_MATCHES_PLAYED')); ?>:</td>
             <td class="statvalue"><?php echo $this->totals->playedmatches; ?></td>
         </tr>
 

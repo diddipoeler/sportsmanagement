@@ -41,7 +41,8 @@ expectIcon(IconHelper::icon('invalid" onclick="x') === '', 'Unexpected icon name
 expectIcon(IconHelper::label('unknown', '<script>') === '&lt;script&gt;', 'Unknown icon lost safe fallback label.');
 expectIcon(str_contains(IconHelper::icon('comment', '<comment>'), 'class="visually-hidden">&lt;comment&gt;'),
     'Icon-only commentary needs an escaped screen-reader label.');
-foreach (['Clubinfo', 'Teaminfo', 'Roster', 'Player', 'Clubplan', 'Matchreport'] as $name) {
+foreach (['Clubinfo', 'Teaminfo', 'Roster', 'Player', 'Clubplan', 'Matchreport',
+    'Stats', 'Teamstats', 'Statsrankingteams', 'Curve', 'Hitlist', 'Nextmatch', 'Rosteralltime', 'Event', 'Resultsranking', 'Rankingmatrix', 'Resultsmatrix', 'Resultsrankingmatrix', 'Matrix'] as $name) {
     $view = file_get_contents($root . '/site/src/View/' . $name . '/HtmlView.php');
     expectIcon(str_contains($view, "useStyle('fontawesome')"), 'Missing local Font Awesome in ' . $name);
 }
@@ -66,6 +67,23 @@ foreach ([
     'site/tmpl/matchreport/default_commentary.php',
     'site/tmpl/matchreport/default_events_ticker.php',
     'site/tmpl/roster/default_players_tabletennis.php',
+    'site/tmpl/stats/default_stats.php',
+    'site/tmpl/stats/default_attendance_stats.php',
+    'site/tmpl/teamstats/default_stats.php',
+    'site/tmpl/teamstats/default_attendance_stats.php',
+    'site/tmpl/statsrankingteams/default_stats.php',
+    'site/tmpl/curve/default_sectionheader.php',
+    'site/tmpl/hitlist/default_items.php',
+    'site/tmpl/nextmatch/default_details.php',
+    'site/tmpl/nextmatch/default_stats.php',
+    'site/tmpl/rosteralltime/default_players.php',
+    'site/tmpl/rosteralltime/default_players_tab.php',
+    'site/tmpl/event/default.php',
+    'site/tmpl/resultsranking/default.php',
+    'site/tmpl/resultsmatrix/default.php',
+    'site/tmpl/resultsrankingmatrix/default.php',
+    'site/tmpl/rankingmatrix/default.php',
+    'site/tmpl/matrix/default.php',
 ] as $path) {
     $template = file_get_contents($root . '/' . $path);
     expectIcon(str_contains($template, 'IconHelper::'), 'Missing template icon: ' . $path);
@@ -80,4 +98,8 @@ foreach (['roster', 'results', 'ranking'] as $view) {
 $ticker = file_get_contents($root . '/site/tmpl/matchreport/default_events_ticker.php');
 expectIcon(!str_contains($ticker, 'discuss.gif') && str_contains($ticker, '$pic_out') && str_contains($ticker, '$pic_in'),
     'Comment icon or sport-specific substitution images changed.');
+foreach (['matrix' => 'table', 'print' => 'print', 'excel' => 'file-excel', 'curve' => 'chart-line'] as $name => $symbol) {
+    expectIcon(str_contains(IconHelper::label($name, 'Export & more'), 'fa-' . $symbol)
+        && str_contains(IconHelper::label($name, 'Export & more'), 'Export &amp; more'), 'Competition icon missing.');
+}
 echo "Frontend icon presentation and view contracts passed.\n";
