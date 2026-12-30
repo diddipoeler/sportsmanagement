@@ -23,7 +23,11 @@ namespace Joomla\CMS\HTML {
         /** Render a minimal escaped anchor for the template fixture. */
         public static function link(string $url, string $label, array $attributes = []): string
         {
-            return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">' . $label . '</a>';
+            $attrs = '';
+            foreach ($attributes as $name => $value) {
+                $attrs .= ' ' . $name . '="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"';
+            }
+            return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '"' . $attrs . '>' . $label . '</a>';
         }
 
         /** Render a minimal escaped label for a team action icon. */
@@ -123,6 +127,33 @@ namespace {
             && str_contains($html, 'p=8') && str_contains($html, 'ptid=31%3Anorth'), 'Team route lost its project or season context.');
         check(!str_contains($html, 'onclick=') && !str_contains($html, 'javascript:'), 'Legacy event handler returned to native ranking.');
     }
+
+    $allActions = $view->render('ranking-current-2', 2, true, [
+        'show_alltime_team_link' => 1,
+        'show_curve_link' => 1,
+        'show_teaminfo_link' => 1,
+        'show_teamstats_link' => 1,
+        'show_clubplan_link' => 1,
+        'show_rivals_link' => 1,
+    ]);
+    foreach ([
+        'roster' => 'fa-users', 'rosteralltime' => 'fa-history',
+        'teamplan' => 'fa-calendar', 'curve' => 'fa-chart-line',
+        'teaminfo' => 'fa-id-card', 'clubinfo' => 'fa-shield-alt',
+        'teamstats' => 'fa-chart-bar', 'clubplan' => 'fa-calendar-alt',
+        'rivals' => 'fa-exchange-alt',
+    ] as $destination => $symbol) {
+        check((bool) preg_match('~<a href="[^"]*view=' . $destination . '&amp;[^"]*"[^>]*>\s*<span class="fa ' . $symbol . ' fa-fw" aria-hidden="true">~', $allActions),
+            'Modern action or correct destination missing: ' . $destination);
+    }
+    check(substr_count($allActions, 'class="btn btn-sm btn-outline-primary"') === 9, 'Nine modern action buttons expected.');
+    check(substr_count($allActions, 'class="visually-hidden"') === 9 && substr_count($allActions, 'aria-label=') === 9,
+        'Modern actions need accessible names.');
+    check(!str_contains($allActions, 'jl_images/'), 'Old PNG icons returned to ranking.');
+    $legacy = TeamPresentationHelper::renderActions($view->teams[31], ['show_team_link' => 1]);
+    check(str_contains($legacy, 'user_32x32.png'), 'Existing non-ranking callers changed unexpectedly.');
+    $rankingView = file_get_contents(dirname(__DIR__, 2) . '/site/src/View/Ranking/HtmlView.php');
+    check(str_contains($rankingView, "useStyle('fontawesome')"), 'Local Joomla Font Awesome stylesheet not enabled.');
 
     $html = $view->render('ranking-current-2', 1, false);
     check(preg_match_all('/<td[^>]*style="[^"]*--bs-table-bg:#bdd8be;/', $html) === 1,

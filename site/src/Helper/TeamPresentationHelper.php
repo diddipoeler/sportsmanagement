@@ -30,6 +30,7 @@ final class TeamPresentationHelper
      * @param int $seasonId Selected season.
      * @param string|null $link Optional destination URL.
      * @param bool $nativeDisclosure Use browser-native expandable links instead of legacy JavaScript.
+     * @param bool $modernActionIcons Render Joomla Font Awesome icons in the native disclosure.
      * @return string Team name HTML.
      */
     public static function formatName(
@@ -41,7 +42,8 @@ final class TeamPresentationHelper
         int $databaseSelector = 0,
         int $seasonId = 0,
         ?string $link = null,
-        bool $nativeDisclosure = false
+        bool $nativeDisclosure = false,
+        bool $modernActionIcons = false
     ): string {
         $showInfoLink = self::selectedOption($config['show_info_link'] ?? 0, [0, 1, 2], 0);
         $hasStandardAction = self::hasStandardAction($config);
@@ -58,7 +60,7 @@ final class TeamPresentationHelper
         }
 
         if ($nativeDisclosure && $link === null) {
-            $actions = self::renderActions($team, $config, $databaseSelector, $seasonId);
+            $actions = self::renderActions($team, $config, $databaseSelector, $seasonId, $modernActionIcons);
 
             if ($actions === '') {
                 return self::wrapLink($description, $link);
@@ -97,13 +99,15 @@ final class TeamPresentationHelper
      * @param array $config Link visibility options.
      * @param int $databaseSelector Component database selector.
      * @param int $seasonId Selected season.
+     * @param bool $modernIcons Render Font Awesome icons instead of historical PNG assets.
      * @return string Team action HTML, with malformed project-team slugs ignored.
      */
     public static function renderActions(
         object $team,
         array $config,
         int $databaseSelector = 0,
-        int $seasonId = 0
+        int $seasonId = 0,
+        bool $modernIcons = false
     ): string {
         $teamId = self::positiveId($team->team_id ?? $team->id ?? null);
         $projectId = self::positiveId($team->project_id ?? null);
@@ -132,7 +136,8 @@ final class TeamPresentationHelper
                 'roster',
                 $common + ['tid' => $teamId, 'ptid' => $projectTeam],
                 'media/com_sportsmanagement/jl_images/user_32x32.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_ROSTER_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_ROSTER_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
@@ -141,7 +146,8 @@ final class TeamPresentationHelper
                 'rosteralltime',
                 $common + ['tid' => $teamId],
                 'media/com_sportsmanagement/jl_images/team_icon.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_ALLTIME_ROSTER_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_ALLTIME_ROSTER_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
@@ -155,7 +161,8 @@ final class TeamPresentationHelper
                     'ptid' => $projectTeam,
                 ],
                 'media/com_sportsmanagement/jl_images/cal_32x32.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMPLAN_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMPLAN_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
@@ -164,7 +171,8 @@ final class TeamPresentationHelper
                 'curve',
                 $common + ['tid1' => $teamId, 'tid2' => 0, 'division' => $divisionId],
                 'media/com_sportsmanagement/jl_images/line_graph_32x32.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CURVE_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CURVE_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
@@ -173,7 +181,8 @@ final class TeamPresentationHelper
                 'teaminfo',
                 $common + ['tid' => $teamId, 'ptid' => $projectTeam],
                 'media/com_sportsmanagement/jl_images/workflow_32x32.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMINFO_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMINFO_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
@@ -182,7 +191,8 @@ final class TeamPresentationHelper
                 'clubinfo',
                 $common + ['cid' => $clubId],
                 'media/com_sportsmanagement/jl_images/mail_32x32.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CLUBINFO_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CLUBINFO_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
@@ -191,7 +201,8 @@ final class TeamPresentationHelper
                 'teamstats',
                 $common + ['tid' => $teamId],
                 'media/com_sportsmanagement/jl_images/line_chart_32x32.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMSTATS_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_TEAMSTATS_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
@@ -200,7 +211,8 @@ final class TeamPresentationHelper
                 'clubplan',
                 $common + ['cid' => $clubId],
                 'media/com_sportsmanagement/jl_images/clock_32x32.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CLUBPLAN_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_CLUBPLAN_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
@@ -209,13 +221,16 @@ final class TeamPresentationHelper
                 'rivals',
                 $common + ['tid' => $teamId],
                 'media/com_sportsmanagement/jl_images/calculator_32x32.png',
-                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_RIVALS_LINK') . ' ' . $teamName
+                Text::_('COM_SPORTSMANAGEMENT_TEAMICONS_RIVALS_LINK') . ' ' . $teamName,
+                $modernIcons
             );
         }
 
         $actions = array_values(array_filter($actions));
 
-        return $actions ? '<ul class="list-inline">' . implode('', $actions) . '</ul>' : '';
+        $listClass = $modernIcons ? 'list-unstyled d-flex flex-wrap gap-1 mb-1' : 'list-inline';
+
+        return $actions ? '<ul class="' . $listClass . '">' . implode('', $actions) . '</ul>' : '';
     }
 
     /**
@@ -309,11 +324,35 @@ final class TeamPresentationHelper
      * @param array $parameters Route parameters.
      * @param string $icon Action icon path.
      * @param string $title Accessible title.
+     * @param bool $modernIcons Use Joomla's local icon font.
      * @return string Action item HTML.
      */
-    private static function action(string $view, array $parameters, string $icon, string $title): string
+    private static function action(string $view, array $parameters, string $icon, string $title, bool $modernIcons = false): string
     {
         $link = SiteRouteHelper::view($view, $parameters);
+        if ($modernIcons) {
+            $symbol = match ($view) {
+                'roster' => 'fa-users',
+                'rosteralltime' => 'fa-history',
+                'teamplan' => 'fa-calendar',
+                'curve' => 'fa-chart-line',
+                'teaminfo' => 'fa-id-card',
+                'clubinfo' => 'fa-shield-alt',
+                'teamstats' => 'fa-chart-bar',
+                'clubplan' => 'fa-calendar-alt',
+                'rivals' => 'fa-exchange-alt',
+                default => 'fa-info-circle',
+            };
+            $label = '<span class="fa ' . $symbol . ' fa-fw" aria-hidden="true"></span>'
+                . '<span class="visually-hidden">' . self::escape($title) . '</span>';
+
+            return '<li>' . HTMLHelper::link($link, $label, [
+                'class' => 'btn btn-sm btn-outline-primary',
+                'title' => $title,
+                'aria-label' => $title,
+            ]) . '</li>';
+        }
+
         $image = HTMLHelper::image(
             $icon,
             $title,

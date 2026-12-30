@@ -363,6 +363,7 @@ class HtmlView extends SportsManagementProjectHtmlView
         }
 
         $wa = $document->getWebAssetManager();
+        $wa->useStyle('fontawesome');
 
         if (!empty($this->config['show_button_download_excel']) || !empty($this->config['show_button_download_mediawiki'])) {
             $assetName = 'com_sportsmanagement.ranking.export';

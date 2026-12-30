@@ -63,7 +63,8 @@ use Joomla\CMS\Language\Text;
                             $this->project,
                             ($rankingContext['cfg_which_database'] ?? $this->cfg_which_database),
                             ($rankingContext['season_id'] ?? $this->season_id),
-                            nativeDisclosure: true
+                            nativeDisclosure: true,
+                            modernActionIcons: true
                         );
                         if (!empty(($rankingContext['config'] ?? $this->config)['show_unique_id']) && trim((string) ($displayTeam->unique_id ?? '')) !== '') {
                             echo ' (' . $this->escape((string) $displayTeam->unique_id) . ')';
