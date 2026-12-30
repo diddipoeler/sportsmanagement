@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\RankingPresentationHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -39,7 +40,7 @@ $sortKeys = [
 ?>
 <thead>
     <tr>
-        <th scope="col" class="rankheader text-end"><?= $heading(Text::_('COM_SPORTSMANAGEMENT_RANKING_POSITION'), 'rank', 'ASC') ?></th>
+        <th scope="col" class="rankheader text-end"><?= IconHelper::icon('ranking') . ' ' . $heading(Text::_('COM_SPORTSMANAGEMENT_RANKING_POSITION'), 'rank', 'ASC') ?></th>
         <?php if (!empty($config['last_ranking'])) : ?>
             <th scope="col" class="rankheader"></th>
             <th scope="col" class="rankheader"></th>
@@ -47,7 +48,7 @@ $sortKeys = [
         <?php if (($config['show_logo_small_table'] ?? 'no_logo') !== 'no_logo') : ?>
             <th scope="col" class="rankheader"></th>
         <?php endif; ?>
-        <th scope="col" class="teamheader"><?= $heading(Text::_('COM_SPORTSMANAGEMENT_RANKING_TEAM'), 'name', 'ASC') ?></th>
+        <th scope="col" class="teamheader"><?= IconHelper::icon('team') . ' ' . $heading(Text::_('COM_SPORTSMANAGEMENT_RANKING_TEAM'), 'name', 'ASC') ?></th>
         <?php foreach ($columns as $column) : ?>
             <th scope="col" class="headers text-end text-nowrap" title="<?= $this->escape(Text::_('COM_SPORTSMANAGEMENT_' . $column['code'])) ?>">
                 <?= $heading($column['label'], $sortKeys[$column['code']] ?? '') ?>

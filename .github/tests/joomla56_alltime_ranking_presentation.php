@@ -57,6 +57,7 @@ namespace {
     $root = dirname(__DIR__, 2);
     require $root . '/site/src/Legacy/Ranking/JSMRankingTeamClass.php';
     require $root . '/site/src/Model/RankingalltimeCalculatorModel.php';
+    require $root . '/site/src/Helper/IconHelper.php';
     require $root . '/site/src/Helper/RankingPresentationHelper.php';
     require $root . '/site/src/Helper/TeamPresentationHelper.php';
 

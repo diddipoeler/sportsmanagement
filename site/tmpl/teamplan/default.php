@@ -9,18 +9,17 @@
  */
 defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 ?>
 <div class="<?php echo $this->escape($this->divclasscontainer); ?>" id="teamplan">
     <?php if (!empty($this->config['show_teamplan_print_option'])) : ?>
         <div class="d-flex gap-2 mb-3 d-print-none">
             <button id="exportButton" type="button" class="btn btn-primary">
-                <span class="fa fa-file-pdf-o" aria-hidden="true"></span>
-                Export to PDF
+                <?php echo IconHelper::label('pdf', 'Export to PDF'); ?>
             </button>
             <button id="btnPrint" type="button" class="btn btn-primary">
-                <span class="fa fa-print" aria-hidden="true"></span>
-                <?php echo Text::_('JGLOBAL_PRINT'); ?>
+                <?php echo IconHelper::label('print', Text::_('JGLOBAL_PRINT')); ?>
             </button>
         </div>
     <?php endif; ?>

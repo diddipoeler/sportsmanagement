@@ -8,14 +8,16 @@
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 \defined('_JEXEC') or die;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 ?>
-<table>
+<div class="table-responsive">
+<table class="table table-sm table-striped align-middle">
     <thead>
         <tr>
             <td></td>
-            <td colspan="2">Thuisploeg</td>
+            <th scope="colgroup" colspan="2"><?php echo IconHelper::label('home', 'Thuisploeg'); ?></th>
             <td colspan="5"></td>
-            <td colspan="2">Bezoekers</td>
+            <th scope="colgroup" colspan="2"><?php echo IconHelper::label('away', 'Bezoekers'); ?></th>
             <td colspan="8"></td>
         </tr>
     </thead>
@@ -52,3 +54,4 @@
         </tr>
     </tbody>
 </table>
+</div>

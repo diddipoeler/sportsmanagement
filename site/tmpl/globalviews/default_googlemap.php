@@ -13,6 +13,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Service\SportsManagementSiteApplicationResolver;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -220,7 +221,7 @@ $useNativeGoogleMap = !$googleMapPluginEnabled || $sef;
 ?>
 <div class="<?php echo $escape($this->divclassrow ?? 'row'); ?>" id="jsmgooglemap">
     <div class="col-12">
-        <h4><?php echo Text::_('COM_SPORTSMANAGEMENT_GMAP_DIRECTIONS'); ?></h4>
+        <h4><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_GMAP_DIRECTIONS')); ?></h4>
 
         <?php if ($useNativeGoogleMap) : ?>
             <?php

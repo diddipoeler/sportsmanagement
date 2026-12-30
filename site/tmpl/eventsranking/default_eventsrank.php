@@ -13,6 +13,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
@@ -32,25 +33,25 @@ $showIcons = (int) ($this->config['show_icons'] ?? 0) === 1;
 <div class="<?php echo $escape($this->divclassrow); ?> table-responsive" id="default_eventsrank">
     <?php foreach ($this->eventtypes as $eventType): ?>
         <?php if ($this->multiple_events) : ?>
-            <h2><?php echo Text::_((string) $eventType->name); ?></h2>
+            <h2><?php echo IconHelper::label('stats', Text::_((string) $eventType->name)); ?></h2>
         <?php endif; ?>
 
         <table class="<?php echo $escape($this->config['table_class'] ?? 'table'); ?>">
             <thead>
             <tr class="sectiontableheader">
-                <th class="rank"><?php echo Text::_('COM_SPORTSMANAGEMENT_EVENTSRANKING_RANK'); ?></th>
+                <th class="rank"><?php echo IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_EVENTSRANKING_RANK')); ?></th>
 
                 <?php if (!empty($this->config['show_picture_thumb'])) : ?>
                     <th class="td_c">&nbsp;</th>
                 <?php endif; ?>
 
-                <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_EVENTSRANKING_PLAYER_NAME'); ?></th>
+                <th class="td_l"><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_EVENTSRANKING_PLAYER_NAME')); ?></th>
 
                 <?php if (!empty($this->config['show_nation'])) : ?>
                     <th class="td_c">&nbsp;</th>
                 <?php endif; ?>
 
-                <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_EVENTSRANKING_TEAM'); ?></th>
+                <th class="td_l"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_EVENTSRANKING_TEAM')); ?></th>
 
                 <?php if ($showIcons) : ?>
                     <th class="td_c" colspan="<?php echo $colspanevent; ?>">
@@ -221,7 +222,7 @@ $showIcons = (int) ($this->config['show_icons'] ?? 0) === 1;
                     'mid' => $this->matchid,
                     'division' => (int) ($this->division->id ?? 0),
                 ]);
-                echo HTMLHelper::link($link, Text::_('COM_SPORTSMANAGEMENT_EVENTSRANKING_MORE'));
+                echo HTMLHelper::link($link, IconHelper::label('next', Text::_('COM_SPORTSMANAGEMENT_EVENTSRANKING_MORE')));
                 ?>
             </div>
         <?php elseif ($this->pagination) : ?>

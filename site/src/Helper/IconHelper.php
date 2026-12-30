@@ -31,6 +31,8 @@ final class IconHelper
         'image' => 'image', 'published' => 'check', 'unpublished' => 'times',
         'edit' => 'edit', 'save' => 'save', 'rules' => 'book', 'joker' => 'star',
         'bracket' => 'sitemap', 'settings' => 'sliders-h', 'folder' => 'folder-open',
+        'pdf' => 'file-pdf', 'help' => 'question-circle', 'info' => 'info-circle',
+        'warning' => 'exclamation-triangle', 'tip' => 'lightbulb', 'draw' => 'equals',
         'away' => 'plane', 'hits' => 'eye', 'total' => 'calculator',
     ];
 

@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\TeamPresentationHelper;
 use Joomla\CMS\Component\ComponentHelper;
@@ -68,12 +69,12 @@ $renderTeamPicture = static function (object $team, string $property) use (
             <thead>
             <tr class="sectiontableheader">
                 <th class="name_row"></th>
-                <th class="name_row"><?php echo Text::_('COM_SPORTSMANAGEMENT_RIVALS_RIVAL'); ?></th>
-                <th class="match_row"><?php echo Text::_('COM_SPORTSMANAGEMENT_RIVALS_MATCHES'); ?></th>
-                <th class="win_row"><?php echo Text::_('COM_SPORTSMANAGEMENT_RIVALS_WIN'); ?></th>
-                <th class="tie_row"><?php echo Text::_('COM_SPORTSMANAGEMENT_RIVALS_DRAW'); ?></th>
-                <th class="los_row"><?php echo Text::_('COM_SPORTSMANAGEMENT_RIVALS_LOS'); ?></th>
-                <th class="goals_row"><?php echo Text::_('COM_SPORTSMANAGEMENT_RIVALS_TOTAL_GOALS'); ?></th>
+                <th class="name_row"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_RIVALS_RIVAL')); ?></th>
+                <th class="match_row"><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_RIVALS_MATCHES')); ?></th>
+                <th class="win_row"><?php echo IconHelper::label('published', Text::_('COM_SPORTSMANAGEMENT_RIVALS_WIN')); ?></th>
+                <th class="tie_row"><?php echo IconHelper::label('draw', Text::_('COM_SPORTSMANAGEMENT_RIVALS_DRAW')); ?></th>
+                <th class="los_row"><?php echo IconHelper::label('unpublished', Text::_('COM_SPORTSMANAGEMENT_RIVALS_LOS')); ?></th>
+                <th class="goals_row"><?php echo IconHelper::label('total', Text::_('COM_SPORTSMANAGEMENT_RIVALS_TOTAL_GOALS')); ?></th>
             </tr>
             </thead>
             <tbody>

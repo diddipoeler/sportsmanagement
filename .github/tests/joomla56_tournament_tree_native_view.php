@@ -26,11 +26,18 @@ namespace Joomla\CMS\Document {
         public function getWebAssetManager(): self { return $this; }
 
         /**
-         * Record a requested core script such as Joomla jQuery.
+         * Record a requested core stylesheet such as Joomla Font Awesome.
          *
          * @param string $name Joomla asset identifier.
          * @return self Fluent manager stub.
          */
+        public function useStyle(string $name): self
+        {
+            $this->assets[$name] = $name;
+            return $this;
+        }
+
+        /** Record a requested Joomla script and return the fluent manager. */
         public function useScript(string $name): self
         {
             $this->assets[$name] = $name;
@@ -214,6 +221,7 @@ namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
 
+    require_once $root . '/site/src/Helper/IconHelper.php';
     require_once $root . '/site/src/Helper/TournamentTreePayload.php';
     require_once $root . '/site/src/View/Jltournamenttree/HtmlView.php';
 
@@ -265,6 +273,7 @@ namespace {
         $assets = $view->document->assets;
         foreach ([
             'jquery',
+            'fontawesome',
             'com_sportsmanagement.tournament-bracket',
             'com_sportsmanagement.native-tournament-tree',
         ] as $key) {

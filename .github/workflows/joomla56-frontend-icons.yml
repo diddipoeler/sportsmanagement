@@ -126,6 +126,34 @@ on:
       - 'site/src/View/Treetonode/HtmlView.php'
       - 'site/src/View/Teamstree/HtmlView.php'
       - '.github/tests/joomla56_prediction_icon_navigation.php'
+      - 'site/tmpl/eventsranking/default_eventsrank.php'
+      - 'site/tmpl/statsranking/default_stats.php'
+      - 'site/tmpl/rivals/default_rivals.php'
+      - 'site/tmpl/teamplan/default_matches_native.php'
+      - 'site/tmpl/rankingalltime/default_rankingheading.php'
+      - 'site/tmpl/rankingalltime/default_rankingnav.php'
+      - 'site/tmpl/teamplan/default.php'
+      - 'site/tmpl/teamplan/default_sectionheader.php'
+      - 'site/src/Helper/TeamplanMatchPresentationHelper.php'
+      - 'site/tmpl/rankingplayerbillard/default.php'
+      - 'site/tmpl/uefawertung/default.php'
+      - 'site/tmpl/billardlivegames/default.php'
+      - 'site/tmpl/sishandball/default.php'
+      - 'site/tmpl/globalviews/default_backbutton.php'
+      - 'site/tmpl/globalviews/default_projectnavigation.php'
+      - 'site/tmpl/globalviews/default_projectheading.php'
+      - 'site/tmpl/globalviews/default_footer.php'
+      - 'site/tmpl/globalviews/default_jsm_tips.php'
+      - 'site/tmpl/globalviews/default_jsm_warnings.php'
+      - 'site/tmpl/globalviews/default_jsm_notes.php'
+      - 'site/tmpl/globalviews/default_googlemap.php'
+      - 'site/src/View/SportsManagementHtmlView.php'
+      - 'site/src/View/Sishandball/HtmlView.php'
+      - 'site/src/View/Rankingplayerbillard/HtmlView.php'
+      - '.github/tests/joomla56_shared_icon_document.php'
+      - '.github/tests/joomla56_prediction_native_presentation.php'
+      - '.github/tests/joomla56_tournament_tree_native_view.php'
+      - '.github/tests/joomla56_alltime_ranking_presentation.php'
       - '.github/tests/joomla56_frontend_icons.php'
       - '.github/workflows/joomla56-frontend-icons.yml'
   pull_request:
@@ -252,6 +280,34 @@ on:
       - 'site/src/View/Treetonode/HtmlView.php'
       - 'site/src/View/Teamstree/HtmlView.php'
       - '.github/tests/joomla56_prediction_icon_navigation.php'
+      - 'site/tmpl/eventsranking/default_eventsrank.php'
+      - 'site/tmpl/statsranking/default_stats.php'
+      - 'site/tmpl/rivals/default_rivals.php'
+      - 'site/tmpl/teamplan/default_matches_native.php'
+      - 'site/tmpl/rankingalltime/default_rankingheading.php'
+      - 'site/tmpl/rankingalltime/default_rankingnav.php'
+      - 'site/tmpl/teamplan/default.php'
+      - 'site/tmpl/teamplan/default_sectionheader.php'
+      - 'site/src/Helper/TeamplanMatchPresentationHelper.php'
+      - 'site/tmpl/rankingplayerbillard/default.php'
+      - 'site/tmpl/uefawertung/default.php'
+      - 'site/tmpl/billardlivegames/default.php'
+      - 'site/tmpl/sishandball/default.php'
+      - 'site/tmpl/globalviews/default_backbutton.php'
+      - 'site/tmpl/globalviews/default_projectnavigation.php'
+      - 'site/tmpl/globalviews/default_projectheading.php'
+      - 'site/tmpl/globalviews/default_footer.php'
+      - 'site/tmpl/globalviews/default_jsm_tips.php'
+      - 'site/tmpl/globalviews/default_jsm_warnings.php'
+      - 'site/tmpl/globalviews/default_jsm_notes.php'
+      - 'site/tmpl/globalviews/default_googlemap.php'
+      - 'site/src/View/SportsManagementHtmlView.php'
+      - 'site/src/View/Sishandball/HtmlView.php'
+      - 'site/src/View/Rankingplayerbillard/HtmlView.php'
+      - '.github/tests/joomla56_shared_icon_document.php'
+      - '.github/tests/joomla56_prediction_native_presentation.php'
+      - '.github/tests/joomla56_tournament_tree_native_view.php'
+      - '.github/tests/joomla56_alltime_ranking_presentation.php'
       - '.github/tests/joomla56_frontend_icons.php'
       - '.github/workflows/joomla56-frontend-icons.yml'
 
@@ -391,8 +447,40 @@ jobs:
           php -l site/src/View/Treetonode/HtmlView.php
           php -l site/src/View/Teamstree/HtmlView.php
           php -l .github/tests/joomla56_prediction_icon_navigation.php
+          php -l site/tmpl/eventsranking/default_eventsrank.php
+          php -l site/tmpl/statsranking/default_stats.php
+          php -l site/tmpl/rivals/default_rivals.php
+          php -l site/tmpl/teamplan/default_matches_native.php
+          php -l site/tmpl/rankingalltime/default_rankingheading.php
+          php -l site/tmpl/rankingalltime/default_rankingnav.php
+          php -l site/tmpl/teamplan/default.php
+          php -l site/tmpl/teamplan/default_sectionheader.php
+          php -l site/src/Helper/TeamplanMatchPresentationHelper.php
+          php -l site/tmpl/rankingplayerbillard/default.php
+          php -l site/tmpl/uefawertung/default.php
+          php -l site/tmpl/billardlivegames/default.php
+          php -l site/tmpl/sishandball/default.php
+          php -l site/tmpl/globalviews/default_backbutton.php
+          php -l site/tmpl/globalviews/default_projectnavigation.php
+          php -l site/tmpl/globalviews/default_projectheading.php
+          php -l site/tmpl/globalviews/default_footer.php
+          php -l site/tmpl/globalviews/default_jsm_tips.php
+          php -l site/tmpl/globalviews/default_jsm_warnings.php
+          php -l site/tmpl/globalviews/default_jsm_notes.php
+          php -l site/tmpl/globalviews/default_googlemap.php
+          php -l site/src/View/SportsManagementHtmlView.php
+          php -l site/src/View/Sishandball/HtmlView.php
+          php -l site/src/View/Rankingplayerbillard/HtmlView.php
+          php -l .github/tests/joomla56_shared_icon_document.php
+          php -l .github/tests/joomla56_prediction_native_presentation.php
+          php -l .github/tests/joomla56_tournament_tree_native_view.php
+          php -l .github/tests/joomla56_alltime_ranking_presentation.php
           php -l .github/tests/joomla56_frontend_icons.php
       - name: Check icon rendering and view contracts
         run: |
           php .github/tests/joomla56_frontend_icons.php
           php .github/tests/joomla56_prediction_icon_navigation.php
+          php .github/tests/joomla56_shared_icon_document.php
+          php .github/tests/joomla56_prediction_native_presentation.php
+          php .github/tests/joomla56_tournament_tree_native_view.php
+          php .github/tests/joomla56_alltime_ranking_presentation.php

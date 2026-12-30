@@ -10,6 +10,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonImageHelper;
@@ -40,25 +41,25 @@ if (($this->config['show_icons'] ?? 0) == 1)
 
 <?php foreach ($this->stats as $rows): ?>
     <?php if ($this->multiple_stats == 1) : ?>
-        <h2><?php echo Text::_($rows->name); ?></h2>
+        <h2><?php echo IconHelper::label('stats', Text::_($rows->name)); ?></h2>
     <?php endif; ?>
     <table class="<?php echo $this->config['table_class'] ?? 'table'; ?>">
         <thead>
         <tr class="sectiontableheader">
-            <th class="td_r rank"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_RANK'); ?></th>
+            <th class="td_r rank"><?php echo IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_RANK')); ?></th>
 
             <?php if (($this->config['show_picture_thumb'] ?? 0) == 1) : ?>
                 <th class="td_c">&nbsp;</th>
             <?php endif; ?>
 
-            <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_PLAYER_NAME'); ?></th>
+            <th class="td_l"><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_PLAYER_NAME')); ?></th>
 
             <?php if (($this->config['show_nation'] ?? 0) == 1) : ?>
                 <th class="td_c">&nbsp;</th>
             <?php endif; ?>
 
             <?php if (($this->config['show_team'] ?? 0) == 1) : ?>
-                <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_TEAM'); ?></th>
+                <th class="td_l"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_TEAM')); ?></th>
             <?php endif; ?>
             <?php if ($show_icons == 1) : ?>
                 <th class="td_r nowrap"><?php echo $rows->getImage(); ?></th>
@@ -222,7 +223,7 @@ if (($this->config['show_icons'] ?? 0) == 1)
         ]);
         ?>
         <div class="fulltablelink">
-            <?php echo HTMLHelper::link($link, Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_VIEW_FULL_TABLE')); ?>
+            <?php echo HTMLHelper::link($link, IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_STATSRANKING_VIEW_FULL_TABLE'))); ?>
         </div>
         <?php
     }

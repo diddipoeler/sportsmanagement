@@ -47,6 +47,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
 
         $document = $this->getDocument();
         if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
             $assets = $document->getWebAssetManager();
             foreach ([
                 'jspdf' => ['https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js', []],

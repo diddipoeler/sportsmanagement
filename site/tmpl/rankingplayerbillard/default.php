@@ -11,6 +11,7 @@
  * https://github.com/parallax/jsPDF
  */
 defined('_JEXEC') or die('Restricted access');
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -46,8 +47,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
-<button type="button" id="jsm-billard-pdf" disabled><?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/pdf.png', Text::_('COM_SPORTSMANAGEMENT_SCORESHEET_EXPORT'), ['width' => 40]); ?> PDF</button>
-<button type="button" id="jsm-billard-excel" disabled><?php echo HTMLHelper::_('image', 'media/com_sportsmanagement/jl_images/excel.png', Text::_('COM_SPORTSMANAGEMENT_SCORESHEET_EXPORT'), ['width' => 40]); ?> EXCEL</button>
+<button type="button" class="btn btn-outline-secondary" id="jsm-billard-pdf" disabled><?php echo IconHelper::label('pdf', 'PDF'); ?></button>
+<button type="button" class="btn btn-outline-secondary" id="jsm-billard-excel" disabled><?php echo IconHelper::label('excel', 'EXCEL'); ?></button>
 <div class="row table-responsive" id="customers">
 <table class="table table-striped" id="rankingplayerbillard">
   
@@ -55,13 +56,13 @@ document.addEventListener('DOMContentLoaded', function () {
   echo '<tr>';
 
 echo '<td>';
-echo Text::_('Ranking');
+echo IconHelper::label('ranking', Text::_('Ranking'));
 echo '</td>';    
 echo '<td>';
-echo Text::_('Naam speler');
+echo IconHelper::label('person', Text::_('Naam speler'));
 echo '</td>';    
   echo '<td>';
-echo Text::_('Ploeg');
+echo IconHelper::label('team', Text::_('Ploeg'));
 echo '</td>';    
   echo '<td>';
 echo '';

@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $escapeUefa = static fn (string $value): string =>
@@ -20,7 +21,7 @@ $title = is_string($this->headertitle ?? null) && $this->headertitle !== ''
 $seasons = array_values(array_filter($this->seasonnames, 'is_string'));
 ?>
 <section class="<?= $escapeUefa((string) $this->divclasscontainer) ?>" id="uefawertung">
-    <h1 class="h3"><?= $escapeUefa($title) ?></h1>
+    <h1 class="h3"><?= IconHelper::label('league', $title) ?></h1>
 
     <form method="get" action="<?= $escapeUefa($this->uri->toString()) ?>" class="mb-3">
         <label for="uefa-coefficient-year" class="form-label">
@@ -37,7 +38,7 @@ $seasons = array_values(array_filter($this->seasonnames, 'is_string'));
             <?php endforeach; ?>
         </select>
         <button type="submit" class="btn btn-primary mt-2">
-            <?= $escapeUefa(Text::_('JSEARCH_FILTER_SUBMIT')) ?>
+            <?= IconHelper::label('filter', Text::_('JSEARCH_FILTER_SUBMIT')) ?>
         </button>
     </form>
 
@@ -48,11 +49,11 @@ $seasons = array_values(array_filter($this->seasonnames, 'is_string'));
             <table class="table table-striped table-bordered table-sm">
                 <caption><?= $escapeUefa($title . ' – ' . $this->selectedYear) ?></caption>
                 <thead><tr>
-                    <th scope="col"><?= $escapeUefa(Text::_('COM_SPORTSMANAGEMENT_COUNTRY')) ?></th>
+                    <th scope="col"><?= IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_COUNTRY')) ?></th>
                     <?php foreach ($seasons as $season) : ?>
                         <th scope="col"><?= $escapeUefa($season) ?></th>
                     <?php endforeach; ?>
-                    <th scope="col"><?= $escapeUefa(Text::_('COM_SPORTSMANAGEMENT_TOTAL')) ?></th>
+                    <th scope="col"><?= IconHelper::label('total', Text::_('COM_SPORTSMANAGEMENT_TOTAL')) ?></th>
                 </tr></thead>
                 <tbody>
                 <?php foreach (array_slice($this->uefapoints, 0, 300) as $row) : ?>

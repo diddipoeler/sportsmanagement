@@ -12,6 +12,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 if (!empty($this->tips)) :
@@ -19,10 +20,7 @@ if (!empty($this->tips)) :
     ?>
     <div class="color-box">
         <div class="shadow">
-            <div class="fas fa-quote-right fa-2x fa-pull-left"
-                 title="<?php echo htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_GLOBAL_TIP'), ENT_QUOTES, 'UTF-8'); ?>">
-                <i aria-hidden="true"></i>
-            </div>
+            <div class="fs-4 float-start me-2 text-primary"><?php echo IconHelper::icon('tip'); ?></div>
             <div class="tip-box">
                 <p>
                     <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_GLOBAL_TIP'); ?></strong>

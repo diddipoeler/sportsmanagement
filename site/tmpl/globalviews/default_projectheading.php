@@ -13,6 +13,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ExtraFieldsReadHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
@@ -58,8 +59,8 @@ $printButton = static function () use ($input, $overall): string {
     $printUri->setVar('tmpl', 'component');
     $title = Text::_('JGLOBAL_PRINT');
     $label = !empty($overall['show_icons'])
-        ? HTMLHelper::image('media/com_sportsmanagement/jl_images/printButton.png', $title, ['title' => $title])
-        : $title;
+        ? IconHelper::icon('print', $title)
+        : htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
     return HTMLHelper::link(
         $printUri->toString(),

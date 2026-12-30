@@ -100,6 +100,7 @@ final class HtmlView extends BaseHtmlView
         $this->cacheTimestamp = $model->getCacheTimestamp();
         $document = $this->getDocument();
         if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
             $document->getWebAssetManager()->registerAndUseStyle(
                 'com_sportsmanagement.sis',
                 Uri::root(true) . '/components/com_sportsmanagement/assets/css/sis.css'

@@ -8,6 +8,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ProjectNavigationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\SportsManagementProjectModel;
@@ -46,7 +47,7 @@ if (in_array($viewName, ['ranking', 'rankingmatrix'], true) && $project) {
                         ?>
                         <a data-jsm-season-navigation="previous" href="<?php echo htmlspecialchars($previousLink, ENT_QUOTES, 'UTF-8'); ?>"
                            class="btn btn-primary btn-sm active"
-                           role="button">&laquo; <?php echo htmlspecialchars((string) $previousProject->name, ENT_QUOTES, 'UTF-8'); ?></a>
+                           role="button"><?php echo IconHelper::label('previous', (string) $previousProject->name); ?></a>
                     <?php endif; ?>
                 </div>
                 <div class="col-sm-6 text-end">
@@ -64,7 +65,7 @@ if (in_array($viewName, ['ranking', 'rankingmatrix'], true) && $project) {
                         ?>
                         <a data-jsm-season-navigation="next" href="<?php echo htmlspecialchars($nextLink, ENT_QUOTES, 'UTF-8'); ?>"
                            class="btn btn-primary btn-sm active"
-                           role="button"><?php echo htmlspecialchars((string) $nextProject->name, ENT_QUOTES, 'UTF-8'); ?> &raquo;</a>
+                           role="button"><?php echo htmlspecialchars((string) $nextProject->name, ENT_QUOTES, 'UTF-8') . ' ' . IconHelper::icon('next'); ?></a>
                     <?php endif; ?>
                 </div>
             </div>

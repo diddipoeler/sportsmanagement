@@ -306,11 +306,7 @@ final class TeamplanMatchPresentationHelper
         if ((int) ($config['show_referee'] ?? 1) === 2) {
             $plain = trim(strip_tags(implode(' | ', $labels)));
             return '<span title="' . self::escape($plain) . '">'
-                . HTMLHelper::image(
-                    'media/com_sportsmanagement/jl_images/icon-16-Referees.png',
-                    Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_REFEREE'),
-                    ['width' => 16, 'height' => 16]
-                )
+                . IconHelper::icon('referee', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_REFEREE') . ': ' . $plain)
                 . '</span>';
         }
 
@@ -340,11 +336,8 @@ final class TeamplanMatchPresentationHelper
 
         return HTMLHelper::link(
             $link,
-            HTMLHelper::image(
-                'components/com_sportsmanagement/assets/images/history-icon-png--21.png',
-                Text::_('COM_SPORTSMANAGEMENT_HISTORY'),
-                ['width' => 20, 'height' => 20, 'title' => Text::_('COM_SPORTSMANAGEMENT_HISTORY')]
-            )
+            IconHelper::icon('history', Text::_('COM_SPORTSMANAGEMENT_HISTORY')),
+            ['title' => Text::_('COM_SPORTSMANAGEMENT_HISTORY')]
         );
     }
 

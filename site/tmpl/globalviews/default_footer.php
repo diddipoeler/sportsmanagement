@@ -13,9 +13,9 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Extension\ExtensionHelper;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
@@ -83,11 +83,7 @@ $helpLink = $helpServer !== '' ? $helpServer . 'SM-Frontend:' . $view : '';
                     rel="noopener"
                 >
                     <?php
-                    echo HTMLHelper::image(
-                        'media/com_sportsmanagement/jl_images/help.png',
-                        Text::_('COM_SPORTSMANAGEMENT_HELP_LINK')
-                    );
-                    echo ' ' . Text::_('COM_SPORTSMANAGEMENT_HELP_LINK');
+                    echo IconHelper::label('help', Text::_('COM_SPORTSMANAGEMENT_HELP_LINK'));
                     ?>
                 </a>
             </div>

@@ -12,11 +12,10 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
-use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Component\ComponentHelper;
 
-$boxicon = 'info-tab note-icon';
 ?>
 
 <?php
@@ -27,7 +26,7 @@ if (ComponentHelper::getParams('com_sportsmanagement')->get('show_jsm_notes_fron
 	<!--Note box blau -->
 	<div class="color-box">
 		<div class="shadow">
-			<div class="<?php echo $boxicon; ?>" title="<?php echo Text::_('COM_SPORTSMANAGEMENT_GLOBAL_NOTE'); ?>"><i></i></div>
+			<div class="fs-4 float-start me-2 text-info"><?php echo IconHelper::icon('info', Text::_('COM_SPORTSMANAGEMENT_GLOBAL_NOTE')); ?></div>
 			<div class="note-box">
 				<p>
 					<strong>

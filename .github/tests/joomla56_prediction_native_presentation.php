@@ -99,7 +99,7 @@ namespace {
     define('_JEXEC', 1);
     define('JPATH_ROOT', dirname(__DIR__, 2));
 
-    foreach (['SiteRouteHelper', 'PredictionRouteHelper', 'PersonProfileRouteHelper'] as $name) {
+    foreach (['SiteRouteHelper', 'PredictionRouteHelper', 'PersonProfileRouteHelper', 'IconHelper'] as $name) {
         require JPATH_ROOT . '/site/src/Helper/' . $name . '.php';
     }
     require JPATH_ROOT . '/site/src/View/Predictionresults/HtmlView.php';

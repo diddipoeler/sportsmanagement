@@ -93,7 +93,8 @@ abstract class SportsManagementHtmlView extends HtmlView
      * Accept the document injected by Joomla and activate shared HTML assets.
      *
      * Retains every document type in the parent MVC view, but avoids web
-     * asset access on feed, JSON and other non-HTML responses. Registers
+     * asset access on feed, JSON and other non-HTML responses. Loads local
+     * Font Awesome for shared layouts and registers
      * the popup script once per document so multiple component views can
      * share its asset registry without replacing an existing definition.
      *
@@ -109,6 +110,7 @@ abstract class SportsManagementHtmlView extends HtmlView
         }
 
         $assets = $document->getWebAssetManager();
+        $assets->useStyle('fontawesome');
         $name = 'com_sportsmanagement.site.modal-image-popup';
 
         if (!$assets->assetExists('script', $name)) {

@@ -11,6 +11,7 @@
 /** Native Joomla 5/6 shared team-plan match layout. */
 defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatchCommentsHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatchEventPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\MatchResultHelper;
@@ -81,7 +82,7 @@ $columnCount += in_array((int) ($config['show_comments_count'] ?? 0), [1, 2], tr
                 $dateText = $date->format(Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_MATCHDATE'));
             }
             ?>
-            <h3><?php echo $this->escape($dateText); ?></h3>
+            <h3><?php echo IconHelper::label('calendar', $dateText); ?></h3>
             <?php if (!empty($first->name)) : ?>
                 <p><strong><?php echo $this->escape((string) $first->name); ?></strong></p>
             <?php endif; ?>
@@ -91,13 +92,13 @@ $columnCount += in_array((int) ($config['show_comments_count'] ?? 0), [1, 2], tr
             <thead>
             <tr>
                 <?php if (!empty($config['show_events'])) : ?><th scope="col">&nbsp;</th><?php endif; ?>
-                <?php if (!empty($config['show_matchday'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_MATCHDAY'); ?></th><?php endif; ?>
-                <?php if (!empty($config['show_match_number'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_NUMBER'); ?></th><?php endif; ?>
-                <?php if (($this->project->project_type ?? '') === 'DIVISIONS_LEAGUE' && !empty($config['show_division'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_DIVISION'); ?></th><?php endif; ?>
-                <?php if (!empty($config['show_playground']) || !empty($config['show_playground_alert'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_PLAYGROUND'); ?></th><?php endif; ?>
-                <?php if ($showDateColumn) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_EDIT_DATE'); ?></th><?php endif; ?>
-                <?php if (!empty($config['show_time'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_EDIT_TIME'); ?></th><?php endif; ?>
-                <?php if (!empty($config['show_time_present'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_TIME_PRESENT'); ?></th><?php endif; ?>
+                <?php if (!empty($config['show_matchday'])) : ?><th scope="col"><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_MATCHDAY')); ?></th><?php endif; ?>
+                <?php if (!empty($config['show_match_number'])) : ?><th scope="col"><?php echo IconHelper::label('number', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_NUMBER')); ?></th><?php endif; ?>
+                <?php if (($this->project->project_type ?? '') === 'DIVISIONS_LEAGUE' && !empty($config['show_division'])) : ?><th scope="col"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_DIVISION')); ?></th><?php endif; ?>
+                <?php if (!empty($config['show_playground']) || !empty($config['show_playground_alert'])) : ?><th scope="col"><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_PLAYGROUND')); ?></th><?php endif; ?>
+                <?php if ($showDateColumn) : ?><th scope="col"><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_EDIT_DATE')); ?></th><?php endif; ?>
+                <?php if (!empty($config['show_time'])) : ?><th scope="col"><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_EDIT_TIME')); ?></th><?php endif; ?>
+                <?php if (!empty($config['show_time_present'])) : ?><th scope="col"><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_TIME_PRESENT')); ?></th><?php endif; ?>
 
                 <th scope="col" class="text-end">
                     <?php if (!empty($config['show_home_guest_team_marker'])) : ?>
@@ -106,7 +107,7 @@ $columnCount += in_array((int) ($config['show_comments_count'] ?? 0), [1, 2], tr
                 </th>
                 <?php if ($showVisual) : ?><th scope="col">&nbsp;</th><?php endif; ?>
                 <?php if ($resultStyle === 1) : ?>
-                    <th scope="col" class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_RESULT'); ?></th>
+                    <th scope="col" class="text-center"><?php echo IconHelper::label('results', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_RESULT')); ?></th>
                 <?php else : ?>
                     <th scope="col" class="text-center">&nbsp;</th>
                 <?php endif; ?>
@@ -116,14 +117,14 @@ $columnCount += in_array((int) ($config['show_comments_count'] ?? 0), [1, 2], tr
                         <?php echo Text::_(!empty($config['switch_home_guest']) ? 'COM_SPORTSMANAGEMENT_TEAMPLAN_HOME_TEAM' : 'COM_SPORTSMANAGEMENT_TEAMPLAN_AWAY_TEAM'); ?>
                     <?php endif; ?>
                 </th>
-                <?php if ($resultStyle !== 1) : ?><th scope="col" class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_RESULT'); ?></th><?php endif; ?>
+                <?php if ($resultStyle !== 1) : ?><th scope="col" class="text-center"><?php echo IconHelper::label('results', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_RESULT')); ?></th><?php endif; ?>
 
-                <?php if (!empty($config['show_referee'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_REFEREE'); ?></th><?php endif; ?>
+                <?php if (!empty($config['show_referee'])) : ?><th scope="col"><?php echo IconHelper::label('referee', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_REFEREE')); ?></th><?php endif; ?>
                 <?php if (!empty($config['show_thumbs_picture']) && $this->teamId > 0) : ?><th scope="col">&nbsp;</th><?php endif; ?>
                 <?php if (!empty($config['show_historylink'])) : ?><th scope="col">&nbsp;</th><?php endif; ?>
-                <?php if (!empty($config['show_matchreport_column'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_PAGE_TITLE'); ?></th><?php endif; ?>
-                <?php if (!empty($config['show_attendance_column'])) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_ATTENDANCE'); ?></th><?php endif; ?>
-                <?php if (in_array((int) ($config['show_comments_count'] ?? 0), [1, 2], true)) : ?><th scope="col"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_COMMENTS'); ?></th><?php endif; ?>
+                <?php if (!empty($config['show_matchreport_column'])) : ?><th scope="col"><?php echo IconHelper::label('report', Text::_('COM_SPORTSMANAGEMENT_MATCHREPORT_PAGE_TITLE')); ?></th><?php endif; ?>
+                <?php if (!empty($config['show_attendance_column'])) : ?><th scope="col"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_ATTENDANCE')); ?></th><?php endif; ?>
+                <?php if (in_array((int) ($config['show_comments_count'] ?? 0), [1, 2], true)) : ?><th scope="col"><?php echo IconHelper::label('comment', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_COMMENTS')); ?></th><?php endif; ?>
             </tr>
             </thead>
             <tbody>
@@ -238,7 +239,7 @@ $columnCount += in_array((int) ($config['show_comments_count'] ?? 0), [1, 2], tr
                                     data-jsm-teamplan-target="info<?php echo $matchId; ?>"
                                     data-jsm-teamplan-mode="display"
                                 >
-                                    <?php echo HTMLHelper::image('media/com_sportsmanagement/jl_images/events.png', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_EVENTS')); ?>
+                                    <?php echo IconHelper::icon('results', Text::_('COM_SPORTSMANAGEMENT_TEAMPLAN_EVENTS')); ?>
                                 </button>
                             <?php endif; ?>
                         </td>

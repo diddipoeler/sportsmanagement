@@ -46,7 +46,8 @@ expectIcon(str_contains(IconHelper::icon('comment', '<comment>'), 'class="visual
 foreach (['Clubinfo', 'Teaminfo', 'Roster', 'Player', 'Clubplan', 'Matchreport',
     'Stats', 'Teamstats', 'Statsrankingteams', 'Curve', 'Hitlist', 'Nextmatch', 'Rosteralltime', 'Event', 'Resultsranking', 'Rankingmatrix', 'Resultsmatrix', 'Resultsrankingmatrix', 'Matrix',
     'Allclubs', 'Allteams', 'Allpersons', 'Allprojects', 'Allleagues', 'Allplaygrounds', 'Staff', 'Referee', 'Referees', 'Playground', 'Clubs', 'Teams', 'Allprojectrounds', 'Leaguechampionoverview',
-    'Jltournamenttree', 'Tournamentbracket', 'Teamstree', 'Treetonode'] as $name) {
+    'Jltournamenttree', 'Tournamentbracket', 'Teamstree', 'Treetonode',
+    'Eventsranking', 'Rankingalltime', 'Rankingplayerbillard', 'Statsranking', 'Teamplan', 'Rivals', 'Sishandball'] as $name) {
     $view = file_get_contents($root . '/site/src/View/' . $name . '/HtmlView.php');
     expectIcon(str_contains($view, "useStyle('fontawesome')"), 'Missing local Font Awesome in ' . $name);
 }
@@ -131,6 +132,26 @@ foreach ([
     'site/tmpl/tournamentbracket/default.php',
     'site/tmpl/treetonode/default_treetonode.php',
     'site/tmpl/teamstree/default.php',
+    'site/tmpl/eventsranking/default_eventsrank.php',
+    'site/tmpl/statsranking/default_stats.php',
+    'site/tmpl/rivals/default_rivals.php',
+    'site/tmpl/teamplan/default_matches_native.php',
+    'site/tmpl/rankingalltime/default_rankingheading.php',
+    'site/tmpl/rankingalltime/default_rankingnav.php',
+    'site/tmpl/teamplan/default.php',
+    'site/tmpl/teamplan/default_sectionheader.php',
+    'site/tmpl/rankingplayerbillard/default.php',
+    'site/tmpl/uefawertung/default.php',
+    'site/tmpl/billardlivegames/default.php',
+    'site/tmpl/sishandball/default.php',
+    'site/tmpl/globalviews/default_backbutton.php',
+    'site/tmpl/globalviews/default_projectnavigation.php',
+    'site/tmpl/globalviews/default_projectheading.php',
+    'site/tmpl/globalviews/default_footer.php',
+    'site/tmpl/globalviews/default_jsm_tips.php',
+    'site/tmpl/globalviews/default_jsm_warnings.php',
+    'site/tmpl/globalviews/default_jsm_notes.php',
+    'site/tmpl/globalviews/default_googlemap.php',
 ] as $path) {
     $template = file_get_contents($root . '/' . $path);
     expectIcon(str_contains($template, 'IconHelper::'), 'Missing template icon: ' . $path);
@@ -177,4 +198,20 @@ $tree = file_get_contents($root . '/site/tmpl/teamstree/default.php');
 expectIcon(str_contains($tree, 'data-bs-toggle="collapse"') && str_contains($tree, 'collapse show'), 'Bootstrap 5 tree collapse contract missing.');
 $link = file_get_contents($root . '/site/tmpl/treetonode/default_treetonode.php');
 expectIcon(str_contains($link, "SiteRouteHelper::view('matchreport'") && !str_contains($link, 'history-icon-png--21.png'), 'Tournament match report link changed.');
+foreach (['pdf' => 'file-pdf', 'help' => 'question-circle', 'info' => 'info-circle',
+          'warning' => 'exclamation-triangle', 'tip' => 'lightbulb', 'draw' => 'equals'] as $name => $symbol) {
+    expectIcon(str_contains(IconHelper::icon($name, 'A & B'), 'fa-' . $symbol)
+        && str_contains(IconHelper::icon($name, 'A & B'), 'A &amp; B'), 'Missing shared icon.');
+}
+$base = file_get_contents($root . '/site/src/View/SportsManagementHtmlView.php');
+expectIcon(str_contains($base, "useStyle('fontawesome')") && str_contains($base, 'if (!$document instanceof HtmlDocument)'),
+    'Shared asset must be enabled only on HTML documents.');
+$teamplan = file_get_contents($root . '/site/tmpl/teamplan/default.php');
+expectIcon(str_contains($teamplan, 'id="exportButton"') && str_contains($teamplan, 'id="btnPrint"')
+    && str_contains($teamplan, "loadTemplate('matches_native')"), 'Native team plan export or layout changed.');
+$nav = file_get_contents($root . '/site/tmpl/rankingalltime/default_rankingnav.php');
+expectIcon(str_contains($nav, 'name="reload View"') && str_contains($nav, "HTMLHelper::_('form.token')"), 'All-time ranking filter changed.');
+$matchHelper = file_get_contents($root . '/site/src/Helper/TeamplanMatchPresentationHelper.php');
+expectIcon(str_contains($matchHelper, "SiteRouteHelper::view('nextmatch'") && str_contains($matchHelper, 'HTMLHelper::image($image,')
+    && !str_contains($matchHelper, 'history-icon-png--21.png'), 'Existing match routes or configured report images changed.');
 echo "Frontend icon presentation and view contracts passed.\n";

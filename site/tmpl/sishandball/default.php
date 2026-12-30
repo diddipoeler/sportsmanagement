@@ -14,6 +14,7 @@
 
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SisPresentationHelper;
@@ -310,23 +311,23 @@ if ($this->spielplan)
 		echo '<table id="table_spielplan">';
 
 		echo '<tr>';
-		echo '<th style="text-align:left;">Datum</th>';
-		echo '<th style="text-align:left;">Zeit</th>';
-		echo '<th style="text-align:right;">Heim</th>';
+		echo '<th style="text-align:left;">' . IconHelper::label('calendar', 'Datum') . '</th>';
+		echo '<th style="text-align:left;">' . IconHelper::label('clock', 'Zeit') . '</th>';
+		echo '<th style="text-align:right;">' . IconHelper::label('home', 'Heim') . '</th>';
 		echo '<th style="text-align:center;"> : </th>';
-		echo '<th style="text-align:left;">Gast</th>';
+		echo '<th style="text-align:left;">' . IconHelper::label('away', 'Gast') . '</th>';
 		if ($this->params->get('sis_art') != "1a")
 		{
-			echo '<th style="text-align:center;">Ergebnis</th>';
-			echo '<th style="text-align:center;">Punkte</th>';
+			echo '<th style="text-align:center;">' . IconHelper::label('results', 'Ergebnis') . '</th>';
+			echo '<th style="text-align:center;">' . IconHelper::label('total', 'Punkte') . '</th>';
 		}
 		if ($this->params->get('sis_getschiedsrichter'))
 		{
-			echo '<th style="text-align:left;">Schiedsrichter</th>';
+			echo '<th style="text-align:left;">' . IconHelper::label('referee', 'Schiedsrichter') . '</th>';
 		}
 		if ($this->params->get('sis_getspielort'))
 		{
-			echo '<th style="text-align:left;">Halle</th>';
+			echo '<th style="text-align:left;">' . IconHelper::label('address', 'Halle') . '</th>';
 		}
 		echo '</tr>';
 
