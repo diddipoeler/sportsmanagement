@@ -6,12 +6,14 @@ on:
     paths:
       - 'site/src/View/Staff/HtmlView.php'
       - 'admin/src/View/Playground/HtmlView.php'
+      - 'admin/src/Service/SportsManagementAdministratorApplicationResolver.php'
       - '.github/workflows/joomla5-6-site-admin-batch215.yml'
   pull_request:
     branches: [joomla5-6, master]
     paths:
       - 'site/src/View/Staff/HtmlView.php'
       - 'admin/src/View/Playground/HtmlView.php'
+      - 'admin/src/Service/SportsManagementAdministratorApplicationResolver.php'
       - '.github/workflows/joomla5-6-site-admin-batch215.yml'
 
 permissions:
@@ -30,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(site/src/View/Staff/HtmlView.php admin/src/View/Playground/HtmlView.php)
+          files=(site/src/View/Staff/HtmlView.php admin/src/View/Playground/HtmlView.php admin/src/Service/SportsManagementAdministratorApplicationResolver.php)
           for file in "${files[@]}"; do
             php -l "$file"
             for tag in '@version' '@author' '@copyright' '@license'; do
@@ -43,7 +45,9 @@ jobs:
           set -euo pipefail
           grep -Fq -- 'if ($document instanceof HtmlDocument)' site/src/View/Staff/HtmlView.php
 
-          grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/View/Playground/HtmlView.php
+          grep -Fq -- 'SportsManagementAdministratorApplicationResolver::resolve()' admin/src/View/Playground/HtmlView.php
+          grep -Fq -- 'Factory::getContainer()->get(AdministratorApplication::class)' admin/src/Service/SportsManagementAdministratorApplicationResolver.php
+          grep -Fq -- 'isClient('"'"'administrator'"'"')' admin/src/Service/SportsManagementAdministratorApplicationResolver.php
           grep -Fq -- 'if (!$document instanceof HtmlDocument)' admin/src/View/Playground/HtmlView.php
           ! grep -Fq -- 'Factory::getApplication()' admin/src/View/Playground/HtmlView.php
           ! grep -Fq -- '$this->getDocument()->getWebAssetManager()' admin/src/View/Playground/HtmlView.php

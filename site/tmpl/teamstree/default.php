@@ -9,6 +9,7 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 
@@ -17,7 +18,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 	<?php
 	if ($this->familyteamstree)
 	{
-		$class_collapse = 'collapse in';
+		$class_collapse = 'collapse show';
 	}
 	else
 	{
@@ -27,8 +28,9 @@ use Joomla\CMS\HTML\HTMLHelper;
 	foreach ($this->familyteamstree as $rowclub => $rowvalue)
 	{
 		?>
-        <a href="#fusion<?php echo $rowclub; ?>" class="btn btn-info btn-block" data-toggle="collapse">
+        <a href="#fusion<?php echo $rowclub; ?>" class="btn btn-outline-primary w-100" data-bs-toggle="collapse" aria-expanded="<?php echo $class_collapse === 'collapse show' ? 'true' : 'false'; ?>" aria-controls="fusion<?php echo (int) $rowclub; ?>">
             <strong>
+                <?php echo IconHelper::icon('club'); ?>
 				<?php echo Text::_($this->familyclub[$rowclub]->name); ?>
             </strong>
         </a>
@@ -41,7 +43,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 						if (!$this->config['show_bootstrap_tree'])
 						{
 							?>
-                            <span><i class="icon-folder-open"></i> aktueller Verein</span>
+                            <span><?php echo IconHelper::icon('folder'); ?> aktueller Verein</span>
 							<?php
 						}
 						$color = array_key_exists($rowclub, $this->findclub) ? 'lawngreen' : '';

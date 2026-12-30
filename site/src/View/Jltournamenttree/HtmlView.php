@@ -93,7 +93,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         }
 
         $assets = $document->getWebAssetManager();
-        $assets->useScript('jquery');
+        $assets->useStyle('fontawesome')->useScript('jquery');
         $assets->registerAndUseScript(
             'com_sportsmanagement.tournament-bracket',
             'components/com_sportsmanagement/assets/js/jquery.bracket.min.js',

@@ -10,10 +10,10 @@
 
 defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Uri\Uri;
 
 if (empty($this->config['show_prediction_heading']) || !$this->predictionGame) {
     return;
@@ -31,8 +31,8 @@ $memberSelectTask = $this->getName() === 'predictionentry' ? 'predictionentry.se
                 echo '&nbsp;&nbsp;';
                 $link = PredictionRouteHelper::member($this->predictionGameID, $pmVar, 'edit', $this->projectID, $this->predictionGroupID, $this->roundID, $this->databaseSelector);
                 $imgTitle = Text::_('COM_SPORTSMANAGEMENT_PRED_HEAD_EDIT_IMAGE_TITLE');
-                $desc = HTMLHelper::image('media/com_sportsmanagement/jl_images/edit.png', $imgTitle, ['border' => 0, 'title' => $imgTitle]);
-                echo HTMLHelper::link($link, $desc);
+                $desc = IconHelper::icon('edit', $imgTitle);
+                echo HTMLHelper::link($link, $desc, ['class' => 'btn btn-sm btn-outline-secondary', 'title' => $imgTitle]);
             }
             ?>
         </td>
@@ -59,20 +59,20 @@ $memberSelectTask = $this->getName() === 'predictionentry' ? 'predictionentry.se
                 <?php if (!empty($this->config['show_prediction_button'])) : ?>
                     <?php
                     $links = [
-                        ['COM_SPORTSMANAGEMENT_PRED_HEAD_ENTRY_IMAGE_TITLE', 'media/com_sportsmanagement/jl_images/prediction_entry.png', PredictionRouteHelper::entry($this->predictionGameID, $this->predictionMemberID, $this->projectID, $this->predictionGroupID, $this->roundID, $this->databaseSelector)],
-                        ['COM_SPORTSMANAGEMENT_PRED_HEAD_MEMBER_IMAGE_TITLE', 'media/com_sportsmanagement/jl_images/prediction_member.png', PredictionRouteHelper::member($this->predictionGameID, $pmVar, null, $this->projectID, $this->predictionGroupID, $this->roundID, $this->databaseSelector)],
-                        ['COM_SPORTSMANAGEMENT_PRED_HEAD_RESULTS_IMAGE_TITLE', 'media/com_sportsmanagement/jl_images/prediction_results.png', PredictionRouteHelper::results($this->predictionGameID, $this->roundID, $this->projectID, $pmVar, $this->predictionGroupID, $this->databaseSelector)],
-                        ['COM_SPORTSMANAGEMENT_PRED_HEAD_RANKING_IMAGE_TITLE', 'media/com_sportsmanagement/jl_images/prediction_ranking.png', PredictionRouteHelper::ranking($this->predictionGameID, $this->projectID, $this->roundID, $this->predictionGroupID, 0, 0, 0, 0, $this->databaseSelector)],
+                        ['COM_SPORTSMANAGEMENT_PRED_HEAD_ENTRY_IMAGE_TITLE', 'edit', PredictionRouteHelper::entry($this->predictionGameID, $this->predictionMemberID, $this->projectID, $this->predictionGroupID, $this->roundID, $this->databaseSelector)],
+                        ['COM_SPORTSMANAGEMENT_PRED_HEAD_MEMBER_IMAGE_TITLE', 'person', PredictionRouteHelper::member($this->predictionGameID, $pmVar, null, $this->projectID, $this->predictionGroupID, $this->roundID, $this->databaseSelector)],
+                        ['COM_SPORTSMANAGEMENT_PRED_HEAD_RESULTS_IMAGE_TITLE', 'results', PredictionRouteHelper::results($this->predictionGameID, $this->roundID, $this->projectID, $pmVar, $this->predictionGroupID, $this->databaseSelector)],
+                        ['COM_SPORTSMANAGEMENT_PRED_HEAD_RANKING_IMAGE_TITLE', 'ranking', PredictionRouteHelper::ranking($this->predictionGameID, $this->projectID, $this->roundID, $this->predictionGroupID, 0, 0, 0, 0, $this->databaseSelector)],
                     ];
                     if (!empty($this->config['show_pred_group_link'])) {
-                        $links[] = ['COM_SPORTSMANAGEMENT_PRED_HEAD_RANKING_GROUP_IMAGE_TITLE', 'media/com_sportsmanagement/jl_images/teaminfo_icon.png', PredictionRouteHelper::ranking($this->predictionGameID, $this->projectID, $this->roundID, $this->predictionGroupID, 1, 0, 0, 0, $this->databaseSelector)];
+                        $links[] = ['COM_SPORTSMANAGEMENT_PRED_HEAD_RANKING_GROUP_IMAGE_TITLE', 'team', PredictionRouteHelper::ranking($this->predictionGameID, $this->projectID, $this->roundID, $this->predictionGroupID, 1, 0, 0, 0, $this->databaseSelector)];
                     }
-                    $links[] = ['COM_SPORTSMANAGEMENT_PRED_HEAD_RULES_IMAGE_TITLE', 'media/com_sportsmanagement/jl_images/prediction_rules.png', PredictionRouteHelper::rules($this->predictionGameID, $this->databaseSelector)];
-                    foreach ($links as [$titleKey, $image, $url]) :
+                    $links[] = ['COM_SPORTSMANAGEMENT_PRED_HEAD_RULES_IMAGE_TITLE', 'rules', PredictionRouteHelper::rules($this->predictionGameID, $this->databaseSelector)];
+                    foreach ($links as [$titleKey, $icon, $url]) :
                         $imgTitle = Text::_($titleKey);
-                        $img = HTMLHelper::image(Uri::root() . $image, $imgTitle, ['border' => 0, 'title' => $imgTitle]);
+                        $img = IconHelper::icon($icon, $imgTitle);
                         ?>
-                        <li class="list-inline-item"><?php echo HTMLHelper::link($url, $img, ['title' => $imgTitle]); ?></li>
+                        <li class="list-inline-item"><?php echo HTMLHelper::link($url, $img, ['title' => $imgTitle, 'class' => 'btn btn-sm btn-outline-secondary']); ?></li>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </ul>

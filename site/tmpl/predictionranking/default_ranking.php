@@ -9,6 +9,7 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -53,7 +54,7 @@ $logoForTeam = static function (?object $team, string $size): string {
             <?php echo HTMLHelper::_('select.genericlist', $this->lists['ranking_array'], 'pggrouprank', 'id="pred-rank-mode" class="form-select"', 'value', 'text', $this->groupRanking); ?>
         </div>
         <div class="col-md-2">
-            <label class="form-label" for="pred-group"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER_GROUP'); ?></label>
+            <label class="form-label" for="pred-group"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER_GROUP')); ?></label>
             <?php echo HTMLHelper::_('select.genericlist', $groupOptions, 'pggroup', 'id="pred-group" class="form-select"', 'value', 'text', $this->predictionGroupID); ?>
         </div>
         <?php if (!empty($this->config['show_rankingnav'])) : ?>
@@ -71,7 +72,7 @@ $logoForTeam = static function (?object $team, string $size): string {
         <?php endif; ?>
         <input type="hidden" name="type" value="<?php echo (int) $this->rankingType; ?>">
         <div class="col-md-1">
-            <button type="submit" class="btn btn-primary w-100"><?php echo Text::_('COM_SPORTSMANAGEMENT_RANKING_FILTER'); ?></button>
+            <button type="submit" class="btn btn-primary w-100"><?php echo IconHelper::label('filter', Text::_('COM_SPORTSMANAGEMENT_RANKING_FILTER')); ?></button>
         </div>
     </div>
     <?php echo HTMLHelper::_('form.token'); ?>
@@ -81,25 +82,25 @@ $logoForTeam = static function (?object $team, string $size): string {
 <table class="<?php echo htmlspecialchars((string) $this->config['table_class'], ENT_QUOTES, 'UTF-8'); ?> <?php echo htmlspecialchars((string) $this->config['table_class_responsive'], ENT_QUOTES, 'UTF-8'); ?>">
     <thead>
     <tr>
-        <th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK'); ?></th>
+        <th class="text-center"><?php echo IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK')); ?></th>
         <?php if ($this->groupRanking) : ?>
-            <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER_GROUP'); ?></th>
-            <?php if (!empty($this->config['show_tip_details'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS'); ?></th><?php endif; ?>
+            <th><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER_GROUP')); ?></th>
+            <?php if (!empty($this->config['show_tip_details'])) : ?><th class="text-center"><?php echo IconHelper::label('report', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS')); ?></th><?php endif; ?>
         <?php else : ?>
-            <?php if (!empty($this->config['show_user_icon'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_AVATAR'); ?></th><?php endif; ?>
-            <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER'); ?></th>
-            <?php if (!empty($this->config['show_pred_group'])) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER_GROUP'); ?></th><?php endif; ?>
-            <?php if (!empty($this->config['show_champion_tip'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_CHAMPION_TIP'); ?></th><?php endif; ?>
-            <?php if (!empty($this->config['show_final4_tip'])) : ?><th colspan="4" class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_FINAL4_TIP'); ?></th><?php endif; ?>
-            <?php if (!empty($this->config['show_tip_details'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS'); ?></th><?php endif; ?>
+            <?php if (!empty($this->config['show_user_icon'])) : ?><th class="text-center"><?php echo IconHelper::label('image', Text::_('COM_SPORTSMANAGEMENT_PRED_AVATAR')); ?></th><?php endif; ?>
+            <th><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER')); ?></th>
+            <?php if (!empty($this->config['show_pred_group'])) : ?><th><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER_GROUP')); ?></th><?php endif; ?>
+            <?php if (!empty($this->config['show_champion_tip'])) : ?><th class="text-center"><?php echo IconHelper::label('league', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_CHAMPION_TIP')); ?></th><?php endif; ?>
+            <?php if (!empty($this->config['show_final4_tip'])) : ?><th colspan="4" class="text-center"><?php echo IconHelper::label('league', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_FINAL4_TIP')); ?></th><?php endif; ?>
+            <?php if (!empty($this->config['show_tip_details'])) : ?><th class="text-center"><?php echo IconHelper::label('report', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS')); ?></th><?php endif; ?>
         <?php endif; ?>
-        <th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_POINTS'); ?></th>
-        <?php if (!empty($this->config['show_average_points'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_AVERAGE'); ?></th><?php endif; ?>
-        <?php if (!empty($this->config['show_count_tips'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_PREDICTIONS'); ?></th><?php endif; ?>
-        <?php if (!empty($this->config['show_count_joker'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_JOKERS'); ?></th><?php endif; ?>
-        <?php if (!empty($this->config['show_count_topptips'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_TOPS'); ?></th><?php endif; ?>
-        <?php if (!empty($this->config['show_count_difftips'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_MARGINS'); ?></th><?php endif; ?>
-        <?php if (!empty($this->config['show_count_tendtipps'])) : ?><th class="text-center"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_TENDENCIES'); ?></th><?php endif; ?>
+        <th class="text-center"><?php echo IconHelper::label('total', Text::_('COM_SPORTSMANAGEMENT_PRED_POINTS')); ?></th>
+        <?php if (!empty($this->config['show_average_points'])) : ?><th class="text-center"><?php echo IconHelper::label('stats', Text::_('COM_SPORTSMANAGEMENT_PRED_AVERAGE')); ?></th><?php endif; ?>
+        <?php if (!empty($this->config['show_count_tips'])) : ?><th class="text-center"><?php echo IconHelper::label('edit', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_PREDICTIONS')); ?></th><?php endif; ?>
+        <?php if (!empty($this->config['show_count_joker'])) : ?><th class="text-center"><?php echo IconHelper::label('joker', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_JOKERS')); ?></th><?php endif; ?>
+        <?php if (!empty($this->config['show_count_topptips'])) : ?><th class="text-center"><?php echo IconHelper::label('league', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_TOPS')); ?></th><?php endif; ?>
+        <?php if (!empty($this->config['show_count_difftips'])) : ?><th class="text-center"><?php echo IconHelper::label('stats', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_MARGINS')); ?></th><?php endif; ?>
+        <?php if (!empty($this->config['show_count_tendtipps'])) : ?><th class="text-center"><?php echo IconHelper::label('curve', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_TENDENCIES')); ?></th><?php endif; ?>
     </tr>
     </thead>
     <tbody>
@@ -122,7 +123,7 @@ $logoForTeam = static function (?object $team, string $size): string {
             <?php if ($this->groupRanking) : ?>
                 <td><?php echo htmlspecialchars((string) ($row['pg_group_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                 <?php if (!empty($this->config['show_tip_details'])) : ?>
-                    <td class="text-center"><a href="<?php echo htmlspecialchars($detailsUrl, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS'); ?>">&#128269;</a></td>
+                    <td class="text-center"><a href="<?php echo htmlspecialchars($detailsUrl, ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo IconHelper::icon('report', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS')); ?></a></td>
                 <?php endif; ?>
             <?php else : ?>
                 <?php if (!empty($this->config['show_user_icon'])) : ?>
@@ -192,7 +193,7 @@ $logoForTeam = static function (?object $team, string $size): string {
                 <?php if (!empty($this->config['show_tip_details'])) : ?>
                     <td class="text-center">
                         <?php if (!empty($member->show_profile) || $isCurrent) : ?>
-                            <a href="<?php echo htmlspecialchars($detailsUrl, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS'); ?>">&#128269;</a>
+                            <a href="<?php echo htmlspecialchars($detailsUrl, ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars(Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo IconHelper::icon('report', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_DETAILS')); ?></a>
                         <?php else : ?>&nbsp;<?php endif; ?>
                     </td>
                 <?php endif; ?>

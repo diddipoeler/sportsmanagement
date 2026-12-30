@@ -10,6 +10,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 $project = $this->resultsProject;
@@ -47,11 +48,11 @@ $examples = [
                 <table class="table">
                     <thead>
                     <tr>
-                        <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_RESULT'); ?></th>
-                        <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_YOUR_PREDICTION'); ?></th>
-                        <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_POINTS'); ?></th>
+                        <th><?php echo IconHelper::label('results', Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_RESULT')); ?></th>
+                        <th><?php echo IconHelper::label('edit', Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_YOUR_PREDICTION')); ?></th>
+                        <th><?php echo IconHelper::label('total', Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_POINTS')); ?></th>
                         <?php if (!empty($project->joker) && (int) $project->mode === 0) : ?>
-                            <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_JOKER_POINTS'); ?></th>
+                            <th><?php echo IconHelper::label('joker', Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_JOKER_POINTS')); ?></th>
                         <?php endif; ?>
                     </tr>
                     </thead>

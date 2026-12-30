@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Tournamentbracket;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
 use Diddipoeler\Component\SportsManagement\Site\Model\TournamentbracketModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView;
 
@@ -41,6 +42,11 @@ final class HtmlView extends SportsManagementProjectHtmlView
 
         if (!$model instanceof TournamentbracketModel) {
             throw new \RuntimeException('Tournamentbracket view requires TournamentbracketModel.', 500);
+        }
+
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
         }
 
         $defaults = $this->bracket;

@@ -10,13 +10,14 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 if (!$this->rankingChart) {
     return;
 }
 ?>
-<h2><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_SEASON_RANKS'); ?></h2>
+<h2><?php echo IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_SEASON_RANKS')); ?></h2>
 <div class="<?php echo htmlspecialchars($this->divclassrow, ENT_QUOTES, 'UTF-8'); ?> table-responsive" id="rankflashchart">
     <table class="table table-striped">
         <tbody>

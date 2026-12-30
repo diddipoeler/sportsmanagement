@@ -11,6 +11,8 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Treetonode;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\ProjectTitleHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\TreetonodeModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView;
@@ -71,6 +73,10 @@ final class HtmlView extends SportsManagementProjectHtmlView
             (string) ($this->config['page_title_format'] ?? 0)
         );
         $this->headertitle = $this->pagetitle;
-        $this->getDocument()->setTitle($this->pagetitle);
+        $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
+        $document->setTitle($this->pagetitle);
     }
 }

@@ -11,6 +11,7 @@
 /** Native Joomla 5/6 tournament tree rendering. */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\Date\Date;
@@ -150,14 +151,9 @@ $visibleColumns = max(0, $columns - 2 * $hide);
                                     'p' => (int) ($this->project->id ?? $this->input->getInt('p', 0)),
                                     'mid' => (int) $node->match_id,
                                 ]);
-                                $iconUrl = Uri::root(true)
-                                    . '/components/com_sportsmanagement/assets/images/history-icon-png--21.png';
                                 ?>
-                                <a href="<?php echo $escape($reportLink); ?>">
-                                    <img src="<?php echo $escape($iconUrl); ?>"
-                                         width="20"
-                                         alt="<?php echo $escape(Text::_('COM_SPORTSMANAGEMENT_RESULTS_SHOW_MATCHREPORT')); ?>"
-                                         title="<?php echo $escape(Text::_('COM_SPORTSMANAGEMENT_RESULTS_SHOW_MATCHREPORT')); ?>">
+                                <a href="<?php echo $escape($reportLink); ?>" title="<?php echo $escape(Text::_('COM_SPORTSMANAGEMENT_RESULTS_SHOW_MATCHREPORT')); ?>">
+                                    <?php echo IconHelper::icon('report', Text::_('COM_SPORTSMANAGEMENT_RESULTS_SHOW_MATCHREPORT')); ?>
                                 </a>
                                 <?php
                             }

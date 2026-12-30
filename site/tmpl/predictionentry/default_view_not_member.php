@@ -10,6 +10,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -33,7 +34,7 @@ use Joomla\CMS\Router\Route;
     <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_NOT_MEMBER_INFO_06'); ?></p>
     <form method="post" action="<?php echo Route::_('index.php?option=com_sportsmanagement'); ?>">
         <button type="submit" class="btn btn-primary" name="task" value="predictionentry.register">
-            <?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_NOT_MEMBER_INFO_07'); ?>
+            <?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_NOT_MEMBER_INFO_07')); ?>
         </button>
         <input type="hidden" name="option" value="com_sportsmanagement">
         <input type="hidden" name="view" value="predictionentry">

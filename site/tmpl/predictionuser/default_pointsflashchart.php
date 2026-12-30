@@ -10,6 +10,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 
 if (!$this->canViewProfile || !$this->pointsChart) {
@@ -17,7 +18,7 @@ if (!$this->canViewProfile || !$this->pointsChart) {
 }
 $max = max(1, $this->pointsChartMax);
 ?>
-<h2><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_SEASON_POINTS'); ?></h2>
+<h2><?php echo IconHelper::label('stats', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_SEASON_POINTS')); ?></h2>
 <div class="<?php echo htmlspecialchars($this->divclassrow, ENT_QUOTES, 'UTF-8'); ?> table-responsive" id="pointsflashchart">
     <table class="table table-striped">
         <tbody>

@@ -29,6 +29,8 @@ final class IconHelper
         'mediawiki' => 'file-export', 'curve' => 'chart-line', 'home' => 'home',
         'search' => 'search', 'clear' => 'times', 'league' => 'trophy',
         'image' => 'image', 'published' => 'check', 'unpublished' => 'times',
+        'edit' => 'edit', 'save' => 'save', 'rules' => 'book', 'joker' => 'star',
+        'bracket' => 'sitemap', 'settings' => 'sliders-h', 'folder' => 'folder-open',
         'away' => 'plane', 'hits' => 'eye', 'total' => 'calculator',
     ];
 

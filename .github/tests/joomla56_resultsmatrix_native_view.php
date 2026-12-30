@@ -240,6 +240,7 @@ namespace {
         $invalid = new $viewClass();
         $invalid->project = $view->project;
         $invalid->model = new \stdClass();
+        $invalid->document = $view->document;
         try {
             $prepare->invoke($invalid);
             throw new \RuntimeException('Combined view accepted a wrong model type.');

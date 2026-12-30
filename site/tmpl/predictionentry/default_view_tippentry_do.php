@@ -10,6 +10,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -101,7 +102,7 @@ $jokerLimit = max(0, (int) ($this->entryProject->joker_limit ?? 0));
 
     <?php if ($jokerEnabled) : ?>
         <div class="alert alert-secondary py-2">
-            <?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_JOKER'); ?>:
+            <?php echo IconHelper::label('joker', Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_JOKER')); ?>:
             <strong><?php echo (int) $this->jokerCount; ?><?php echo $jokerLimit > 0 ? '/' . $jokerLimit : ''; ?></strong>
         </div>
     <?php endif; ?>
@@ -110,16 +111,16 @@ $jokerLimit = max(0, (int) ($this->entryProject->joker_limit ?? 0));
         <table class="<?php echo $escape($this->config['table_class'] ?? 'table'); ?>">
             <thead>
             <tr>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_DATE_TIME'); ?></th>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_EDIT_RESULTS_HOME_TEAM'); ?></th>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_EDIT_RESULTS_AWAY_TEAM'); ?></th>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_PREDICTIONS'); ?></th>
-                <?php if ($jokerEnabled) : ?><th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_JOKER'); ?></th><?php endif; ?>
+                <th><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_DATE_TIME')); ?></th>
+                <th><?php echo IconHelper::label('home', Text::_('COM_SPORTSMANAGEMENT_EDIT_RESULTS_HOME_TEAM')); ?></th>
+                <th><?php echo IconHelper::label('away', Text::_('COM_SPORTSMANAGEMENT_EDIT_RESULTS_AWAY_TEAM')); ?></th>
+                <th><?php echo IconHelper::label('edit', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK_PREDICTIONS')); ?></th>
+                <?php if ($jokerEnabled) : ?><th><?php echo IconHelper::label('joker', Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_JOKER')); ?></th><?php endif; ?>
             </tr>
             </thead>
             <tbody>
             <?php if (!$this->matches) : ?>
-                <tr><td colspan="<?php echo $jokerEnabled ? 5 : 4; ?>" class="text-center"><strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_NO_POSSIBLE_PREDICTIONS'); ?></strong></td></tr>
+                <tr><td colspan="<?php echo $jokerEnabled ? 5 : 4; ?>" class="text-center"><strong><?php echo IconHelper::label('edit', Text::_('COM_SPORTSMANAGEMENT_PRED_ENTRY_NO_POSSIBLE_PREDICTIONS')); ?></strong></td></tr>
             <?php endif; ?>
             <?php foreach ($this->matches as $match) : ?>
                 <tr>
@@ -181,7 +182,7 @@ $jokerLimit = max(0, (int) ($this->entryProject->joker_limit ?? 0));
     </div>
 
     <?php if ($hasEditable) : ?>
-        <button type="submit" class="btn btn-primary" name="task" value="predictionentry.addtipp"><?php echo Text::_('JSAVE'); ?></button>
+        <button type="submit" class="btn btn-primary" name="task" value="predictionentry.addtipp"><?php echo IconHelper::label('save', Text::_('JSAVE')); ?></button>
     <?php endif; ?>
 
     <input type="hidden" name="option" value="com_sportsmanagement">

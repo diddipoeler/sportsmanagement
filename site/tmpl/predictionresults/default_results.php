@@ -10,6 +10,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -37,7 +38,7 @@ $separator = (string) ($this->config['seperator'] ?? ':');
         <table class="table">
             <tbody>
             <tr>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_SUBTITLE_01'); ?></th>
+                <th><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_PRED_RESULTS_SUBTITLE_01')); ?></th>
                 <td>
                     <?php echo HTMLHelper::_(
                         'select.genericlist',
@@ -89,7 +90,7 @@ $separator = (string) ($this->config['seperator'] ?? ':');
     <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
     <input type="hidden" name="task" value="predictionresults.recalculatepoints">
     <button type="submit" class="btn btn-outline-secondary">
-        <?php echo Text::_('JTOOLBAR_REBUILD'); ?>
+        <?php echo IconHelper::label('settings', Text::_('JTOOLBAR_REBUILD')); ?>
     </button>
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
@@ -99,13 +100,13 @@ $separator = (string) ($this->config['seperator'] ?? ':');
     <table class="<?php echo htmlspecialchars((string) $this->config['table_class'], ENT_QUOTES, 'UTF-8'); ?> <?php echo htmlspecialchars((string) $this->config['table_class_responsive'], ENT_QUOTES, 'UTF-8'); ?>">
         <thead>
         <tr>
-            <th style="<?php echo $cellStyle; ?>"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RANK'); ?></th>
+            <th style="<?php echo $cellStyle; ?>"><?php echo IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_PRED_RANK')); ?></th>
             <?php if (!empty($this->config['show_user_icon'])) : ?>
-                <th style="<?php echo $cellStyle; ?>"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_AVATAR'); ?></th>
+                <th style="<?php echo $cellStyle; ?>"><?php echo IconHelper::label('image', Text::_('COM_SPORTSMANAGEMENT_PRED_AVATAR')); ?></th>
             <?php endif; ?>
-            <th style="<?php echo $cellStyle; ?>"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER'); ?></th>
+            <th style="<?php echo $cellStyle; ?>"><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER')); ?></th>
             <?php if (!empty($this->config['show_pred_group'])) : ?>
-                <th style="<?php echo $cellStyle; ?>"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER_GROUP'); ?></th>
+                <th style="<?php echo $cellStyle; ?>"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PRED_MEMBER_GROUP')); ?></th>
             <?php endif; ?>
 
             <?php foreach ($this->matches as $match) : ?>
@@ -132,10 +133,10 @@ $separator = (string) ($this->config['seperator'] ?? ':');
             <?php endforeach; ?>
 
             <?php if (!empty($this->config['show_points'])) : ?>
-                <th style="<?php echo $cellStyle; ?>"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_POINTS'); ?></th>
+                <th style="<?php echo $cellStyle; ?>"><?php echo IconHelper::label('total', Text::_('COM_SPORTSMANAGEMENT_PRED_POINTS')); ?></th>
             <?php endif; ?>
             <?php if (!empty($this->config['show_average_points'])) : ?>
-                <th style="<?php echo $cellStyle; ?>"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_AVERAGE'); ?></th>
+                <th style="<?php echo $cellStyle; ?>"><?php echo IconHelper::label('stats', Text::_('COM_SPORTSMANAGEMENT_PRED_AVERAGE')); ?></th>
             <?php endif; ?>
         </tr>
         </thead>

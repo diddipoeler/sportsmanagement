@@ -10,9 +10,10 @@
 
 defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 ?>
-<h3><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_01'); ?></h3>
+<h3><?php echo IconHelper::label('rules', Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_01')); ?></h3>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_01_01'); ?></p>
 <p><?php
 if ((int) $this->actJoomlaUser->id < 62) {
@@ -22,7 +23,7 @@ if ((int) $this->actJoomlaUser->id < 62) {
 }
 ?></p>
 
-<h3><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_02'); ?></h3>
+<h3><?php echo IconHelper::label('rules', Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_02')); ?></h3>
 <p><?php
 if (!empty($this->predictionGame->auto_approve)) {
     echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_02_01');
@@ -32,7 +33,7 @@ if (!empty($this->predictionGame->auto_approve)) {
 echo '<br />' . Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_02_03');
 ?></p>
 
-<h3><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_03'); ?></h3>
+<h3><?php echo IconHelper::label('rules', Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_03')); ?></h3>
 <p><?php
 echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_03_01') . '<br />';
 echo empty($this->predictionGame->admin_tipp)
@@ -40,11 +41,11 @@ echo empty($this->predictionGame->admin_tipp)
     : Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_03_03');
 ?></p>
 
-<h3><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_04'); ?></h3>
+<h3><?php echo IconHelper::label('rules', Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_04')); ?></h3>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_04_01'); ?></p>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_04_02'); ?></p>
 
-<h3><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_05'); ?></h3>
+<h3><?php echo IconHelper::label('rules', Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_05')); ?></h3>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_05_01'); ?></p>
 <?php if (!empty($this->config['show_points'])) : ?>
     <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_05_02'); ?></p>
@@ -93,7 +94,7 @@ echo empty($this->predictionGame->admin_tipp)
     <?php endforeach; ?>
 <?php endif; ?>
 
-<h3><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_06'); ?></h3>
+<h3><?php echo IconHelper::label('rules', Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_06')); ?></h3>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_06_01'); ?></p>
 <ul>
     <?php foreach ($this->predictionProjects as $predictionProject) : ?>
@@ -113,9 +114,9 @@ echo empty($this->predictionGame->admin_tipp)
 </ul>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_06_02'); ?></p>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_06_03'); ?></p>
-<h3><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_07'); ?></h3>
+<h3><?php echo IconHelper::label('rules', Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_07')); ?></h3>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_07_01'); ?></p>
-<h3><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_08'); ?></h3>
+<h3><?php echo IconHelper::label('rules', Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_TOPIC_08')); ?></h3>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_08_01'); ?></p>
 <p><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_RULES_INFO_08_02'); ?></p>
 <br />

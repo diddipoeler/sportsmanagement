@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Teamstree;
 use Diddipoeler\Component\SportsManagement\Site\Model\ClubinfoModel;
 use Diddipoeler\Component\SportsManagement\Site\Model\TeamstreeModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView;
+use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
@@ -42,6 +43,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
     protected function prepareView(): void
     {
         $this->document = $this->getDocument();
+        if ($this->document instanceof HtmlDocument) {
+            $this->document->getWebAssetManager()->useStyle('fontawesome')->useScript('bootstrap.collapse');
+        }
 
         /** @var TeamstreeModel $model */
         $model = $this->getModel();
@@ -138,9 +142,11 @@ jQuery(function ($) {
         if (children.is(":visible")) {
             children.hide('fast');
             $(this).attr('title', 'Expand this branch').find(' > i').addClass('icon-plus-sign').removeClass('icon-minus-sign');
+            $(this).find(' > .fa').addClass('fa-plus-circle').removeClass('fa-folder-open fa-minus-circle');
         } else {
             children.show('fast');
             $(this).attr('title', 'Collapse this branch').find(' > i').addClass('icon-minus-sign').removeClass('icon-plus-sign');
+            $(this).find(' > .fa').addClass('fa-minus-circle').removeClass('fa-folder-open fa-plus-circle');
         }
         e.stopPropagation();
     });

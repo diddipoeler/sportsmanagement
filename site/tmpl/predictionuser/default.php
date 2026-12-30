@@ -9,13 +9,14 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PredictionRouteHelper;
 
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <section class="<?= $escape($this->divclasscontainer) ?>" id="defaultpredictionuser">
-    <h2><?= $escape($this->headertitle) ?></h2>
+    <h2><?= IconHelper::label('person', $this->headertitle) ?></h2>
     <?php if ($this->canViewProfile) : ?>
         <?= $this->loadTemplate('info') ?>
         <?php if (!empty($this->config['show_flash_statistic_points'])) : ?>
@@ -33,7 +34,7 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
                 $this->predictionGroupID,
                 $this->roundID,
                 $this->databaseSelector
-            )) ?>"><?= $escape(Text::_('JACTION_EDIT')) ?></a>
+            )) ?>"><?= IconHelper::label('edit', Text::_('JACTION_EDIT')) ?></a>
         <?php endif; ?>
     <?php else : ?>
         <p class="alert alert-info"><?= $escape(Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_MEMBER_NO_PROFILE_SHOW')) ?></p>

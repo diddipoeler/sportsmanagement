@@ -51,6 +51,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\Helper {
 
 namespace {
     define('_JEXEC', 1);
+    require_once dirname(__DIR__, 2) . '/site/src/Helper/IconHelper.php';
     require_once dirname(__DIR__, 2) . '/site/src/Helper/MatrixPresentationHelper.php';
     require_once dirname(__DIR__, 2) . '/site/src/Helper/PersonImageHelper.php';
 

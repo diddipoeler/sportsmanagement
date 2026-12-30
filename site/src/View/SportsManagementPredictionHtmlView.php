@@ -154,7 +154,7 @@ abstract class SportsManagementPredictionHtmlView extends SportsManagementHtmlVi
         }
         $base = Uri::root(true);
         $wa = $document->getWebAssetManager();
-        $wa->useScript('jquery')
+        $wa->useStyle('fontawesome')->useScript('jquery')
             ->registerAndUseStyle(
                 'com_sportsmanagement.prediction.extended-base',
                 $base . '/administrator/components/com_sportsmanagement/assets/css/extended-1.1.css'

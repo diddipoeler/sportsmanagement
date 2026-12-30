@@ -45,7 +45,8 @@ expectIcon(str_contains(IconHelper::icon('comment', '<comment>'), 'class="visual
     'Icon-only commentary needs an escaped screen-reader label.');
 foreach (['Clubinfo', 'Teaminfo', 'Roster', 'Player', 'Clubplan', 'Matchreport',
     'Stats', 'Teamstats', 'Statsrankingteams', 'Curve', 'Hitlist', 'Nextmatch', 'Rosteralltime', 'Event', 'Resultsranking', 'Rankingmatrix', 'Resultsmatrix', 'Resultsrankingmatrix', 'Matrix',
-    'Allclubs', 'Allteams', 'Allpersons', 'Allprojects', 'Allleagues', 'Allplaygrounds', 'Staff', 'Referee', 'Referees', 'Playground', 'Clubs', 'Teams', 'Allprojectrounds', 'Leaguechampionoverview'] as $name) {
+    'Allclubs', 'Allteams', 'Allpersons', 'Allprojects', 'Allleagues', 'Allplaygrounds', 'Staff', 'Referee', 'Referees', 'Playground', 'Clubs', 'Teams', 'Allprojectrounds', 'Leaguechampionoverview',
+    'Jltournamenttree', 'Tournamentbracket', 'Teamstree', 'Treetonode'] as $name) {
     $view = file_get_contents($root . '/site/src/View/' . $name . '/HtmlView.php');
     expectIcon(str_contains($view, "useStyle('fontawesome')"), 'Missing local Font Awesome in ' . $name);
 }
@@ -110,6 +111,26 @@ foreach ([
     'site/tmpl/referees/default_referees.php',
     'site/tmpl/leaguechampionoverview/default.php',
     'site/tmpl/allprojectrounds/default_results_all.php',
+    'site/tmpl/predictionheading/default_predictionheading.php',
+    'site/tmpl/predictionentry/default_view_tippentry_do.php',
+    'site/tmpl/predictionentry/default_view_not_member.php',
+    'site/tmpl/predictionentry/default_view_tippentry_done.php',
+    'site/tmpl/predictionranking/default_ranking.php',
+    'site/tmpl/predictionresults/default_results.php',
+    'site/tmpl/predictionresults/default_show_help.php',
+    'site/tmpl/predictionrules/default_info.php',
+    'site/tmpl/predictionuser/edit.php',
+    'site/tmpl/predictionuser/default_rankflashchart.php',
+    'site/tmpl/predictionuser/default_pointsflashchart.php',
+    'site/tmpl/predictionusers/default_rankflashchart.php',
+    'site/tmpl/predictionusers/default_pointsflashchart.php',
+    'site/tmpl/predictionusers/default_info.php',
+    'site/tmpl/predictionusers/default.php',
+    'site/tmpl/predictionuser/default.php',
+    'site/tmpl/jltournamenttree/default.php',
+    'site/tmpl/tournamentbracket/default.php',
+    'site/tmpl/treetonode/default_treetonode.php',
+    'site/tmpl/teamstree/default.php',
 ] as $path) {
     $template = file_get_contents($root . '/' . $path);
     expectIcon(str_contains($template, 'IconHelper::'), 'Missing template icon: ' . $path);
@@ -137,4 +158,23 @@ foreach (['allclubs', 'allteams', 'allpersons', 'allprojects', 'allleagues', 'al
 $exports = file_get_contents($root . '/site/tmpl/allprojectrounds/default_results_all.php');
 expectIcon(str_contains($exports, "downpdf('allprojectrounds')") && str_contains($exports, "downexcel('allprojectrounds')"),
     'Round export actions changed.');
+$predictionView = file_get_contents($root . '/site/src/View/SportsManagementPredictionHtmlView.php');
+expectIcon(str_contains($predictionView, "useStyle('fontawesome')"), 'Prediction asset missing.');
+foreach (['edit' => 'edit', 'save' => 'save', 'rules' => 'book', 'joker' => 'star', 'bracket' => 'sitemap', 'settings' => 'sliders-h', 'folder' => 'folder-open'] as $name => $symbol) {
+    expectIcon(str_contains(IconHelper::icon($name, 'A & B'), 'fa-' . $symbol)
+        && str_contains(IconHelper::icon($name, 'A & B'), 'A &amp; B'), 'Missing tournament or prediction icon.');
+}
+foreach (['predictionentry/default_view_tippentry_do.php' => ['predictionentry.addtipp'],
+          'predictionentry/default_view_not_member.php' => ['predictionentry.register'],
+          'predictionuser/edit.php' => ['predictionuser.save', 'predictionuser.cancel']] as $path => $tasks) {
+    $form = file_get_contents($root . '/site/tmpl/' . $path);
+    foreach ($tasks as $task) {
+        expectIcon(str_contains($form, 'value="' . $task . '"'), 'Prediction form task changed: ' . $task);
+    }
+    expectIcon(str_contains($form, "HTMLHelper::_('form.token')"), 'Missing prediction CSRF token: ' . $path);
+}
+$tree = file_get_contents($root . '/site/tmpl/teamstree/default.php');
+expectIcon(str_contains($tree, 'data-bs-toggle="collapse"') && str_contains($tree, 'collapse show'), 'Bootstrap 5 tree collapse contract missing.');
+$link = file_get_contents($root . '/site/tmpl/treetonode/default_treetonode.php');
+expectIcon(str_contains($link, "SiteRouteHelper::view('matchreport'") && !str_contains($link, 'history-icon-png--21.png'), 'Tournament match report link changed.');
 echo "Frontend icon presentation and view contracts passed.\n";

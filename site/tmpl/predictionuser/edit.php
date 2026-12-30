@@ -10,6 +10,7 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -37,11 +38,11 @@ $selectedFinal4 = static function (array $values, int $index): int {
             <table class="table align-middle">
                 <tbody>
                 <tr>
-                    <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_NAME'); ?></th>
+                    <th scope="row"><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_NAME')); ?></th>
                     <td><?php echo $escape($this->displayName()); ?></td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_REGDATE'); ?></th>
+                    <th scope="row"><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_REGDATE')); ?></th>
                     <td>
                         <?php if ($this->isPredictionAdmin) : ?>
                             <div class="row g-2">
@@ -58,11 +59,11 @@ $selectedFinal4 = static function (array $values, int $index): int {
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_APPROVED'); ?></th>
+                    <th scope="row"><?php echo IconHelper::label('published', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_APPROVED')); ?></th>
                     <td><?php echo !empty($this->predictionMember->approved) ? Text::_('JYES') : Text::_('JNO'); ?></td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_GROUP'); ?></th>
+                    <th scope="row"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_GROUP')); ?></th>
                     <td>
                         <select class="form-select" name="group_id"<?php echo $this->canChangeGroup ? '' : ' disabled'; ?>>
                             <option value="0"><?php echo Text::_('COM_SPORTSMANAGEMENT_GLOBAL_SELECT_PREDICTION_MEMBER_GROUP'); ?></option>
@@ -79,7 +80,7 @@ $selectedFinal4 = static function (array $values, int $index): int {
 
                 <?php if (!empty($this->config['allow_alias'])) : ?>
                     <tr>
-                        <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_ALIAS'); ?></th>
+                        <th scope="row"><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_ALIAS')); ?></th>
                         <td><input class="form-control" type="text" name="aliasName" maxlength="255" value="<?php echo $escape($this->predictionMember->aliasName ?? ''); ?>"></td>
                     </tr>
                 <?php endif; ?>
@@ -98,14 +99,14 @@ $selectedFinal4 = static function (array $values, int $index): int {
 
                 <?php if (!empty($this->config['edit_reminder'])) : ?>
                     <tr>
-                        <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_REMINDER'); ?></th>
+                        <th scope="row"><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_REMINDER')); ?></th>
                         <td><?php echo $radio('reminder', !empty($this->predictionMember->reminder) ? 1 : 0); ?></td>
                     </tr>
                 <?php endif; ?>
 
                 <?php if (!empty($this->config['edit_receipt'])) : ?>
                     <tr>
-                        <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_RECEIPT'); ?></th>
+                        <th scope="row"><?php echo IconHelper::label('email', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_EDIT_LABEL_RECEIPT')); ?></th>
                         <td><?php echo $radio('receipt', !empty($this->predictionMember->receipt) ? 1 : 0); ?></td>
                     </tr>
                 <?php endif; ?>
@@ -192,8 +193,8 @@ $selectedFinal4 = static function (array $values, int $index): int {
         <?php endif; ?>
 
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary" name="task" value="predictionuser.save"><?php echo Text::_('JSAVE'); ?></button>
-            <button type="submit" class="btn btn-secondary" name="task" value="predictionuser.cancel" formnovalidate><?php echo Text::_('JCANCEL'); ?></button>
+            <button type="submit" class="btn btn-primary" name="task" value="predictionuser.save"><?php echo IconHelper::label('save', Text::_('JSAVE')); ?></button>
+            <button type="submit" class="btn btn-secondary" name="task" value="predictionuser.cancel" formnovalidate><?php echo IconHelper::label('clear', Text::_('JCANCEL')); ?></button>
         </div>
 
         <input type="hidden" name="option" value="com_sportsmanagement">

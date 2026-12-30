@@ -100,6 +100,32 @@ on:
       - 'site/src/View/Teams/HtmlView.php'
       - 'site/src/View/Allprojectrounds/HtmlView.php'
       - 'site/src/View/Leaguechampionoverview/HtmlView.php'
+      - 'site/tmpl/predictionheading/default_predictionheading.php'
+      - 'site/tmpl/predictionentry/default_view_tippentry_do.php'
+      - 'site/tmpl/predictionentry/default_view_not_member.php'
+      - 'site/tmpl/predictionentry/default_view_tippentry_done.php'
+      - 'site/tmpl/predictionranking/default_ranking.php'
+      - 'site/tmpl/predictionresults/default_results.php'
+      - 'site/tmpl/predictionresults/default_show_help.php'
+      - 'site/tmpl/predictionrules/default_info.php'
+      - 'site/tmpl/predictionuser/edit.php'
+      - 'site/tmpl/predictionuser/default_rankflashchart.php'
+      - 'site/tmpl/predictionuser/default_pointsflashchart.php'
+      - 'site/tmpl/predictionusers/default_rankflashchart.php'
+      - 'site/tmpl/predictionusers/default_pointsflashchart.php'
+      - 'site/tmpl/predictionusers/default_info.php'
+      - 'site/tmpl/predictionusers/default.php'
+      - 'site/tmpl/predictionuser/default.php'
+      - 'site/src/View/SportsManagementPredictionHtmlView.php'
+      - 'site/tmpl/jltournamenttree/default.php'
+      - 'site/tmpl/tournamentbracket/default.php'
+      - 'site/tmpl/treetonode/default_treetonode.php'
+      - 'site/tmpl/teamstree/default.php'
+      - 'site/src/View/Jltournamenttree/HtmlView.php'
+      - 'site/src/View/Tournamentbracket/HtmlView.php'
+      - 'site/src/View/Treetonode/HtmlView.php'
+      - 'site/src/View/Teamstree/HtmlView.php'
+      - '.github/tests/joomla56_prediction_icon_navigation.php'
       - '.github/tests/joomla56_frontend_icons.php'
       - '.github/workflows/joomla56-frontend-icons.yml'
   pull_request:
@@ -200,6 +226,32 @@ on:
       - 'site/src/View/Teams/HtmlView.php'
       - 'site/src/View/Allprojectrounds/HtmlView.php'
       - 'site/src/View/Leaguechampionoverview/HtmlView.php'
+      - 'site/tmpl/predictionheading/default_predictionheading.php'
+      - 'site/tmpl/predictionentry/default_view_tippentry_do.php'
+      - 'site/tmpl/predictionentry/default_view_not_member.php'
+      - 'site/tmpl/predictionentry/default_view_tippentry_done.php'
+      - 'site/tmpl/predictionranking/default_ranking.php'
+      - 'site/tmpl/predictionresults/default_results.php'
+      - 'site/tmpl/predictionresults/default_show_help.php'
+      - 'site/tmpl/predictionrules/default_info.php'
+      - 'site/tmpl/predictionuser/edit.php'
+      - 'site/tmpl/predictionuser/default_rankflashchart.php'
+      - 'site/tmpl/predictionuser/default_pointsflashchart.php'
+      - 'site/tmpl/predictionusers/default_rankflashchart.php'
+      - 'site/tmpl/predictionusers/default_pointsflashchart.php'
+      - 'site/tmpl/predictionusers/default_info.php'
+      - 'site/tmpl/predictionusers/default.php'
+      - 'site/tmpl/predictionuser/default.php'
+      - 'site/src/View/SportsManagementPredictionHtmlView.php'
+      - 'site/tmpl/jltournamenttree/default.php'
+      - 'site/tmpl/tournamentbracket/default.php'
+      - 'site/tmpl/treetonode/default_treetonode.php'
+      - 'site/tmpl/teamstree/default.php'
+      - 'site/src/View/Jltournamenttree/HtmlView.php'
+      - 'site/src/View/Tournamentbracket/HtmlView.php'
+      - 'site/src/View/Treetonode/HtmlView.php'
+      - 'site/src/View/Teamstree/HtmlView.php'
+      - '.github/tests/joomla56_prediction_icon_navigation.php'
       - '.github/tests/joomla56_frontend_icons.php'
       - '.github/workflows/joomla56-frontend-icons.yml'
 
@@ -313,6 +365,34 @@ jobs:
           php -l site/src/View/Teams/HtmlView.php
           php -l site/src/View/Allprojectrounds/HtmlView.php
           php -l site/src/View/Leaguechampionoverview/HtmlView.php
+          php -l site/tmpl/predictionheading/default_predictionheading.php
+          php -l site/tmpl/predictionentry/default_view_tippentry_do.php
+          php -l site/tmpl/predictionentry/default_view_not_member.php
+          php -l site/tmpl/predictionentry/default_view_tippentry_done.php
+          php -l site/tmpl/predictionranking/default_ranking.php
+          php -l site/tmpl/predictionresults/default_results.php
+          php -l site/tmpl/predictionresults/default_show_help.php
+          php -l site/tmpl/predictionrules/default_info.php
+          php -l site/tmpl/predictionuser/edit.php
+          php -l site/tmpl/predictionuser/default_rankflashchart.php
+          php -l site/tmpl/predictionuser/default_pointsflashchart.php
+          php -l site/tmpl/predictionusers/default_rankflashchart.php
+          php -l site/tmpl/predictionusers/default_pointsflashchart.php
+          php -l site/tmpl/predictionusers/default_info.php
+          php -l site/tmpl/predictionusers/default.php
+          php -l site/tmpl/predictionuser/default.php
+          php -l site/src/View/SportsManagementPredictionHtmlView.php
+          php -l site/tmpl/jltournamenttree/default.php
+          php -l site/tmpl/tournamentbracket/default.php
+          php -l site/tmpl/treetonode/default_treetonode.php
+          php -l site/tmpl/teamstree/default.php
+          php -l site/src/View/Jltournamenttree/HtmlView.php
+          php -l site/src/View/Tournamentbracket/HtmlView.php
+          php -l site/src/View/Treetonode/HtmlView.php
+          php -l site/src/View/Teamstree/HtmlView.php
+          php -l .github/tests/joomla56_prediction_icon_navigation.php
           php -l .github/tests/joomla56_frontend_icons.php
       - name: Check icon rendering and view contracts
-        run: php .github/tests/joomla56_frontend_icons.php
+        run: |
+          php .github/tests/joomla56_frontend_icons.php
+          php .github/tests/joomla56_prediction_icon_navigation.php

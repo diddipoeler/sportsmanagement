@@ -12,6 +12,7 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 // Shared frontend templates are registered by the native project view.
 echo $this->loadTemplate('projectheading');
 
@@ -90,23 +91,23 @@ $wa->registerAndUseStyle(
     <div class="row">
         <div style="margin-bottom: 5px; font-size: 16px;"><span id="matchCallback"></span></div>
 
-        <div id="resize" class="col-12">
-            <h3>Resizing</h3>
+        <div id="resize" class="col-12 mb-3">
+            <h3><?php echo IconHelper::label('settings', 'Resizing'); ?></h3>
             <label class="rangePicker" for="teamWidthInput">
                 teamWidth: <span id="teamWidthValue">200</span>;
-                <input id="teamWidthInput" type="range" min="30" max="400" step="1" value="200">
+                <input id="teamWidthInput" type="range" class="form-range" min="30" max="400" step="1" value="200">
             </label>
             <label class="rangePicker" for="scoreWidthInput">
                 scoreWidth: <span id="scoreWidthValue">90</span>;
-                <input id="scoreWidthInput" type="range" min="20" max="100" step="1" value="90">
+                <input id="scoreWidthInput" type="range" class="form-range" min="20" max="100" step="1" value="90">
             </label>
             <label class="rangePicker" for="matchMarginInput">
                 matchMargin: <span id="matchMarginValue">60</span>;
-                <input id="matchMarginInput" type="range" min="0" max="100" step="1" value="60">
+                <input id="matchMarginInput" type="range" class="form-range" min="0" max="100" step="1" value="60">
             </label>
             <label class="rangePicker" for="roundMarginInput">
                 roundMargin: <span id="roundMarginValue">60</span>;
-                <input id="roundMarginInput" type="range" min="3" max="100" step="1" value="60">
+                <input id="roundMarginInput" type="range" class="form-range" min="3" max="100" step="1" value="60">
             </label>
         </div>
 

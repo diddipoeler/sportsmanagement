@@ -10,6 +10,7 @@
 
 defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
@@ -37,7 +38,7 @@ $renderTeams = static function (array $rows, string $emptyKey): string {
     return implode('<br>', array_unique($out));
 };
 ?>
-<h2><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_PERS_DATA'); ?></h2>
+<h2><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_PERS_DATA')); ?></h2>
 <div class="<?php echo htmlspecialchars($this->divclassrow, ENT_QUOTES, 'UTF-8'); ?> table-responsive" id="info">
     <?php if (count($this->projectOptions) > 1) : ?>
         <form method="post" class="mb-3">
@@ -65,17 +66,17 @@ $renderTeams = static function (array $rows, string $emptyKey): string {
         <tbody>
         <?php if (!empty($this->config['show_photo'])) : ?>
             <tr>
-                <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_AVATAR'); ?></th>
+                <th scope="row"><?php echo IconHelper::label('image', Text::_('COM_SPORTSMANAGEMENT_PRED_AVATAR')); ?></th>
                 <td><?php echo $this->memberAvatar(); ?></td>
             </tr>
         <?php endif; ?>
         <tr>
-            <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_NAME'); ?></th>
+            <th scope="row"><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_NAME')); ?></th>
             <td><?php echo $this->memberNameLink(); ?></td>
         </tr>
         <?php if (!empty($this->config['show_register_date'])) : ?>
             <tr>
-                <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_MEMBERSHIP'); ?></th>
+                <th scope="row"><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_MEMBERSHIP')); ?></th>
                 <td><?php echo $formatDate($this->predictionMember->pmRegisterDate ?? null); ?></td>
             </tr>
         <?php endif; ?>
@@ -89,7 +90,7 @@ $renderTeams = static function (array $rows, string $emptyKey): string {
         <?php endif; ?>
         <?php if (!empty($this->config['show_lasttip'])) : ?>
             <tr>
-                <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_LAST_PRED'); ?></th>
+                <th scope="row"><?php echo IconHelper::label('clock', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_LAST_PRED')); ?></th>
                 <td><?php echo !empty($this->predictionMember->last_tipp) && $this->predictionMember->last_tipp !== '0000-00-00 00:00:00'
                     ? HTMLHelper::date($this->predictionMember->last_tipp, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_CALENDAR_DATE'))
                     : Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_NEVER'); ?></td>
@@ -97,33 +98,33 @@ $renderTeams = static function (array $rows, string $emptyKey): string {
         <?php endif; ?>
         <?php if (!empty($this->config['show_fav_team'])) : ?>
             <tr>
-                <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_FAVTEAMS'); ?></th>
+                <th scope="row"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_FAVTEAMS')); ?></th>
                 <td><?php echo $renderTeams($this->favouriteTeams, 'COM_SPORTSMANAGEMENT_PRED_USERS_INFO_NO_FAVTEAM'); ?></td>
             </tr>
         <?php endif; ?>
         <tr>
-            <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_CHAMPIONS'); ?></th>
+            <th scope="row"><?php echo IconHelper::label('league', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_CHAMPIONS')); ?></th>
             <td><?php echo $renderTeams($this->championTips, 'COM_SPORTSMANAGEMENT_PRED_USERS_INFO_NO_CHAMP'); ?></td>
         </tr>
         <tr>
-            <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_FINAL4'); ?></th>
+            <th scope="row"><?php echo IconHelper::label('league', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_FINAL4')); ?></th>
             <td><?php echo $renderTeams($this->final4Tips, 'COM_SPORTSMANAGEMENT_PRED_USERS_INFO_NO_FINAL4TEAM'); ?></td>
         </tr>
         <?php if (!empty($this->config['show_ranking'])) : ?>
             <tr>
-                <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_RANK'); ?></th>
+                <th scope="row"><?php echo IconHelper::label('ranking', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_RANK')); ?></th>
                 <td><?php echo !empty($stats['rank']) ? Text::sprintf('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_RANK_OUTPUT', (int) $stats['rank']) : '-'; ?></td>
             </tr>
         <?php endif; ?>
         <?php if (!empty($this->config['show_totalpoints'])) : ?>
             <tr>
-                <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_TOTAL_POINTS'); ?></th>
+                <th scope="row"><?php echo IconHelper::label('total', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_TOTAL_POINTS')); ?></th>
                 <td><?php echo (int) ($stats['totalPoints'] ?? 0); ?></td>
             </tr>
         <?php endif; ?>
         <?php if (!empty($this->config['show_lastpoints'])) : ?>
             <tr>
-                <th scope="row"><?php echo Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_LAST_ROUND'); ?></th>
+                <th scope="row"><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_PRED_USERS_INFO_LAST_ROUND')); ?></th>
                 <td><?php echo (int) ($stats['lastPoints'] ?? 0); ?></td>
             </tr>
         <?php endif; ?>
