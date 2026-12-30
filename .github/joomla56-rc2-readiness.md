@@ -42,3 +42,11 @@ Before approving the public RC2 release:
 - [ ] Review representative pages in a browser with actual project data, including team plans, current/all-time rankings, profiles, prediction entry, tournament navigation, and backend uploads.
 - [ ] Retain compatible legacy files until source, dynamic, installer, stored configuration and override usage has been reviewed.
 - [ ] Approve the version/tag and public release. Keep update feeds inactive until the public assets have been verified.
+
+## RC2 version checkpoint
+
+- Component: 4.25.01; installer fallback, changelog and additive no-op SQL marker synchronized.
+- Module package: 4.25.00, independently maintained. The verified RC1 and pre-versioning component-refresh module ZIPs were byte-identical (SHA-256 `5adfc188466eca115fce83c401d19b9ba59d2e9f82286a14528882748064c0b8`).
+- The PHP 8.2/8.3/8.4 frontend preflight passed at revision `ce37b4dbdc799c8f510f7dd05a8c0a2a0798b86a`. All release gates must pass again on the versioned revision.
+- Existing upgrade scenarios cover 4.24.03 and reinstall. A direct RC1-to-RC2 upgrade with representative site data still needs verification.
+- Automatic update feeds remain inactive; the candidate is not a public release.

@@ -33,6 +33,7 @@ jobs:
       - name: Gate verified candidates on native frontend and asset regressions
         run: |
           set -euo pipefail
+          python3 .github/tests/joomla56_component_version_contract.py
           php .github/scripts/check-php-function-docs.php site/src/View/Rankingplayerbillard/HtmlView.php
           php .github/tests/joomla56_frontend_icons.php
           php .github/tests/joomla56_shared_icon_document.php
@@ -163,7 +164,7 @@ jobs:
           The optional module package requires an enabled SportsManagement component
           version 4.24.03 or newer. Install or update the component first.
           The component and module package have independently tracked release versions.
-          This verified development candidate has a commit-specific tag; package versions are unchanged.
+          This verified development candidate has a commit-specific tag; its package versions are taken from the verified installer manifests.
           A GitHub release draft is optional and is not public until explicitly published.
           Candidate installer manifests use an empty update feed rather than historical
           source-archive URLs. Publish a separately approved versioned release and

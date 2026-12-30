@@ -2,15 +2,28 @@
     <changelog>
         <element>com_sportsmanagement</element>
         <type>component</type>
-        <version>4.25.00</version>
+        <version>4.25.01</version>
         <fix>
             <item>Align native UEFA, shared document asset and billiards ranking verification with the frontend icon migration.</item>
-            <item>Prevent duplicate round notes and season image columns when Joomla replays an interrupted SQL update.</item>
         </fix>
         <change>
             <item>Modernize frontend ranking, results, clubs, teams, profiles, match schedules, tournament and prediction navigation with local Joomla Font Awesome icons and accessible labels.</item>
             <item>Load shared frontend icons only for HTML documents and retain configured logos, sport-specific images and existing export and routing behavior.</item>
             <item>Require native frontend regression tests to pass before starting the eight Joomla 5 and 6 installation checks for a verified development candidate.</item>
+            <item>Track the second release candidate independently of the unchanged module package version 4.25.00.</item>
+        </change>
+        <note>
+            <item>RC2: no new database structure changes. Candidate update feeds remain inactive pending release approval and public asset verification.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_sportsmanagement</element>
+        <type>component</type>
+        <version>4.25.00</version>
+        <fix>
+            <item>Prevent duplicate round notes and season image columns when Joomla replays an interrupted SQL update.</item>
+        </fix>
+        <change>
             <item>Prepare the Joomla 5 and 6 development release with independently versioned component and module packages.</item>
             <item>Include the existing season reference validation and administrator persistence improvements.</item>
             <item>Make external installation registration opt-in, restrict it to super administrators, and bound attempts to once per session per 24 hours with short network timeouts.</item>
