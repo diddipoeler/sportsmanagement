@@ -17,6 +17,7 @@ use Diddipoeler\Component\SportsManagement\Administrator\Helper\ClubAddressHelpe
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\LocationHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\RemoteImageDownloadHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Helper\SportsManagementDateHelper;
+use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Helper\MediaHelper;
@@ -25,6 +26,148 @@ use Joomla\Database\ParameterType;
 
 final class ClubModel extends SportsManagementAdminModel
 {
+    /**
+     * Delete a selection of clubs and their teams only when no project uses them.
+     * Resolve membership through season-team IDs, independently of list filters.
+     * Check the complete selection before any write, preserve people and venues,
+     * and roll back all database changes when native deletion fails.
+     * @param array $pks Selected club identifiers.
+     * @return bool Whether the complete selection was deleted.
+     */
+    public function delete(&$pks)
+    {
+        $identity = $this->administratorApplication()->getIdentity();
+        if ($identity === null || !$identity->authorise('core.delete', 'com_sportsmanagement')
+            || !is_array($pks) || !$pks) {
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
+            return false;
+        }
+
+        $ids = [];
+        foreach ($pks as $value) {
+            $id = is_int($value) ? $value : (
+                is_string($value) && strlen($value) <= 64 && preg_match('/^[0-9]+$/D', $value) === 1
+                    ? filter_var(ltrim($value, '0'), FILTER_VALIDATE_INT)
+                    : false
+            );
+            if ($id === false || $id <= 0) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
+                return false;
+            }
+            $ids[$id] = $id;
+        }
+        $ids = array_values($ids);
+        $db = $this->getDatabase();
+        $transactionStarted = false;
+
+        try {
+            $db->transactionStart();
+            $transactionStarted = true;
+            if (array_diff($ids, $this->clubDeletionIds('club', 'id', $ids))) {
+                throw new \DomainException(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
+            }
+
+            $teamIds = $this->clubDeletionIds('team', 'club_id', $ids);
+            if ($teamIds) {
+                $seasonIds = $this->clubDeletionIds('season_team_id', 'team_id', $teamIds);
+                if ($seasonIds && $this->clubDeletionIds('project_team', 'team_id', $seasonIds)) {
+                    throw new \DomainException(Text::_('COM_SPORTSMANAGEMENT_CLUB_TEAM_IN_PROJECT'));
+                }
+
+                // Remove only team-owned registration and training rows.
+                // Do not delete the master persons, games, projects or images.
+                foreach (['season_team_person_id', 'team_trainingdata', 'season_team_id'] as $table) {
+                    $this->deleteClubRelatedRows($table, 'team_id', $teamIds);
+                }
+
+                $teamModel = AdministratorModelFactory::createFromFactory(
+                    $this->getMVCFactory(), TeamModel::class, $db
+                );
+                $deleteTeams = $teamIds;
+                if (!$teamModel->delete($deleteTeams)
+                    || $this->clubDeletionIds('team', 'id', $teamIds)) {
+                    throw new \RuntimeException('Team deletion failed.');
+                }
+            }
+
+            $this->deleteClubRelatedRows('club_logos', 'club_id', $ids);
+            // Preserve independent records, removing only the obsolete club link.
+            foreach (['playground', 'season_person_id'] as $table) {
+                $query = $db->createQuery()
+                    ->update($db->quoteName('#__sportsmanagement_' . $table))
+                    ->set($db->quoteName('club_id') . ' = 0')
+                    ->whereIn($db->quoteName('club_id'), $ids, ParameterType::INTEGER);
+                if (!$db->setQuery($query)->execute()) {
+                    throw new \RuntimeException('Club reference cleanup failed.');
+                }
+            }
+
+            $deleteClubs = $ids;
+            if (!parent::delete($deleteClubs) || $this->clubDeletionIds('club', 'id', $ids)) {
+                throw new \RuntimeException('Club deletion failed.');
+            }
+
+            $db->transactionCommit();
+            $pks = $ids;
+            return true;
+        } catch (\Throwable $error) {
+            if ($transactionStarted) {
+                try {
+                    $db->transactionRollback();
+                } catch (\Throwable) {
+                    // Preserve the original failure.
+                }
+            }
+
+            $this->setError($error instanceof \DomainException
+                ? $error->getMessage()
+                : Text::_('COM_SPORTSMANAGEMENT_CLUB_DELETE_FAILED'));
+            return false;
+        }
+    }
+
+    /**
+     * Read matching primary IDs for a fixed internal deletion scope.
+     * @param string $table Component table suffix.
+     * @param string $column Reference column.
+     * @param array<int,int> $ids Nonempty validated identifiers.
+     * @return array<int,int> Matching IDs.
+     * @throws \RuntimeException If the database read fails.
+     */
+    private function clubDeletionIds(string $table, string $column, array $ids): array
+    {
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__sportsmanagement_' . $table))
+            ->whereIn($db->quoteName($column), $ids, ParameterType::INTEGER);
+        $rows = $db->setQuery($query)->loadColumn();
+        if (!is_array($rows)) {
+            throw new \RuntimeException('Club deletion reference lookup failed.');
+        }
+
+        return array_map('intval', $rows);
+    }
+
+    /**
+     * Delete only dependent rows explicitly scoped to the selected IDs.
+     * @param string $table Component table suffix.
+     * @param string $column Reference column.
+     * @param array<int,int> $ids Nonempty validated identifiers.
+     * @return void
+     * @throws \RuntimeException If the database write fails.
+     */
+    private function deleteClubRelatedRows(string $table, string $column, array $ids): void
+    {
+        $db = $this->getDatabase();
+        $query = $db->createQuery()
+            ->delete($db->quoteName('#__sportsmanagement_' . $table))
+            ->whereIn($db->quoteName($column), $ids, ParameterType::INTEGER);
+        if (!$db->setQuery($query)->execute()) {
+            throw new \RuntimeException('Club deletion relation cleanup failed.');
+        }
+    }
+
     /**
      * Resolve the native club table on this model's active database connection.
      * Other table types continue through Joomla's MVC table factory.

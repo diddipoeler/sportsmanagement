@@ -194,6 +194,9 @@ final class HtmlView extends BaseHtmlView
         ToolbarHelper::divider();
         ToolbarHelper::addNew('club.add');
         ToolbarHelper::editList('club.edit');
+        if (self::administratorApplication()->getIdentity()?->authorise('core.delete', 'com_sportsmanagement')) {
+            ToolbarHelper::deleteList('COM_SPORTSMANAGEMENT_CLUB_CONFIRM_DELETE', 'clubs.delete', 'JTOOLBAR_DELETE');
+        }
         ToolbarHelper::custom('club.import', 'upload', 'upload', Text::_('JTOOLBAR_UPLOAD'), false);
         ToolbarHelper::archiveList('club.export', Text::_('JTOOLBAR_EXPORT'));
     }

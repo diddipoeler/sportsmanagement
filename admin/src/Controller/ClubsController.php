@@ -15,6 +15,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Model\ClubModel;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 /**
@@ -22,6 +24,30 @@ use Joomla\CMS\Router\Route;
  */
 class ClubsController extends SportsManagementAdminController
 {
+    /**
+     * Delete selected clubs and unused teams after checking POST and ACL.
+     * Pass the unmodified selection to the model for strict validation.
+     * @return void
+     */
+    public function delete()
+    {
+        $this->assertWritePermission('core.delete');
+        $ids = $this->app->getInput()->post->get('cid', [], 'array');
+        $model = $this->getModel();
+
+        if (!$model instanceof ClubModel) {
+            throw new \RuntimeException('SportsManagement club model could not be loaded.', 500);
+        }
+
+        $ok = $model->delete($ids);
+        $this->setRedirect(
+            Route::_('index.php?option=com_sportsmanagement&view=clubs', false),
+            $ok ? Text::_('COM_SPORTSMANAGEMENT_CLUB_DELETE_SUCCESS')
+                : ($model->getError() ?: Text::_('COM_SPORTSMANAGEMENT_CLUB_DELETE_FAILED')),
+            $ok ? 'message' : 'warning'
+        );
+    }
+
     /**
      * Save inline changes for selected clubs in the administrator list.
      *
