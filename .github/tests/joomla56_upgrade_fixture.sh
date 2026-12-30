@@ -5,6 +5,7 @@ prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.ph
 [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
 db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
 t="${prefix}sportsmanagement_"
+baseline_version="${BASELINE_COMPONENT_VERSION:-4.24.03}"
 version() { db "SELECT JSON_UNQUOTE(JSON_EXTRACT(manifest_cache,'$.version')) FROM ${prefix}extensions WHERE element='$1' AND type='$2'"; }
 snapshot() {
   db "SELECT 'project-context',p.id,p.sports_type_id,st.name,p.league_id,l.name,l.country,p.season_id,p.current_round FROM ${t}project p JOIN ${t}sports_type st ON st.id=p.sports_type_id JOIN ${t}league l ON l.id=p.league_id WHERE p.alias='jsm-ci-preservation'"
@@ -19,7 +20,7 @@ snapshot() {
 }
 case "${1:-}" in
  seed)
-  test "$(version com_sportsmanagement component)" = 4.24.03
+  test "$(version com_sportsmanagement component)" = "$baseline_version"
   db "SET @p=(SELECT id FROM ${t}project WHERE alias='jsm-ci-preservation');
   INSERT INTO ${t}team(name,alias,checked_out_time) VALUES ('CI Home','ci-upgrade-home','2026-01-01'); SET @a=LAST_INSERT_ID();
   INSERT INTO ${t}team(name,alias,checked_out_time) VALUES ('CI Away','ci-upgrade-away','2026-01-01'); SET @b=LAST_INSERT_ID();
@@ -57,9 +58,9 @@ case "${1:-}" in
   ;;
  verify)
   expected="$(python3 -c 'import xml.etree.ElementTree as E; print(E.parse("sportsmanagement.xml").findtext("version"))')"
-  test "$expected" != 4.24.03
+  test "$expected" != "$baseline_version"
   test "$(version com_sportsmanagement component)" = "$expected"
-  test "$(version pkg_sportsmanagement_modules package)" = "$(cat package/modules/version.txt)"
+  test "$(version pkg_sportsmanagement_modules package)" = "${EXPECTED_MODULE_VERSION:-$(cat package/modules/version.txt)}"
   snapshot > upgrade-after.txt
   diff -u upgrade-before.txt upgrade-after.txt
   ;;

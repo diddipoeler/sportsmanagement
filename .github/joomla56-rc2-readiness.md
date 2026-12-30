@@ -48,5 +48,5 @@ Before approving the public RC2 release:
 - Component: 4.25.01; installer fallback, changelog and additive no-op SQL marker synchronized.
 - Module package: 4.25.00, independently maintained. The verified RC1 and pre-versioning component-refresh module ZIPs were byte-identical (SHA-256 `5adfc188466eca115fce83c401d19b9ba59d2e9f82286a14528882748064c0b8`).
 - The PHP 8.2/8.3/8.4 frontend preflight passed at revision `ce37b4dbdc799c8f510f7dd05a8c0a2a0798b86a`. All release gates must pass again on the versioned revision.
-- Existing upgrade scenarios cover 4.24.03 and reinstall. A direct RC1-to-RC2 upgrade with representative site data still needs verification.
+- Existing upgrade scenarios cover 4.24.03 and reinstall. Two new direct RC1 upgrades (Joomla 5 and Joomla 6) use the published, checksum-pinned installers, preserve representative sports data and module settings/files, and run the native frontend HTTP tests. The release gate must match both direct-upgrade receipts to the candidate split ZIPs. Results pending.
 - Automatic update feeds remain inactive; the candidate is not a public release.

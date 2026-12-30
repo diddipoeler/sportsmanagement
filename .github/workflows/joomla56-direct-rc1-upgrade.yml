@@ -1,0 +1,196 @@
+name: Joomla 5/6 direct RC1 component upgrade
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rc1-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        joomla: ['5', '6']
+    env:
+      BASELINE_COMPONENT_VERSION: '4.25.00'
+      EXPECTED_MODULE_VERSION: '4.25.00'
+      RC1_RELEASE: https://github.com/diddipoeler/sportsmanagement/releases/download/joomla5-6-split-dev-9b55f09fbbbeac07626eb0ee2622746c81bddaee
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-only
+          MARIADB_DATABASE: joomla
+          MARIADB_USER: joomla
+          MARIADB_PASSWORD: ci-database-only
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify published RC1 installers
+        run: |
+          set -euo pipefail
+          mkdir -p baseline
+          cd baseline
+          for name in com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip; do
+            curl --fail --location --retry 3 --connect-timeout 15 --max-time 180 --output "$name" "$RC1_RELEASE/$name"
+          done
+          cat > rc1.sha256 <<'EOF'
+          4567235505c8022d3c19669ad04d70a5b2a0e8184ee1b9060336ee7b0b01da1c  com_sportsmanagement-component-only-joomla5-6.zip
+          5adfc188466eca115fce83c401d19b9ba59d2e9f82286a14528882748064c0b8  pkg_sportsmanagement_modules-joomla5-6.zip
+          EOF
+          sha256sum --strict --check rc1.sha256
+      - name: Build target installers and validate independent module version
+        run: |
+          set -euo pipefail
+          python3 .github/tests/joomla56_component_version_contract.py
+          python3 .github/scripts/build-joomla56-package.py --output dist/com_sportsmanagement-joomla5-6.zip
+          python3 .github/scripts/build-joomla56-split-packages.py --full dist/com_sportsmanagement-joomla5-6.zip --output-dir dist
+          if [[ "$(cat package/modules/version.txt)" == "$EXPECTED_MODULE_VERSION" ]]; then
+            cmp baseline/pkg_sportsmanagement_modules-joomla5-6.zip dist/pkg_sportsmanagement_modules-joomla5-6.zip
+          fi
+      - name: Start clean Joomla installation
+        shell: bash
+        env:
+          NETWORK: ${{ job.container.network }}
+          DB_CONTAINER: ${{ job.services.db.id }}
+          JOOMLA_MAJOR: ${{ matrix.joomla }}
+        run: |
+          set -euo pipefail
+          network="$(docker inspect "$DB_CONTAINER" --format '{{range $name, $network := .NetworkSettings.Networks}}{{$name}}{{end}}')"
+          docker run -d --name jsm-joomla --network "$network" \
+            -e JOOMLA_DB_HOST=db -e JOOMLA_DB_NAME=joomla \
+            -e JOOMLA_DB_USER=joomla -e JOOMLA_DB_PASSWORD=ci-database-only \
+            -e JOOMLA_SITE_NAME="JSM CI" -e JOOMLA_ADMIN_USER="CI Administrator" \
+            -e JOOMLA_ADMIN_USERNAME=jsmci -e JOOMLA_ADMIN_PASSWORD='CI-Test-Only-2026!' \
+            -e JOOMLA_ADMIN_EMAIL=ci@example.invalid \
+            -e JOOMLA_INSTALLATION_DISABLE_LOCALHOST_CHECK=1 \
+            "joomla:${JOOMLA_MAJOR}-apache"
+          ready=0
+          for attempt in $(seq 1 90); do
+            if docker exec jsm-joomla test -s /var/www/html/configuration.php &&
+               docker exec jsm-joomla test ! -d /var/www/html/installation &&
+               docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 5
+          done
+          test "$ready" = 1
+          docker exec jsm-joomla php -v
+          docker cp baseline/com_sportsmanagement-component-only-joomla5-6.zip jsm-joomla:/tmp/jsm.zip
+          docker cp baseline/pkg_sportsmanagement_modules-joomla5-6.zip jsm-joomla:/tmp/jsm-modules.zip
+      - name: Install JSM as the Apache/PHP service user
+        run: |
+          set -euo pipefail
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction 2>&1 | tee install.txt
+          if grep -E '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' install.txt; then exit 1; fi
+      - name: Install published RC1 module package
+        run: |
+          set -euo pipefail
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-modules.zip --no-interaction 2>&1 | tee modules-install.txt
+          if grep -Ei '\[ERROR\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' modules-install.txt; then exit 1; fi
+      - name: Seed existing project and capture component identity
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "INSERT INTO ${prefix}sportsmanagement_project (name, alias, start_date, checked_out_time, published, hits, projectinfo) VALUES ('JSM CI preservation project', 'jsm-ci-preservation', '2026-01-01', '2026-01-01 00:00:00', 1, 37, 'Existing project data');"
+          db "SELECT id, name, alias, published, hits, projectinfo FROM ${prefix}sportsmanagement_project WHERE alias='jsm-ci-preservation'" > project-before.txt
+          db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-before.txt
+          test "$(wc -l < project-before.txt)" = 1
+          test "$(wc -l < component-before.txt)" = 1
+      - name: Seed existing module configuration and record installed identities
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "UPDATE ${prefix}modules SET title='RC1 configured ranking',params=JSON_OBJECT('limit',7,'ci_upgrade','yes') WHERE module='mod_sportsmanagement_ranking' AND client_id=0"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE title='RC1 configured ranking'")" -ge 1
+          db "SELECT extension_id,element,client_id,package_id,manifest_cache FROM ${prefix}extensions WHERE (type='module' AND element LIKE 'mod_sportsmanagement_%') OR (type='package' AND element='pkg_sportsmanagement_modules') ORDER BY extension_id" > module-identities-before.txt
+          test "$(wc -l < module-identities-before.txt)" = 31
+          test "$(db "SELECT version_id FROM ${prefix}schemas WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')")" = "$BASELINE_COMPONENT_VERSION"
+          docker exec jsm-joomla sh -c 'find /var/www/html/modules/mod_sportsmanagement_* /var/www/html/administrator/modules/mod_sportsmanagement_* -type f -print0 | sort -z | xargs -0 sha256sum' > module-files-before.txt
+          test -s module-files-before.txt
+      - name: Seed linked clubs, teams, seasons, matches, players and prediction data
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: bash .github/tests/joomla56_upgrade_fixture.sh seed
+      - name: Upgrade only the component
+        run: |
+          set -euo pipefail
+          docker cp dist/com_sportsmanagement-component-only-joomla5-6.zip jsm-joomla:/tmp/jsm-update.zip
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-update.zip --no-interaction 2>&1 | tee update.txt
+          if grep -Ei '\[ERROR\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy|Duplicate column|SQL error' update.txt; then exit 1; fi
+      - name: Verify linked data, images and module configuration survived
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: bash .github/tests/joomla56_upgrade_fixture.sh verify
+      - name: Verify component schema, project identity and untouched module files
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          target_version="$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("sportsmanagement.xml").findtext("version"))')"
+          test "$(db "SELECT version_id FROM ${prefix}schemas WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')")" = "$target_version"
+          db "SELECT id, name, alias, published, hits, projectinfo FROM ${prefix}sportsmanagement_project WHERE alias='jsm-ci-preservation'" > project-after.txt
+          db "SELECT extension_id FROM ${prefix}extensions WHERE type='component' AND element='com_sportsmanagement'" > component-after.txt
+          diff -u project-before.txt project-after.txt
+          diff -u component-before.txt component-after.txt
+          db "SELECT extension_id,element,client_id,package_id,manifest_cache FROM ${prefix}extensions WHERE (type='module' AND element LIKE 'mod_sportsmanagement_%') OR (type='package' AND element='pkg_sportsmanagement_modules') ORDER BY extension_id" > module-identities-after.txt
+          diff -u module-identities-before.txt module-identities-after.txt
+          docker exec jsm-joomla sh -c 'find /var/www/html/modules/mod_sportsmanagement_* /var/www/html/administrator/modules/mod_sportsmanagement_* -type f -print0 | sort -z | xargs -0 sha256sum' > module-files-after.txt
+          diff -u module-files-before.txt module-files-after.txt
+      - name: Disable Joomla backward compatibility plugins in disposable installation tests
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "SELECT element,enabled FROM ${prefix}extensions WHERE type='plugin' AND folder='behaviour' AND element IN ('compat','compat6')"
+          db "UPDATE ${prefix}extensions SET enabled=0 WHERE type='plugin' AND folder='behaviour' AND element IN ('compat','compat6')"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}extensions WHERE type='plugin' AND folder='behaviour' AND element IN ('compat','compat6') AND enabled<>0")" = 0
+          docker exec jsm-joomla php /var/www/html/cli/joomla.php extension:list --type=component --no-interaction
+      - name: Verify native frontend HTTP responses without compatibility plugins
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: bash .github/tests/joomla56_frontend_http.sh
+      - name: Record exact target package checksums
+        working-directory: dist
+        run: sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > rc1-upgrade.sha256
+      - name: Archive direct upgrade verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc1-upgrade-checksums-${{ matrix.joomla }}
+          path: dist/rc1-upgrade.sha256
+          if-no-files-found: error
+          retention-days: 7
+      - name: Archive frontend diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc1-upgrade-frontend-${{ matrix.joomla }}
+          path: frontend-reports/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Collect Joomla logs
+        if: always()
+        run: |
+          docker logs jsm-joomla || true
+          docker exec jsm-joomla sh -c 'find /var/www/html/administrator/logs -maxdepth 1 -type f -name "*.php" -print -exec tail -n 100 {} \;' || true
+      - name: Remove disposable Joomla container
+        if: always()
+        run: docker rm -f -v jsm-joomla || true
