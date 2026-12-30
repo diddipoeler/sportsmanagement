@@ -100,7 +100,8 @@ foreach ($current as $ptid => $team)
             echo TeamPresentationHelper::formatName(
                 $displayTeam, $target . '-', $nameConfig, $isFavTeam, $project,
                 $this->databaseSelector, (int) ($displayTeam->season_id ?? 0),
-                nativeDisclosure: true
+                nativeDisclosure: true,
+                modernActionIcons: true
             );
             if (trim((string) ($displayTeam->unique_id ?? '')) !== '') {
                 echo ' (' . $this->escape((string) $displayTeam->unique_id) . ')';

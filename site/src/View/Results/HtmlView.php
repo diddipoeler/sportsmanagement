@@ -374,6 +374,9 @@ final class HtmlView extends SportsManagementHtmlView
         }
 
         $wa = $document->getWebAssetManager();
+        if (!$editLayout) {
+            $wa->useStyle('fontawesome');
+        }
         if ($editLayout) {
             $editorAsset = 'com_sportsmanagement.results.editor';
             if (!$wa->assetExists('script', $editorAsset)) {

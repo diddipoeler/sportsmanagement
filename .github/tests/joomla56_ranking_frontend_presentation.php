@@ -57,6 +57,8 @@ namespace {
     define('_JEXEC', 1);
     require dirname(__DIR__, 2) . '/site/src/Helper/RankingPresentationHelper.php';
     require dirname(__DIR__, 2) . '/site/src/Helper/TeamPresentationHelper.php';
+    require dirname(__DIR__, 2) . '/site/src/Helper/ResultsPresentationHelper.php';
+    require dirname(__DIR__, 2) . '/site/src/Helper/TeamplanTeamPresentationHelper.php';
 
     /** Small view double that renders the actual shared ranking row layout. */
     final class RankingFixture
@@ -154,6 +156,54 @@ namespace {
     check(str_contains($legacy, 'user_32x32.png'), 'Existing non-ranking callers changed unexpectedly.');
     $rankingView = file_get_contents(dirname(__DIR__, 2) . '/site/src/View/Ranking/HtmlView.php');
     check(str_contains($rankingView, "useStyle('fontawesome')"), 'Local Joomla Font Awesome stylesheet not enabled.');
+
+    // Every migrated view must enable the local stylesheet; the common helper
+    // must keep direct navigation independent of the expandable action menu.
+    $root = dirname(__DIR__, 2);
+    foreach (['Results', 'Teamplan', 'Rankingalltime', 'Statsranking', 'Eventsranking', 'Rivals'] as $name) {
+        $source = file_get_contents($root . '/site/src/View/' . $name . '/HtmlView.php');
+        check(str_contains($source, "useStyle('fontawesome')"), 'Missing local icons in ' . $name);
+    }
+    foreach (['rivals/default_rivals.php', 'rankingalltime/default_rankingrows.php',
+        'statsranking/default_stats.php', 'eventsranking/default_eventsrank.php'] as $template) {
+        $source = file_get_contents($root . '/site/tmpl/' . $template);
+        check(str_contains($source, 'modernActionIcons: true') && str_contains($source, 'nativeDisclosure: true'),
+            'Missing native icon navigation in ' . $template);
+    }
+    $team = $view->teams[31];
+    $settings = ['show_info_link' => 1, 'show_team_link' => 1, 'show_club_link' => 1];
+    $direct = 'index.php?view=teaminfo&tid=17';
+    $directMenu = TeamPresentationHelper::formatName(
+        $team, 'direct-', $settings, false, null, 1, 4, $direct, true, true
+    );
+    check(str_contains($directMenu, 'view=teaminfo&amp;tid=17')
+        && str_contains($directMenu, '</a><details')
+        && str_contains($directMenu, 'view=roster')
+        && !str_contains($directMenu, 'javascript:'), 'Direct link or independent disclosure broken.');
+    $directOnly = TeamPresentationHelper::formatName(
+        $team, 'direct-', ['show_info_link' => 0] + $settings, false, null, 1, 4, $direct, true, true
+    );
+    check(str_contains($directOnly, 'view=teaminfo') && !str_contains($directOnly, '<details'),
+        'Disabled icon links changed direct navigation.');
+    $result = \Diddipoeler\Component\SportsManagement\Site\Helper\ResultsPresentationHelper::renderTeamName(
+        $team, 'results-', $settings, false, null, 1, 4
+    );
+    check(str_contains($result, 'fa-users') && str_contains($result, 'fa-shield-alt')
+        && str_contains($result, 'cfg_which_database=1') && !str_contains($result, '.png'),
+        'Results navigation or routing context broken.');
+    $planTeam = clone $team;
+    $planTeam->team_slug = '17:north';
+    $planTeam->project_slug = '8:league';
+    $planTeam->club_slug = '6:club';
+    $plan = \Diddipoeler\Component\SportsManagement\Site\Helper\TeamplanTeamPresentationHelper::renderName(
+        $planTeam, 'plan-', $settings, false, $direct, 1, 4
+    );
+    check(str_contains($plan, 'data-jsm-teamplan-toggle') && str_contains($plan, 'fa-users')
+        && str_contains($plan, 'fa-shield-alt') && !str_contains($plan, '.png'), 'Teamplan action buttons broken.');
+    check(str_contains($plan, 'p=8%3Aleague') && str_contains($plan, 'tid=17%3Anorth')
+        && str_contains($plan, 'ptid=31%3Anorth') && str_contains($plan, 'cid=6%3Aclub')
+        && str_contains($plan, 'cfg_which_database=1') && str_contains($plan, 's=4'),
+        'Teamplan action routes lost their original slug context.');
 
     $html = $view->render('ranking-current-2', 1, false);
     check(preg_match_all('/<td[^>]*style="[^"]*--bs-table-bg:#bdd8be;/', $html) === 1,

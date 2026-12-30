@@ -19,6 +19,16 @@ on:
       - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
       - 'site/src/Helper/RankingPresentationHelper.php'
       - 'site/src/Helper/TeamPresentationHelper.php'
+      - 'site/src/Helper/ResultsPresentationHelper.php'
+      - 'site/tmpl/rivals/default_rivals.php'
+      - 'site/tmpl/statsranking/default_stats.php'
+      - 'site/tmpl/eventsranking/default_eventsrank.php'
+      - 'site/src/View/Results/HtmlView.php'
+      - 'site/src/View/Teamplan/HtmlView.php'
+      - 'site/src/View/Rivals/HtmlView.php'
+      - 'site/src/View/Eventsranking/HtmlView.php'
+      - 'site/src/View/Statsranking/HtmlView.php'
+      - 'site/src/Helper/TeamplanTeamPresentationHelper.php'
       - '.github/tests/joomla56_ranking_frontend_presentation.php'
       - '.github/scripts/test-ranking-translations.php'
       - 'site/assets/js/ranking-export.js'
@@ -42,6 +52,16 @@ on:
       - 'site/language/en-GB/en-GB.com_sportsmanagement.ini'
       - 'site/src/Helper/RankingPresentationHelper.php'
       - 'site/src/Helper/TeamPresentationHelper.php'
+      - 'site/src/Helper/ResultsPresentationHelper.php'
+      - 'site/tmpl/rivals/default_rivals.php'
+      - 'site/tmpl/statsranking/default_stats.php'
+      - 'site/tmpl/eventsranking/default_eventsrank.php'
+      - 'site/src/View/Results/HtmlView.php'
+      - 'site/src/View/Teamplan/HtmlView.php'
+      - 'site/src/View/Rivals/HtmlView.php'
+      - 'site/src/View/Eventsranking/HtmlView.php'
+      - 'site/src/View/Statsranking/HtmlView.php'
+      - 'site/src/Helper/TeamplanTeamPresentationHelper.php'
       - '.github/tests/joomla56_ranking_frontend_presentation.php'
       - '.github/scripts/test-ranking-translations.php'
       - 'site/assets/js/ranking-export.js'
@@ -74,6 +94,18 @@ jobs:
             site/tmpl/ranking/default_rssfeed.php \
             site/src/Helper/RankingPresentationHelper.php \
             site/src/Helper/TeamPresentationHelper.php \
+            site/src/Helper/ResultsPresentationHelper.php \
+            site/tmpl/rivals/default_rivals.php \
+            site/tmpl/statsranking/default_stats.php \
+            site/tmpl/eventsranking/default_eventsrank.php \
+            site/src/View/Results/HtmlView.php \
+            site/src/View/Teamplan/HtmlView.php \
+            site/src/View/Rivals/HtmlView.php \
+            site/src/View/Eventsranking/HtmlView.php \
+            site/src/View/Statsranking/HtmlView.php \
+            site/src/Helper/TeamplanTeamPresentationHelper.php \
+            site/src/View/Rankingalltime/HtmlView.php \
+            site/tmpl/rankingalltime/default_rankingrows.php \
             site/tmpl/ranking/default_rankingrows.php \
             .github/tests/joomla56_ranking_frontend_presentation.php \
             site/tmpl/ranking/default_table.php; do

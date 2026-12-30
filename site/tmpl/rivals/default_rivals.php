@@ -147,7 +147,9 @@ $renderTeamPicture = static function (object $team, string $property) use (
                             $isFavouriteTeam,
                             $this->project,
                             $databaseSelector,
-                            $seasonId
+                            $seasonId,
+                            nativeDisclosure: true,
+                            modernActionIcons: true
                         );
                         ?>
                     </td>

@@ -59,7 +59,7 @@ final class TeamPresentationHelper
             return self::wrapLink($description, $link);
         }
 
-        if ($nativeDisclosure && $link === null) {
+        if ($nativeDisclosure && ($link === null || $modernActionIcons)) {
             $actions = self::renderActions($team, $config, $databaseSelector, $seasonId, $modernActionIcons);
 
             if ($actions === '') {
@@ -68,8 +68,21 @@ final class TeamPresentationHelper
 
             // A native disclosure works with a keyboard and without Joomla's
             // backward compatibility plugin, jQuery or inline event handlers.
-            return '<details class="jsm-team-actions">'
-                . '<summary class="text-primary" style="cursor:pointer;">' . $description . '</summary>'
+            $summary = $description;
+            $directLink = '';
+            $detailsClass = 'jsm-team-actions';
+            if ($link !== null && self::safeLink($link)) {
+                // Keep the configured direct name link separate from the
+                // disclosure, avoiding interactive elements nested in links.
+                $directLink = self::wrapLink($description, $link);
+                $detailsClass .= ' d-inline-block ms-1';
+                $label = Text::_('JGLOBAL_MORE_DETAILS') . ' ' . self::safeText($team->name ?? null);
+                $summary = '<span class="fa fa-info-circle" aria-hidden="true"></span>'
+                    . '<span class="visually-hidden">' . self::escape($label) . '</span>';
+            }
+
+            return $directLink . '<details class="' . $detailsClass . '">'
+                . '<summary class="text-primary" style="cursor:pointer;">' . $summary . '</summary>'
                 . '<div id="' . self::escape($containerId) . '" class="mt-1">'
                 . $actions
                 . '</div></details>';
@@ -331,26 +344,7 @@ final class TeamPresentationHelper
     {
         $link = SiteRouteHelper::view($view, $parameters);
         if ($modernIcons) {
-            $symbol = match ($view) {
-                'roster' => 'fa-users',
-                'rosteralltime' => 'fa-history',
-                'teamplan' => 'fa-calendar',
-                'curve' => 'fa-chart-line',
-                'teaminfo' => 'fa-id-card',
-                'clubinfo' => 'fa-shield-alt',
-                'teamstats' => 'fa-chart-bar',
-                'clubplan' => 'fa-calendar-alt',
-                'rivals' => 'fa-exchange-alt',
-                default => 'fa-info-circle',
-            };
-            $label = '<span class="fa ' . $symbol . ' fa-fw" aria-hidden="true"></span>'
-                . '<span class="visually-hidden">' . self::escape($title) . '</span>';
-
-            return '<li>' . HTMLHelper::link($link, $label, [
-                'class' => 'btn btn-sm btn-outline-primary',
-                'title' => $title,
-                'aria-label' => $title,
-            ]) . '</li>';
+            return '<li>' . self::modernActionLink($view, $link, $title) . '</li>';
         }
 
         $image = HTMLHelper::image(
@@ -360,6 +354,37 @@ final class TeamPresentationHelper
         );
 
         return '<li class="list-inline-item">' . HTMLHelper::link($link, $image, ['title' => $title]) . '</li>';
+    }
+
+    /**
+     * Render a modern labelled icon button using Joomla's local Font Awesome.
+     * @param string $view Destination view used to select the icon.
+     * @param string $link Routed destination URL.
+     * @param string $title Accessible action label.
+     * @return string Bootstrap-styled anchor HTML.
+     */
+    public static function modernActionLink(string $view, string $link, string $title): string
+    {
+        $symbol = match ($view) {
+            'roster' => 'fa-users',
+            'rosteralltime' => 'fa-history',
+            'teamplan' => 'fa-calendar',
+            'curve' => 'fa-chart-line',
+            'teaminfo' => 'fa-id-card',
+            'clubinfo' => 'fa-shield-alt',
+            'teamstats' => 'fa-chart-bar',
+            'clubplan' => 'fa-calendar-alt',
+            'rivals' => 'fa-exchange-alt',
+            default => 'fa-info-circle',
+        };
+        $label = '<span class="fa ' . $symbol . ' fa-fw" aria-hidden="true"></span>'
+            . '<span class="visually-hidden">' . self::escape($title) . '</span>';
+
+        return HTMLHelper::link($link, $label, [
+            'class' => 'btn btn-sm btn-outline-primary',
+            'title' => $title,
+            'aria-label' => $title,
+        ]);
     }
 
     /**

@@ -105,6 +105,9 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $calculator = $this->createRelatedSiteModel(RankingalltimeCalculatorModel::class, $databaseSelector);
 
         $document = $this->getDocument();
+        if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
+        }
 
 
         $this->projectids = $dataModel->getProjectIds();

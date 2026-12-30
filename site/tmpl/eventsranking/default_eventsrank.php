@@ -188,7 +188,9 @@ $showIcons = (int) ($this->config['show_icons'] ?? 0) === 1;
                                 $this->project,
                                 $databaseSelector,
                                 $seasonId,
-                                $teamLink
+                                $teamLink,
+                                nativeDisclosure: true,
+                                modernActionIcons: true
                             );
                         }
                         ?>

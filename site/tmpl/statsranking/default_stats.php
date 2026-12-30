@@ -192,7 +192,9 @@ if (($this->config['show_icons'] ?? 0) == 1)
                                     $this->project,
                                     $input->getInt('cfg_which_database', 0),
                                     $input->getInt('s', 0),
-                                    $link
+                                    $link,
+                                    nativeDisclosure: true,
+                                    modernActionIcons: true
                                 );
                             }
                             ?>

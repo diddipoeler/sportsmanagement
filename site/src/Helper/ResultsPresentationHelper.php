@@ -111,7 +111,9 @@ final class ResultsPresentationHelper
             $isFavourite,
             $project,
             $databaseSelector,
-            $seasonId
+            $seasonId,
+            nativeDisclosure: true,
+            modernActionIcons: true
         );
     }
 

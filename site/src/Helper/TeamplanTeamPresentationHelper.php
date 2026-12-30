@@ -173,7 +173,7 @@ final class TeamplanTeamPresentationHelper
     }
 
     /**
-     * Build the enabled roster, schedule, statistics and related team or club links using the current project, season and database context. Render each destination as a labelled image link.
+     * Build the enabled roster, schedule, statistics and related team or club links using the current project, season and database context. Render each destination as a labelled modern icon button.
      * @param object $team Team routing and display record.
      * @param array $config Enabled information links.
      * @param int $databaseSelector Database selector carried into routes.
@@ -196,55 +196,52 @@ final class TeamplanTeamPresentationHelper
         $icons = [];
 
         if (!empty($config['show_team_link'])) {
-            $icons[] = ['roster', ['p' => $projectSlug, 'tid' => $teamSlug, 'ptid' => $projectTeamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_ROSTER_LINK', 'media/com_sportsmanagement/jl_images/user_32x32.png'];
+            $icons[] = ['roster', ['p' => $projectSlug, 'tid' => $teamSlug, 'ptid' => $projectTeamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_ROSTER_LINK'];
         }
         if (!empty($config['show_alltime_team_link'])) {
-            $icons[] = ['rosteralltime', ['p' => $projectSlug, 'tid' => $teamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_ALLTIME_ROSTER_LINK', 'media/com_sportsmanagement/jl_images/team_icon.png'];
+            $icons[] = ['rosteralltime', ['p' => $projectSlug, 'tid' => $teamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_ALLTIME_ROSTER_LINK'];
         }
         if (!empty($config['show_plan_link'])) {
-            $icons[] = ['teamplan', ['p' => $projectSlug, 'tid' => $teamSlug, 'division' => $divisionSlug, 'mode' => 0, 'ptid' => $projectTeamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_TEAMPLAN_LINK', 'media/com_sportsmanagement/jl_images/cal_32x32.png'];
+            $icons[] = ['teamplan', ['p' => $projectSlug, 'tid' => $teamSlug, 'division' => $divisionSlug, 'mode' => 0, 'ptid' => $projectTeamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_TEAMPLAN_LINK'];
         }
         if (!empty($config['show_curve_link'])) {
-            $icons[] = ['curve', ['p' => $projectSlug, 'tid1' => $teamSlug, 'tid2' => 0, 'division' => $divisionSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_CURVE_LINK', 'media/com_sportsmanagement/jl_images/line_graph_32x32.png'];
+            $icons[] = ['curve', ['p' => $projectSlug, 'tid1' => $teamSlug, 'tid2' => 0, 'division' => $divisionSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_CURVE_LINK'];
         }
         if (!empty($config['show_teaminfo_link'])) {
-            $icons[] = ['teaminfo', ['p' => $projectSlug, 'tid' => $teamSlug, 'ptid' => $projectTeamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_TEAMINFO_LINK', 'media/com_sportsmanagement/jl_images/workflow_32x32.png'];
+            $icons[] = ['teaminfo', ['p' => $projectSlug, 'tid' => $teamSlug, 'ptid' => $projectTeamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_TEAMINFO_LINK'];
         }
         if (!empty($config['show_club_link'])) {
-            $icons[] = ['clubinfo', ['p' => $projectSlug, 'cid' => $clubSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_CLUBINFO_LINK', 'media/com_sportsmanagement/jl_images/mail_32x32.png'];
+            $icons[] = ['clubinfo', ['p' => $projectSlug, 'cid' => $clubSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_CLUBINFO_LINK'];
         }
         if (!empty($config['show_teamstats_link'])) {
-            $icons[] = ['teamstats', ['p' => $projectSlug, 'tid' => $teamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_TEAMSTATS_LINK', 'media/com_sportsmanagement/jl_images/line_chart_32x32.png'];
+            $icons[] = ['teamstats', ['p' => $projectSlug, 'tid' => $teamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_TEAMSTATS_LINK'];
         }
         if (!empty($config['show_clubplan_link'])) {
-            $icons[] = ['clubplan', ['p' => $projectSlug, 'cid' => $clubSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_CLUBPLAN_LINK', 'media/com_sportsmanagement/jl_images/clock_32x32.png'];
+            $icons[] = ['clubplan', ['p' => $projectSlug, 'cid' => $clubSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_CLUBPLAN_LINK'];
         }
         if (!empty($config['show_rivals_link'])) {
-            $icons[] = ['rivals', ['p' => $projectSlug, 'tid' => $teamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_RIVALS_LINK', 'media/com_sportsmanagement/jl_images/calculator_32x32.png'];
+            $icons[] = ['rivals', ['p' => $projectSlug, 'tid' => $teamSlug], 'COM_SPORTSMANAGEMENT_TEAMICONS_RIVALS_LINK'];
         }
 
         if ($icons === []) {
             return '';
         }
 
-        $output = '<ul class="list-inline mb-0">';
-        foreach ($icons as [$view, $parameters, $titleKey, $picture]) {
+        $output = '<span class="d-inline-flex flex-wrap gap-1">';
+        foreach ($icons as [$view, $parameters, $titleKey]) {
             $parameters = array_merge([
                 'cfg_which_database' => $databaseSelector,
                 's' => $seasonId,
             ], $parameters);
             $title = Text::_($titleKey) . ' ' . $teamName;
-            $image = HTMLHelper::image(
-                $picture,
-                $title,
-                ['width' => 20, 'height' => 'auto', 'title' => $title]
+            $output .= TeamPresentationHelper::modernActionLink(
+                $view,
+                SiteRouteHelper::view($view, $parameters),
+                $title
             );
-            $output .= '<li class="list-inline-item">'
-                . HTMLHelper::link(SiteRouteHelper::view($view, $parameters), $image)
-                . '</li>';
         }
 
-        return $output . '</ul>';
+        return $output . '</span>';
     }
 
     /**

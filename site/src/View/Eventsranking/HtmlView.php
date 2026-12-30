@@ -115,6 +115,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $document->setTitle($this->pagetitle);
 
         if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
             $document->getWebAssetManager()->registerAndUseScript(
                 'com_sportsmanagement.eventsranking',
                 Uri::root(true) . '/components/com_sportsmanagement/assets/js/smsportsmanagement.js',

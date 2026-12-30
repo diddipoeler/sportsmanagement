@@ -117,6 +117,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         }
 
         if ($assets !== null) {
+            $assets->useStyle('fontawesome');
             $assets->registerAndUseScript(
                 'com_sportsmanagement.teamplan.actions',
                 Uri::root(true) . '/components/com_sportsmanagement/assets/js/teamplan-actions.js',
