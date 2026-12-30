@@ -131,6 +131,112 @@ final class DivisionModel extends SportsManagementAdminModel
     }
 
     /**
+     * Remove references to selected groups without deleting the groups or competition data.
+     * Restricts updates to the selected project, retains the master and group-specific
+     * records, and aborts if a reference outside the project remains.
+     * @param array $selection Selected division IDs from the administrator list.
+     * @param int $projectId Project owning the selected divisions.
+     * @return bool Whether all group assignments were removed.
+     */
+    public function unassign(array $selection, int $projectId): bool
+    {
+        $user = $this->administratorApplication()->getIdentity();
+        if ($projectId <= 0 || !$selection || !$user || !$user->authorise('core.edit', 'com_sportsmanagement')) {
+            $this->setError(Text::_('JERROR_ALERTNOAUTHOR'));
+            return false;
+        }
+
+        $ids = [];
+        foreach ($selection as $value) {
+            $id = is_int($value) ? $value : (
+                is_string($value) && strlen($value) <= 64 && preg_match('/^[0-9]+$/D', $value) === 1
+                    ? filter_var(ltrim($value, '0'), FILTER_VALIDATE_INT)
+                    : false
+            );
+            if ($id === false || $id <= 0) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+                return false;
+            }
+            $ids[$id] = $id;
+        }
+        $ids = array_values($ids);
+        $db = $this->getDatabase();
+        $started = false;
+
+        try {
+            $db->transactionStart();
+            $started = true;
+            $query = $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName('#__sportsmanagement_division'))
+                ->where($db->quoteName('project_id') . ' = :projectId')
+                ->bind(':projectId', $projectId, ParameterType::INTEGER)
+                ->whereIn($db->quoteName('id'), $ids, ParameterType::INTEGER);
+            $found = $db->setQuery($query)->loadColumn();
+            if (!is_array($found) || array_diff($ids, array_map('intval', $found))) {
+                throw new \RuntimeException('Invalid project division selection.');
+            }
+
+            // Preserve group-specific points and avoid unique-key collisions
+            // when multiple division rows of a team become unassigned.
+            $references = [
+                'division' => ['parent_id', 'NULL'],
+                'match' => ['division_id', '0'],
+                'project_team' => ['division_id', '0'],
+                'project_team_division' => ['division_id', 'NULL'],
+                'treeto' => ['division_id', '0'],
+            ];
+
+            foreach ($references as $table => [$column, $emptyValue]) {
+                $query = $db->createQuery()
+                    ->update($db->quoteName('#__sportsmanagement_' . $table))
+                    ->set($db->quoteName($column) . ' = ' . $emptyValue)
+                    ->whereIn($db->quoteName($column), $ids, ParameterType::INTEGER);
+                if ($table === 'match') {
+                    // Matches belong to a project through their matchday.
+                    $rounds = $db->createQuery()
+                        ->select($db->quoteName('id'))
+                        ->from($db->quoteName('#__sportsmanagement_round'))
+                        ->where($db->quoteName('project_id') . ' = :projectId');
+                    $query->where($db->quoteName('round_id') . ' IN (' . $rounds . ')');
+                } else {
+                    $query->where($db->quoteName('project_id') . ' = :projectId');
+                }
+                $query->bind(':projectId', $projectId, ParameterType::INTEGER);
+                if (!$db->setQuery($query)->execute()) {
+                    throw new \RuntimeException('Division unassignment failed.');
+                }
+            }
+
+            // Do not change any other project even if inconsistent historic
+            // records happen to point to one of the selected divisions.
+            foreach ($references as $table => [$column, $emptyValue]) {
+                $query = $db->createQuery()
+                    ->select('1')
+                    ->from($db->quoteName('#__sportsmanagement_' . $table))
+                    ->whereIn($db->quoteName($column), $ids, ParameterType::INTEGER);
+                $db->setQuery($query, 0, 1);
+                if ($db->loadResult()) {
+                    throw new \RuntimeException('Division reference outside the project.');
+                }
+            }
+
+            $db->transactionCommit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($started) {
+                try {
+                    $db->transactionRollback();
+                } catch (\Throwable) {
+                    // Retain the original error.
+                }
+            }
+            $this->setError(Text::_('COM_SPORTSMANAGEMENT_DIVISION_UNASSIGN_FAILED'));
+            return false;
+        }
+    }
+
+    /**
      * Load the division edit form and media settings.
      *
      * @param array $data data argument.

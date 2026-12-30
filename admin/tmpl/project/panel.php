@@ -18,7 +18,7 @@ $projectId = (int) $this->project->id;
 $items = [
     [true, 'index.php?option=com_sportsmanagement&task=project.edit&id=' . $projectId, Text::_('COM_SPORTSMANAGEMENT_P_PANEL_PSETTINGS'), 'icon-cog'],
     [true, 'index.php?option=com_sportsmanagement&view=templates&pid=' . $projectId, Text::_('COM_SPORTSMANAGEMENT_P_PANEL_FES'), 'icon-list'],
-    [in_array((string) $this->project->project_type, ['PROJECT_DIVISIONS', 'DIVISIONS_LEAGUE'], true), 'index.php?option=com_sportsmanagement&view=divisions&pid=' . $projectId, Text::plural('COM_SPORTSMANAGEMENT_P_PANEL_DIVISIONS', $this->count_projectdivisions), 'icon-grid'],
+    [true, 'index.php?option=com_sportsmanagement&view=divisions&pid=' . $projectId, Text::_('COM_SPORTSMANAGEMENT_ADMIN_DIVS_TITLE') . ' (' . $this->count_projectdivisions . ')', 'icon-grid'],
     [in_array((string) $this->project->project_type, ['TOURNAMENT_MODE', 'DIVISIONS_LEAGUE'], true), 'index.php?option=com_sportsmanagement&view=treetos&pid=' . $projectId, Text::_('COM_SPORTSMANAGEMENT_P_PANEL_TREE'), 'icon-tree-2'],
     [(int) $this->project->project_art_id !== 3, 'index.php?option=com_sportsmanagement&view=projectpositions&pid=' . $projectId, Text::plural('COM_SPORTSMANAGEMENT_P_PANEL_POSITIONS', $this->count_projectpositions), 'icon-users'],
     [true, 'index.php?option=com_sportsmanagement&view=projectreferees&persontype=3&pid=' . $projectId, Text::plural('COM_SPORTSMANAGEMENT_P_PANEL_REFEREES', $this->count_projectreferees), 'icon-user'],

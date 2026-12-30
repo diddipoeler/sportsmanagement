@@ -91,6 +91,28 @@ class DivisionsController extends SportsManagementAdminController
     }
 
     /**
+     * Unassign selected groups from competition records in the posted project.
+     * Requires edit access and a valid POST token before any model write.
+     * @return void
+     */
+    public function unassign(): void
+    {
+        $this->assertWritePermission('core.edit');
+        $post = $this->app->getInput()->post;
+        $projectId = $post->getInt('pid', 0);
+        $ids = $post->get('cid', [], 'array');
+        $model = $this->requireDivisionModel();
+        $ok = is_array($ids) && $model->unassign($ids, $projectId);
+
+        $this->setRedirect(
+            'index.php?option=com_sportsmanagement&view=divisions&pid=' . $projectId,
+            $ok ? Text::_('COM_SPORTSMANAGEMENT_DIVISION_UNASSIGN_SUCCESS')
+                : ($model->getError() ?: Text::_('COM_SPORTSMANAGEMENT_DIVISION_UNASSIGN_FAILED')),
+            $ok ? 'message' : 'warning'
+        );
+    }
+
+    /**
      * Keep inherited list actions on the selected project after submission.
      * @return string Additional redirect query string.
      */

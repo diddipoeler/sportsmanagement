@@ -92,6 +92,8 @@ namespace {
     $toolbar = new class {
         public array $deletes = [];
         public array $messages = [];
+        public array $unassigns = [];
+        public function confirmButton(string $name, string $label): self { $this->unassigns[] = [$name, $label]; return $this; }
         public array $listChecks = [];
         public function delete(string $task, string $label): self { $this->deletes[] = [$task, $label]; return $this; }
         public function message(string $message): self { $this->messages[] = $message; return $this; }
@@ -106,9 +108,11 @@ namespace {
         public function __construct(private object $toolbar) {
             $this->user = new class {
                 public bool $allowed = true;
+                public bool $editAllowed = false;
                 public string $username = 'editor';
                 public function authorise(string $action, string $asset): bool {
-                    return $this->allowed && $action === 'core.delete' && $asset === 'com_sportsmanagement';
+                    return $asset === 'com_sportsmanagement' && (($this->allowed && $action === 'core.delete')
+                        || ($this->editAllowed && $action === 'core.edit'));
                 }
             };
         }
@@ -138,6 +142,13 @@ namespace {
     $addToolbar->invoke($view);
     expectDivision(count($toolbar->deletes) === 1, 'Delete action exposed without permission, list layout or project.');
 
+    $app->user->editAllowed = true;
+    $view->projectId = 7;
+    $addToolbar->invoke($view);
+    expectDivision($toolbar->unassigns === [['unassign', 'COM_SPORTSMANAGEMENT_DIVISION_UNASSIGN']]
+        && in_array('COM_SPORTSMANAGEMENT_DIVISION_UNASSIGN_CONFIRM', $toolbar->messages, true), 'Unassign button missing confirmation.');
+    $app->user->editAllowed = false;
+
     $controller = new DivisionsController();
     $controller->app = $app;
     foreach (['token', 'permission'] as $deny) {
@@ -161,19 +172,29 @@ namespace {
 
     $db = new class {
         public array $results = [], $queries = [];
+        public int $commits = 0, $rollbacks = 0, $writes = 0;
+        public function transactionStart(): void {}
+        public function transactionCommit(): void { ++$this->commits; }
+        public function transactionRollback(): void { ++$this->rollbacks; }
+        public function execute(): bool { ++$this->writes; return true; }
         public function createQuery(): object {
             return new class {
                 public string $table = '', $filter = '';
                 public array $ids = [], $params = [];
+                public string $set = '';
+                public array $conditions = [];
+                public function update(string $table): self { $this->table = $table; return $this; }
+                public function set(string $expression): self { $this->set = $expression; return $this; }
+                public function __toString(): string { return 'SELECT id FROM ' . $this->table . ' WHERE ' . implode(' AND ', $this->conditions); }
                 public function select(string $column): self { return $this; }
                 public function from(string $table): self { $this->table = $table; return $this; }
-                public function where(string $expression): self { return $this; }
+                public function where(string $expression): self { $this->conditions[] = $expression; return $this; }
                 public function bind(string $key, int $value, int $type): self { $this->params[$key] = $value; return $this; }
                 public function whereIn(string $field, array $ids, int $type): self { $this->filter = $field; $this->ids = $ids; return $this; }
             };
         }
         public function quoteName(string $name): string { return $name; }
-        public function setQuery(object $query, int $offset = 0, int $limit = 0): void { $this->queries[] = $query; }
+        public function setQuery(object $query, int $offset = 0, int $limit = 0): self { $this->queries[] = $query; return $this; }
         private function take(): mixed {
             if (!$this->results) { throw new \LogicException('Unexpected division query.'); }
             return array_shift($this->results);
@@ -211,5 +232,29 @@ namespace {
     $app->user->allowed = false;
     expectDivision(!$model->delete($ids) && !$model->deleted, 'Model deletion bypassed ACL.');
     expectDivision(!$db->results, 'Unconsumed database fixtures.');
+    // Unassign preserves records, scopes every update to the selected project,
+    // and rejects invalid IDs or references from another project.
+    $app->user->editAllowed = true;
+    $db->queries = [];
+    $db->results = [[1, 2], null, null, null, null, null];
+    expectDivision($model->unassign([1, '02'], 7) && $db->commits === 1 && $db->writes === 5,
+        'Valid unassignment failed.');
+    $updates = array_slice($db->queries, 1, 5);
+    expectDivision(array_map(static fn ($q) => $q->set, $updates) === [
+        'parent_id = NULL', 'division_id = 0', 'division_id = 0', 'division_id = NULL', 'division_id = 0'
+    ], 'Unassign must retain records and group-specific points.');
+    foreach ($updates as $query) {
+        expectDivision($query->params === [':projectId' => 7] && $query->ids === [1, 2], 'Unscoped unassignment update.');
+    }
+    expectDivision(str_contains(implode(' ', $updates[1]->conditions), '#__sportsmanagement_round'), 'Match project scope missing.');
+    $db->results = [[1]];
+    expectDivision(!$model->unassign([1, 2], 7) && $db->writes === 5 && $db->rollbacks === 1,
+        'Foreign group selection must be refused before writes.');
+    $db->results = [[1], 1];
+    expectDivision(!$model->unassign([1], 7) && $db->rollbacks === 2, 'Remaining foreign reference must roll back.');
+    $app->user->editAllowed = false;
+    expectDivision(!$model->unassign([1], 7) && !$db->results, 'Unassignment bypassed ACL.');
+    $panel = file_get_contents($root . '/admin/tmpl/project/panel.php');
+    expectDivision(str_contains($panel, "[true, 'index.php?option=com_sportsmanagement&view=divisions&pid='"), 'Groups shortcut must always be visible.');
     echo "Native division delete toolbar, ACL, project scope and dependency checks passed.\n";
 }

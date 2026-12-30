@@ -137,6 +137,15 @@ final class HtmlView extends BaseHtmlView
         ToolbarHelper::addNew('division.add');
         ToolbarHelper::editList('division.edit');
 
+        if ($this->projectId > 0 && $this->getLayout() !== 'massadd'
+            && $user !== null && $user->authorise('core.edit', 'com_sportsmanagement')) {
+            $toolbar->confirmButton('unassign', 'COM_SPORTSMANAGEMENT_DIVISION_UNASSIGN')
+                ->task('divisions.unassign')
+                ->icon('icon-unlink')
+                ->message('COM_SPORTSMANAGEMENT_DIVISION_UNASSIGN_CONFIRM')
+                ->listCheck(true);
+        }
+
         // Divisions support direct deletion, not a separate trash state.
         if ($this->projectId > 0 && $this->getLayout() !== 'massadd'
             && $user !== null && $user->authorise('core.delete', 'com_sportsmanagement')) {

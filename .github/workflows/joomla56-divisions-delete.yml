@@ -7,6 +7,8 @@ on:
       - 'admin/src/Controller/DivisionsController.php'
       - 'admin/src/Model/DivisionModel.php'
       - 'admin/tmpl/divisions/**'
+      - 'admin/tmpl/project/panel.php'
+      - 'admin/src/Dispatcher/Dispatcher.php'
       - '.github/tests/joomla56_divisions_delete.php'
       - '.github/workflows/joomla56-divisions-delete.yml'
   pull_request:
@@ -16,6 +18,8 @@ on:
       - 'admin/src/Controller/DivisionsController.php'
       - 'admin/src/Model/DivisionModel.php'
       - 'admin/tmpl/divisions/**'
+      - 'admin/tmpl/project/panel.php'
+      - 'admin/src/Dispatcher/Dispatcher.php'
       - '.github/tests/joomla56_divisions_delete.php'
       - '.github/workflows/joomla56-divisions-delete.yml'
   workflow_dispatch:
@@ -39,6 +43,8 @@ jobs:
           php -l admin/src/View/Divisions/HtmlView.php
           php -l admin/src/Controller/DivisionsController.php
           php -l admin/src/Model/DivisionModel.php
+          php -l admin/tmpl/project/panel.php
+          php -l admin/src/Dispatcher/Dispatcher.php
           php -l .github/tests/joomla56_divisions_delete.php
       - name: Validate deletion toolbar and write boundaries
         run: php .github/tests/joomla56_divisions_delete.php
