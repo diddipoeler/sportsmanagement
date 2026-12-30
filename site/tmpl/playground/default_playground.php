@@ -11,6 +11,8 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\SportsManagementDateHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -20,7 +22,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
 <div class="<?php echo $this->divclassrow; ?> table-responsive" id="playground_default">
     <table class="table">
         <tr>
-            <th colspan="2"><?php echo Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_DATA'); ?></th>
+            <th colspan="2"><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_DATA')); ?></th>
         </tr>
 
         <?php if (!empty($this->config['show_shortname'])) : ?>
@@ -32,14 +34,14 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
 
         <?php if ($this->address_string !== '') : ?>
             <tr>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_ADDRESS'); ?></th>
+                <th><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_ADDRESS')); ?></th>
                 <td><?php echo $escape($this->address_string); ?></td>
             </tr>
         <?php endif; ?>
 
         <?php if (!empty($this->playground->website)) : ?>
             <tr>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_WEBSITE'); ?></th>
+                <th><?php echo IconHelper::label('website', Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_WEBSITE')); ?></th>
                 <td>
                     <?php
                     echo HTMLHelper::link(
@@ -54,7 +56,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
 
         <?php if (!empty($this->playground->max_visitors)) : ?>
             <tr>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_MAX_VISITORS'); ?></th>
+                <th><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_MAX_VISITORS')); ?></th>
                 <td><?php echo (int) $this->playground->max_visitors; ?></td>
             </tr>
         <?php endif; ?>

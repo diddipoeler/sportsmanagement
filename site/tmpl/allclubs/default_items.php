@@ -9,6 +9,8 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
@@ -37,14 +39,14 @@ $pictureUrl = static function (string $picture) use ($pictureServer): string {
         <thead>
         <tr>
             <th class="" id="">
-                <?php echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_ALL_CLUBS', 'v.name', $this->sortDirection, $this->sortColumn); ?>
+                <?php echo IconHelper::icon('club') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_ALL_CLUBS', 'v.name', $this->sortDirection, $this->sortColumn); ?>
             </th>
             <?php
             if ($this->user->id)
             {
                 ?>
                 <th class="" id="">
-                    <?php echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_CLUBINFO_UNIQUE_ID', 'v.unique_id', $this->sortDirection, $this->sortColumn); ?>
+                    <?php echo IconHelper::icon('id') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_CLUBINFO_UNIQUE_ID', 'v.unique_id', $this->sortDirection, $this->sortColumn); ?>
                 </th>
                 <?php
             }
@@ -52,56 +54,56 @@ $pictureUrl = static function (string $picture) use ($pictureServer): string {
             if ($this->params->get('picture'))
             {
                 echo '<th class="" id="">';
-                echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_GLOBAL_IMAGE', 'v.logo_big', $this->sortDirection, $this->sortColumn);
+                echo IconHelper::icon('image') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_GLOBAL_IMAGE', 'v.logo_big', $this->sortDirection, $this->sortColumn);
                 echo '</th>';
             }
 
             if ($this->params->get('website'))
             {
                 echo '<th class="" id="">';
-                echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_INTERNET', 'v.website', $this->sortDirection, $this->sortColumn);
+                echo IconHelper::icon('website') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_INTERNET', 'v.website', $this->sortDirection, $this->sortColumn);
                 echo '</th>';
             }
 
             if ($this->params->get('address'))
             {
                 echo '<th class="" id="">';
-                echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_ADDRESS', 'v.address', $this->sortDirection, $this->sortColumn);
+                echo IconHelper::icon('address') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_ADDRESS', 'v.address', $this->sortDirection, $this->sortColumn);
                 echo '</th>';
             }
 
             if ($this->params->get('zip_code'))
             {
                 echo '<th class="" id="">';
-                echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_POSTAL_CODE', 'v.zipcode', $this->sortDirection, $this->sortColumn);
+                echo IconHelper::icon('address') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_POSTAL_CODE', 'v.zipcode', $this->sortDirection, $this->sortColumn);
                 echo '</th>';
             }
 
             if ($this->params->get('city'))
             {
                 echo '<th class="" id="">';
-                echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_TOWN', 'v.location', $this->sortDirection, $this->sortColumn);
+                echo IconHelper::icon('address') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_TOWN', 'v.location', $this->sortDirection, $this->sortColumn);
                 echo '</th>';
             }
 
             if ($this->params->get('country'))
             {
                 echo '<th class="" id="">';
-                echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_COUNTRY', 'v.country', $this->sortDirection, $this->sortColumn);
+                echo IconHelper::icon('address') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_COUNTRY', 'v.country', $this->sortDirection, $this->sortColumn);
                 echo '</th>';
             }
 
             if ($this->params->get('phone'))
             {
                 echo '<th class="" id="">';
-                echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_PHONE', 'v.phone', $this->sortDirection, $this->sortColumn);
+                echo IconHelper::icon('phone') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_PHONE', 'v.phone', $this->sortDirection, $this->sortColumn);
                 echo '</th>';
             }
 
             if ($this->params->get('email'))
             {
                 echo '<th class="" id="">';
-                echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_MAIL', 'v.email', $this->sortDirection, $this->sortColumn);
+                echo IconHelper::icon('email') . ' ' . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_EDIT_CLUBINFO_MAIL', 'v.email', $this->sortDirection, $this->sortColumn);
                 echo '</th>';
             }
             ?>

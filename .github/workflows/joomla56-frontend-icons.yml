@@ -63,6 +63,43 @@ on:
       - 'site/src/View/Matrix/HtmlView.php'
       - '.github/tests/joomla56-event-playground-google-compat-site.php'
       - '.github/tests/joomla56_native_competition_layouts.php'
+      - 'site/tmpl/allclubs/default.php'
+      - 'site/tmpl/allclubs/default_items.php'
+      - 'site/tmpl/allteams/default.php'
+      - 'site/tmpl/allteams/default_items.php'
+      - 'site/tmpl/allpersons/default.php'
+      - 'site/tmpl/allpersons/default_items.php'
+      - 'site/tmpl/allprojects/default.php'
+      - 'site/tmpl/allprojects/default_items.php'
+      - 'site/tmpl/allleagues/default.php'
+      - 'site/tmpl/allleagues/default_items.php'
+      - 'site/tmpl/allplaygrounds/default.php'
+      - 'site/tmpl/allplaygrounds/default_items.php'
+      - 'site/tmpl/staff/default_info.php'
+      - 'site/tmpl/referee/default_info.php'
+      - 'site/tmpl/staff/default_career.php'
+      - 'site/tmpl/referee/default_career.php'
+      - 'site/tmpl/playground/default_playground.php'
+      - 'site/tmpl/playground/default_teams.php'
+      - 'site/tmpl/clubs/default_clubs.php'
+      - 'site/tmpl/teams/default_teams.php'
+      - 'site/tmpl/referees/default_referees.php'
+      - 'site/tmpl/leaguechampionoverview/default.php'
+      - 'site/tmpl/allprojectrounds/default_results_all.php'
+      - 'site/src/View/Allclubs/HtmlView.php'
+      - 'site/src/View/Allteams/HtmlView.php'
+      - 'site/src/View/Allpersons/HtmlView.php'
+      - 'site/src/View/Allprojects/HtmlView.php'
+      - 'site/src/View/Allleagues/HtmlView.php'
+      - 'site/src/View/Allplaygrounds/HtmlView.php'
+      - 'site/src/View/Staff/HtmlView.php'
+      - 'site/src/View/Referee/HtmlView.php'
+      - 'site/src/View/Referees/HtmlView.php'
+      - 'site/src/View/Playground/HtmlView.php'
+      - 'site/src/View/Clubs/HtmlView.php'
+      - 'site/src/View/Teams/HtmlView.php'
+      - 'site/src/View/Allprojectrounds/HtmlView.php'
+      - 'site/src/View/Leaguechampionoverview/HtmlView.php'
       - '.github/tests/joomla56_frontend_icons.php'
       - '.github/workflows/joomla56-frontend-icons.yml'
   pull_request:
@@ -126,6 +163,43 @@ on:
       - 'site/src/View/Matrix/HtmlView.php'
       - '.github/tests/joomla56-event-playground-google-compat-site.php'
       - '.github/tests/joomla56_native_competition_layouts.php'
+      - 'site/tmpl/allclubs/default.php'
+      - 'site/tmpl/allclubs/default_items.php'
+      - 'site/tmpl/allteams/default.php'
+      - 'site/tmpl/allteams/default_items.php'
+      - 'site/tmpl/allpersons/default.php'
+      - 'site/tmpl/allpersons/default_items.php'
+      - 'site/tmpl/allprojects/default.php'
+      - 'site/tmpl/allprojects/default_items.php'
+      - 'site/tmpl/allleagues/default.php'
+      - 'site/tmpl/allleagues/default_items.php'
+      - 'site/tmpl/allplaygrounds/default.php'
+      - 'site/tmpl/allplaygrounds/default_items.php'
+      - 'site/tmpl/staff/default_info.php'
+      - 'site/tmpl/referee/default_info.php'
+      - 'site/tmpl/staff/default_career.php'
+      - 'site/tmpl/referee/default_career.php'
+      - 'site/tmpl/playground/default_playground.php'
+      - 'site/tmpl/playground/default_teams.php'
+      - 'site/tmpl/clubs/default_clubs.php'
+      - 'site/tmpl/teams/default_teams.php'
+      - 'site/tmpl/referees/default_referees.php'
+      - 'site/tmpl/leaguechampionoverview/default.php'
+      - 'site/tmpl/allprojectrounds/default_results_all.php'
+      - 'site/src/View/Allclubs/HtmlView.php'
+      - 'site/src/View/Allteams/HtmlView.php'
+      - 'site/src/View/Allpersons/HtmlView.php'
+      - 'site/src/View/Allprojects/HtmlView.php'
+      - 'site/src/View/Allleagues/HtmlView.php'
+      - 'site/src/View/Allplaygrounds/HtmlView.php'
+      - 'site/src/View/Staff/HtmlView.php'
+      - 'site/src/View/Referee/HtmlView.php'
+      - 'site/src/View/Referees/HtmlView.php'
+      - 'site/src/View/Playground/HtmlView.php'
+      - 'site/src/View/Clubs/HtmlView.php'
+      - 'site/src/View/Teams/HtmlView.php'
+      - 'site/src/View/Allprojectrounds/HtmlView.php'
+      - 'site/src/View/Leaguechampionoverview/HtmlView.php'
       - '.github/tests/joomla56_frontend_icons.php'
       - '.github/workflows/joomla56-frontend-icons.yml'
 
@@ -202,6 +276,43 @@ jobs:
           php -l site/src/View/Matrix/HtmlView.php
           php -l .github/tests/joomla56-event-playground-google-compat-site.php
           php -l .github/tests/joomla56_native_competition_layouts.php
+          php -l site/tmpl/allclubs/default.php
+          php -l site/tmpl/allclubs/default_items.php
+          php -l site/tmpl/allteams/default.php
+          php -l site/tmpl/allteams/default_items.php
+          php -l site/tmpl/allpersons/default.php
+          php -l site/tmpl/allpersons/default_items.php
+          php -l site/tmpl/allprojects/default.php
+          php -l site/tmpl/allprojects/default_items.php
+          php -l site/tmpl/allleagues/default.php
+          php -l site/tmpl/allleagues/default_items.php
+          php -l site/tmpl/allplaygrounds/default.php
+          php -l site/tmpl/allplaygrounds/default_items.php
+          php -l site/tmpl/staff/default_info.php
+          php -l site/tmpl/referee/default_info.php
+          php -l site/tmpl/staff/default_career.php
+          php -l site/tmpl/referee/default_career.php
+          php -l site/tmpl/playground/default_playground.php
+          php -l site/tmpl/playground/default_teams.php
+          php -l site/tmpl/clubs/default_clubs.php
+          php -l site/tmpl/teams/default_teams.php
+          php -l site/tmpl/referees/default_referees.php
+          php -l site/tmpl/leaguechampionoverview/default.php
+          php -l site/tmpl/allprojectrounds/default_results_all.php
+          php -l site/src/View/Allclubs/HtmlView.php
+          php -l site/src/View/Allteams/HtmlView.php
+          php -l site/src/View/Allpersons/HtmlView.php
+          php -l site/src/View/Allprojects/HtmlView.php
+          php -l site/src/View/Allleagues/HtmlView.php
+          php -l site/src/View/Allplaygrounds/HtmlView.php
+          php -l site/src/View/Staff/HtmlView.php
+          php -l site/src/View/Referee/HtmlView.php
+          php -l site/src/View/Referees/HtmlView.php
+          php -l site/src/View/Playground/HtmlView.php
+          php -l site/src/View/Clubs/HtmlView.php
+          php -l site/src/View/Teams/HtmlView.php
+          php -l site/src/View/Allprojectrounds/HtmlView.php
+          php -l site/src/View/Leaguechampionoverview/HtmlView.php
           php -l .github/tests/joomla56_frontend_icons.php
       - name: Check icon rendering and view contracts
         run: php .github/tests/joomla56_frontend_icons.php

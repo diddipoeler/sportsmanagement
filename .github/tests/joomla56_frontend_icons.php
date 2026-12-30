@@ -32,6 +32,8 @@ foreach ([
     'address' => 'map-marker-alt', 'email' => 'envelope', 'team' => 'users',
     'birthday' => 'birthday-cake', 'history' => 'history', 'report' => 'file-alt',
     'comment' => 'comment-alt', 'filter' => 'filter',
+    'search' => 'search', 'clear' => 'times', 'league' => 'trophy',
+    'image' => 'image', 'published' => 'check', 'unpublished' => 'times',
 ] as $name => $symbol) {
     $html = IconHelper::label($name, 'A & B');
     expectIcon(str_contains($html, 'fa-' . $symbol . ' fa-fw') && str_contains($html, 'aria-hidden="true"')
@@ -42,7 +44,8 @@ expectIcon(IconHelper::label('unknown', '<script>') === '&lt;script&gt;', 'Unkno
 expectIcon(str_contains(IconHelper::icon('comment', '<comment>'), 'class="visually-hidden">&lt;comment&gt;'),
     'Icon-only commentary needs an escaped screen-reader label.');
 foreach (['Clubinfo', 'Teaminfo', 'Roster', 'Player', 'Clubplan', 'Matchreport',
-    'Stats', 'Teamstats', 'Statsrankingteams', 'Curve', 'Hitlist', 'Nextmatch', 'Rosteralltime', 'Event', 'Resultsranking', 'Rankingmatrix', 'Resultsmatrix', 'Resultsrankingmatrix', 'Matrix'] as $name) {
+    'Stats', 'Teamstats', 'Statsrankingteams', 'Curve', 'Hitlist', 'Nextmatch', 'Rosteralltime', 'Event', 'Resultsranking', 'Rankingmatrix', 'Resultsmatrix', 'Resultsrankingmatrix', 'Matrix',
+    'Allclubs', 'Allteams', 'Allpersons', 'Allprojects', 'Allleagues', 'Allplaygrounds', 'Staff', 'Referee', 'Referees', 'Playground', 'Clubs', 'Teams', 'Allprojectrounds', 'Leaguechampionoverview'] as $name) {
     $view = file_get_contents($root . '/site/src/View/' . $name . '/HtmlView.php');
     expectIcon(str_contains($view, "useStyle('fontawesome')"), 'Missing local Font Awesome in ' . $name);
 }
@@ -84,6 +87,29 @@ foreach ([
     'site/tmpl/resultsrankingmatrix/default.php',
     'site/tmpl/rankingmatrix/default.php',
     'site/tmpl/matrix/default.php',
+    'site/tmpl/allclubs/default.php',
+    'site/tmpl/allclubs/default_items.php',
+    'site/tmpl/allteams/default.php',
+    'site/tmpl/allteams/default_items.php',
+    'site/tmpl/allpersons/default.php',
+    'site/tmpl/allpersons/default_items.php',
+    'site/tmpl/allprojects/default.php',
+    'site/tmpl/allprojects/default_items.php',
+    'site/tmpl/allleagues/default.php',
+    'site/tmpl/allleagues/default_items.php',
+    'site/tmpl/allplaygrounds/default.php',
+    'site/tmpl/allplaygrounds/default_items.php',
+    'site/tmpl/staff/default_info.php',
+    'site/tmpl/referee/default_info.php',
+    'site/tmpl/staff/default_career.php',
+    'site/tmpl/referee/default_career.php',
+    'site/tmpl/playground/default_playground.php',
+    'site/tmpl/playground/default_teams.php',
+    'site/tmpl/clubs/default_clubs.php',
+    'site/tmpl/teams/default_teams.php',
+    'site/tmpl/referees/default_referees.php',
+    'site/tmpl/leaguechampionoverview/default.php',
+    'site/tmpl/allprojectrounds/default_results_all.php',
 ] as $path) {
     $template = file_get_contents($root . '/' . $path);
     expectIcon(str_contains($template, 'IconHelper::'), 'Missing template icon: ' . $path);
@@ -102,4 +128,13 @@ foreach (['matrix' => 'table', 'print' => 'print', 'excel' => 'file-excel', 'cur
     expectIcon(str_contains(IconHelper::label($name, 'Export & more'), 'fa-' . $symbol)
         && str_contains(IconHelper::label($name, 'Export & more'), 'Export &amp; more'), 'Competition icon missing.');
 }
+foreach (['allclubs', 'allteams', 'allpersons', 'allprojects', 'allleagues', 'allplaygrounds'] as $directory) {
+    $filter = file_get_contents($root . '/site/tmpl/' . $directory . '/default.php');
+    expectIcon(str_contains($filter, "IconHelper::label('search',") && str_contains($filter, "IconHelper::label('clear',")
+        && str_contains($filter, 'type="submit"') && str_contains($filter, 'btn-outline-secondary'),
+        'Directory filter presentation changed: ' . $directory);
+}
+$exports = file_get_contents($root . '/site/tmpl/allprojectrounds/default_results_all.php');
+expectIcon(str_contains($exports, "downpdf('allprojectrounds')") && str_contains($exports, "downexcel('allprojectrounds')"),
+    'Round export actions changed.');
 echo "Frontend icon presentation and view contracts passed.\n";

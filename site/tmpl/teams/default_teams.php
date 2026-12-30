@@ -9,6 +9,8 @@
  */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
@@ -81,21 +83,21 @@ $projectSlug = (string) ($this->project->slug ?? $this->project->id ?? '');
     <table class="<?php echo $this->escape((string) ($this->config['table_class'] ?? 'table')); ?>">
         <thead>
         <tr>
-            <th><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMS_LOGO_TEAM'); ?></th>
-            <th><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMS_NAME_TEAM'); ?></th>
-            <th><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMS_NAME_CLUB'); ?></th>
+            <th><?php echo IconHelper::label('image', Text::_('COM_SPORTSMANAGEMENT_TEAMS_LOGO_TEAM')); ?></th>
+            <th><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_TEAMS_NAME_TEAM')); ?></th>
+            <th><?php echo IconHelper::label('club', Text::_('COM_SPORTSMANAGEMENT_TEAMS_NAME_CLUB')); ?></th>
             <?php if (!empty($this->config['show_medium_logo'])) : ?>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMS_LOGO_CLUB'); ?></th>
+                <th><?php echo IconHelper::label('image', Text::_('COM_SPORTSMANAGEMENT_TEAMS_LOGO_CLUB')); ?></th>
             <?php endif; ?>
             <?php if (!empty($this->config['show_club_internetadress_picture'])) : ?>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMS_HOMEPAGE_PICTURE'); ?></th>
+                <th><?php echo IconHelper::label('image', Text::_('COM_SPORTSMANAGEMENT_TEAMS_HOMEPAGE_PICTURE')); ?></th>
             <?php endif; ?>
             <?php if (!empty($this->config['show_club_number'])) : ?>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMS_CLUB_NUMBER'); ?></th>
+                <th><?php echo IconHelper::label('id', Text::_('COM_SPORTSMANAGEMENT_TEAMS_CLUB_NUMBER')); ?></th>
             <?php endif; ?>
-            <th><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMS_NAME_CLUBADDRESS'); ?></th>
+            <th><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_TEAMS_NAME_CLUBADDRESS')); ?></th>
             <?php if (!empty($this->config['show_club_playground'])) : ?>
-                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_PLAYGROUND'); ?></th>
+                <th><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_PLAYGROUND')); ?></th>
             <?php endif; ?>
         </tr>
         </thead>

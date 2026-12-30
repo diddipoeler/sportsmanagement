@@ -9,6 +9,8 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonAgeHelper;
@@ -30,7 +32,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
 $containerClass = $escape((string) ($this->divclassrow ?? ''));
 ?>
 <!-- person data START -->
-<h4><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_PERSONAL_DATA'); ?></h4>
+<h4><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PERSON_PERSONAL_DATA')); ?></h4>
 
 <div class="<?php echo $containerClass; ?> table-responsive" id="staff">
     <div class="col-md-6">
@@ -122,13 +124,13 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
         ?>
 
         <address>
-            <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_NAME'); ?></strong>
+            <strong><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PERSON_NAME')); ?></strong>
             <?php echo $outputName; ?>
         </address>
 
         <?php if (!empty($person->nickname)) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_NICKNAME'); ?></strong>
+                <strong><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PERSON_NICKNAME')); ?></strong>
                 <?php echo $escape($person->nickname); ?>
             </address>
         <?php endif; ?>
@@ -168,14 +170,14 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
             }
             ?>
             <address>
-                <strong><?php echo Text::_($outputStr); ?></strong>
+                <strong><?php echo IconHelper::label('birthday', Text::_($outputStr)); ?></strong>
                 <?php echo $birthdateStr; ?>
             </address>
 
             <?php if ($deathday !== '' && $deathday !== '0000-00-00') : ?>
                 <?php $deathdateStr = HTMLHelper::date($deathday, Text::_('COM_SPORTSMANAGEMENT_GLOBAL_DAYDATE')); ?>
                 <address>
-                    <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_DEATHDAY'); ?></strong>
+                    <strong><?php echo IconHelper::label('calendar', Text::_('COM_SPORTSMANAGEMENT_PERSON_DEATHDAY')); ?></strong>
                     <?php echo '&dagger; ' . $deathdateStr; ?>
                 </address>
             <?php endif; ?>
@@ -186,7 +188,7 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
         {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_ADDRESS'); ?></strong>
+                <strong><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_PERSON_ADDRESS')); ?></strong>
                 <?php
                 echo CountryPresentationHelper::address(
                     '',
@@ -206,7 +208,7 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
         {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_PHONE'); ?></strong>
+                <strong><?php echo IconHelper::label('phone', Text::_('COM_SPORTSMANAGEMENT_PERSON_PHONE')); ?></strong>
                 <?php echo $escape($person->phone); ?>
             </address>
             <?php
@@ -216,7 +218,7 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
         {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_MOBILE'); ?></strong>
+                <strong><?php echo IconHelper::label('mobile', Text::_('COM_SPORTSMANAGEMENT_PERSON_MOBILE')); ?></strong>
                 <?php echo $escape($person->mobile); ?>
             </address>
             <?php
@@ -227,7 +229,7 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
             $email = (string) $person->email;
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_EMAIL'); ?></strong>
+                <strong><?php echo IconHelper::label('email', Text::_('COM_SPORTSMANAGEMENT_PERSON_EMAIL')); ?></strong>
                 <?php
                 $user = $this->app->getIdentity();
                 if ($user->id || !($overallConfig['nospam_email'] ?? false))
@@ -250,7 +252,7 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
             $website = (string) $person->website;
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_WEBSITE'); ?></strong>
+                <strong><?php echo IconHelper::label('website', Text::_('COM_SPORTSMANAGEMENT_PERSON_WEBSITE')); ?></strong>
                 <?php echo HTMLHelper::_('link', $website, $escape($website), ['target' => '_blank', 'rel' => 'noopener noreferrer']); ?>
             </address>
             <?php
@@ -280,7 +282,7 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
         {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_POSITION'); ?></strong>
+                <strong><?php echo IconHelper::label('staff', Text::_('COM_SPORTSMANAGEMENT_PERSON_POSITION')); ?></strong>
                 <?php echo Text::_((string) ($this->inprojectinfo->position_name ?? '')); ?>
             </address>
             <?php
@@ -290,7 +292,7 @@ $containerClass = $escape((string) ($this->divclassrow ?? ''));
         {
             ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_REGISTRATIONNR'); ?></strong>
+                <strong><?php echo IconHelper::label('id', Text::_('COM_SPORTSMANAGEMENT_PERSON_REGISTRATIONNR')); ?></strong>
                 <?php echo $escape($person->knvbnr); ?>
             </address>
             <?php

@@ -9,6 +9,8 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -21,14 +23,14 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
 $databaseSelector = $this->input->getInt('cfg_which_database', 0) === 1 ? 1 : 0;
 $seasonId = max(0, $this->input->getInt('s', 0));
 ?>
-<h2><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_PLAYING_CAREER'); ?></h2>
+<h2><?php echo IconHelper::label('history', Text::_('COM_SPORTSMANAGEMENT_PERSON_PLAYING_CAREER')); ?></h2>
 <div class="<?php echo $escape($this->divclassrow); ?> table-responsive" id="referee_career">
     <table class="<?php echo $escape($this->config['career_table_class']); ?>">
         <thead>
         <tr class="sectiontableheader">
             <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_COMPETITION'); ?></th>
             <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_SEASON'); ?></th>
-            <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_POSITION'); ?></th>
+            <th class="td_l"><?php echo IconHelper::label('referee', Text::_('COM_SPORTSMANAGEMENT_PERSON_POSITION')); ?></th>
         </tr>
         </thead>
         <tbody>

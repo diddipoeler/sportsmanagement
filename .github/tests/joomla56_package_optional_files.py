@@ -18,6 +18,21 @@ BUILDER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BUILDER)
 
 
+def expected_projectteam_form():
+    """Apply only the reviewed projectteam media changes to the retired fixture."""
+    form = ET.parse(FORM_FIXTURES / "projectteam.xml").getroot()
+    media = {field.get("name"): field for field in form.iter("field") if field.get("type") == "media"}
+    for name in ("logo_big", "picture", "trikot_home", "trikot_away"):
+        field = media[name]
+        assert field.attrib.pop("showon") == "show_info:1[AND]show_image:1", name
+    for name, old, new in (("trikot_home", "clubs_trikot_home", "clubkits_home"),
+                           ("trikot_away", "clubs_trikot_away", "clubkits_away")):
+        field = media[name]
+        assert field.get("targetfolder") == old, name
+        field.set("targetfolder", new)
+    return form
+
+
 class OptionalFilesTest(unittest.TestCase):
     def test_retired_obsolete_helpers_require_dependencies_and_no_runtime_references(self):
         expected = {PurePosixPath(p) for p in BUILDER.SOURCE_RETIRED_OBSOLETE_HELPERS}
@@ -854,7 +869,7 @@ class OptionalFilesTest(unittest.TestCase):
     def test_reviewed_migrated_forms_preserve_xml_semantics(self):
         path = PurePosixPath("admin/models/forms/projectteam.xml")
         self.assertFalse((ROOT / path).exists())
-        legacy = ET.parse(FORM_FIXTURES / path.name).getroot()
+        legacy = expected_projectteam_form()
         native = ET.parse(ROOT / "admin/forms" / path.name).getroot()
         self.assertEqual(BUILDER.form_signature(legacy, root=True),
                          BUILDER.form_signature(native, root=True))
@@ -1027,7 +1042,7 @@ class OptionalFilesTest(unittest.TestCase):
         self.assertFalse((ROOT / "admin/models/forms/round.xml").exists())
 
     def test_native_projectteam_form_preserves_legacy_fields(self):
-        legacy = ET.parse(FORM_FIXTURES / "projectteam.xml").getroot()
+        legacy = expected_projectteam_form()
         native = ET.parse(ROOT / "admin/forms/projectteam.xml").getroot()
         self.assertEqual(native.get("addfieldprefix"),
                          r"Diddipoeler\Component\SportsManagement\Administrator\Field")

@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Allplaygrounds;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Model\AllplaygroundsModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementHtmlView;
@@ -61,6 +62,11 @@ final class HtmlView extends SportsManagementHtmlView
      */
     public function display($tpl = null)
     {
+        $iconDocument = $this->getDocument();
+        if ($iconDocument instanceof HtmlDocument) {
+            $iconDocument->getWebAssetManager()->useStyle('fontawesome');
+        }
+
         $model = $this->getModel();
 
         if (!$model instanceof AllplaygroundsModel) {

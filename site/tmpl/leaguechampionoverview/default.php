@@ -9,10 +9,11 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Uri\Uri;
 
 echo $this->loadTemplate('jsm_warnings');
 echo $this->loadTemplate('jsm_tips');
@@ -50,8 +51,8 @@ $renderEntry = static function (string $season, object $entry, bool $compact = f
     $projectLabel = trim($season . (($entry->project_name ?? '') !== '' ? ' - ' . $entry->project_name : ''));
     $project = HTMLHelper::link($rankingLink($entry), htmlspecialchars($projectLabel, ENT_QUOTES, 'UTF-8'));
     $published = !empty($entry->published)
-        ? HTMLHelper::image(Uri::root() . 'media/com_sportsmanagement/jl_images/won.png', 'published', ['title' => 'published'])
-        : HTMLHelper::image(Uri::root() . 'media/com_sportsmanagement/jl_images/lost.png', 'unpublished', ['title' => 'unpublished']);
+        ? IconHelper::icon('published', Text::_('JPUBLISHED'))
+        : IconHelper::icon('unpublished', Text::_('JUNPUBLISHED'));
     $matches = Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_MATCHES') . ':' . (int) ($entry->project_count_matches ?? 0);
 
     if ((int) ($entry->teamid ?? 0) <= 0) {
@@ -127,9 +128,9 @@ li.hm2 { float: left; list-style-type: none; margin-right: 15px; }
         <table class="<?php echo htmlspecialchars((string) ($this->config['table_class'] ?? 'table'), ENT_QUOTES, 'UTF-8'); ?>">
             <thead>
                 <tr>
-                    <th><?php echo Text::_('Mannschaft'); ?></th>
-                    <th><?php echo Text::_('Titel'); ?></th>
-                    <th><?php echo Text::_('Saisons'); ?></th>
+                    <th><?php echo IconHelper::label('team', Text::_('Mannschaft')); ?></th>
+                    <th><?php echo IconHelper::label('league', Text::_('Titel')); ?></th>
+                    <th><?php echo IconHelper::label('calendar', Text::_('Saisons')); ?></th>
                 </tr>
             </thead>
             <tbody>

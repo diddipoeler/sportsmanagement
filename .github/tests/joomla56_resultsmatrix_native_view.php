@@ -150,6 +150,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View {
 namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    require $root . '/site/src/Helper/IconHelper.php';
     require $root . '/site/src/Helper/MatrixPresentationHelper.php';
     require $root . '/site/src/Model/ResultsmatrixModel.php';
     require $root . '/site/src/View/Resultsmatrix/HtmlView.php';

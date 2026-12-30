@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Referee;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ExtendedDataHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonNameFormatter;
 use Diddipoeler\Component\SportsManagement\Site\Model\RefereeModel;
@@ -53,6 +54,11 @@ final class HtmlView extends SportsManagementProjectHtmlView
      */
     protected function prepareView(): void
     {
+        $iconDocument = $this->getDocument();
+        if ($iconDocument instanceof HtmlDocument) {
+            $iconDocument->getWebAssetManager()->useStyle('fontawesome');
+        }
+
         $model = $this->getModel();
 
         if (!$model instanceof RefereeModel) {

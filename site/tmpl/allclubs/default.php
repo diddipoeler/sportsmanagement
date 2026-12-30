@@ -9,6 +9,8 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Joomla\CMS\Language\Text;
 
 Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
@@ -47,12 +49,10 @@ $assets->registerAndUseScript(
                     data-jsm-auto-submit
                 >
                 <button type="submit" class="btn btn-primary" title="<?php echo $this->escape(Text::_('JGLOBAL_FILTER_BUTTON')); ?>">
-                    <span class="icon-search" aria-hidden="true"></span>
-                    <?php echo Text::_('JGLOBAL_FILTER_BUTTON'); ?>
+                    <?php echo IconHelper::label('search', Text::_('JGLOBAL_FILTER_BUTTON')); ?>
                 </button>
                 <button type="button" class="btn btn-outline-secondary" data-jsm-clear-filter>
-                    <span class="icon-remove" aria-hidden="true"></span>
-                    <?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?>
+                    <?php echo IconHelper::label('clear', Text::_('JSEARCH_FILTER_CLEAR')); ?>
                 </button>
 
                 <joomla-field-fancy-select search-placeholder="<?php echo $this->escape(Text::_('JGLOBAL_TYPE_OR_SELECT_SOME_OPTIONS')); ?>">

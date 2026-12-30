@@ -11,6 +11,8 @@
 /** SportsManagement referees list for Joomla 5/6. */
 defined('_JEXEC') or die('Restricted access');
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonAgeHelper;
@@ -61,7 +63,7 @@ $position = null;
                 ?>
                 <tr class="sectiontableheader">
                     <th colspan="<?php echo $colspan; ?>">
-                        <?php echo Text::_($position); ?>
+                        <?php echo IconHelper::label('referee', Text::_($position)); ?>
                     </th>
                     <?php if ($showGamesCount) : ?>
                         <th class="text-center">

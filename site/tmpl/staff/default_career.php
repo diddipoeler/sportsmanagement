@@ -9,6 +9,8 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -33,7 +35,7 @@ $modalMode = (int) ($overallConfig['use_jquery_modal'] ?? 0);
 $personSlug = (string) ($this->person->slug ?? '');
 ?>
 <div class="<?php echo $containerClass; ?> table-responsive" id="staff">
-    <h4><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_STAFF_CAREER'); ?></h4>
+    <h4><?php echo IconHelper::label('history', Text::_('COM_SPORTSMANAGEMENT_PERSON_STAFF_CAREER')); ?></h4>
     <table class="<?php echo $tableClass; ?>">
         <tr>
             <td>
@@ -43,9 +45,9 @@ $personSlug = (string) ($this->person->slug ?? '');
                         <tr class="sectiontableheader">
                             <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_COMPETITION'); ?></th>
                             <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_SEASON'); ?></th>
-                            <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_TEAM'); ?></th>
-                            <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_PLAYERS_PICTURE'); ?></th>
-                            <th class="td_l"><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_POSITION'); ?></th>
+                            <th class="td_l"><?php echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PERSON_TEAM')); ?></th>
+                            <th class="td_l"><?php echo IconHelper::label('image', Text::_('COM_SPORTSMANAGEMENT_TEAMINFO_PLAYERS_PICTURE')); ?></th>
+                            <th class="td_l"><?php echo IconHelper::label('staff', Text::_('COM_SPORTSMANAGEMENT_PERSON_POSITION')); ?></th>
                         </tr>
                     </thead>
                     <tbody>

@@ -9,6 +9,8 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\PersonAgeHelper;
@@ -53,7 +55,7 @@ $resolvePicture = static function (string $picture) use ($pictureBase): string {
     return rtrim($pictureBase, '/') . '/' . ltrim($picture, '/');
 };
 ?>
-<h2><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_PERSONAL_DATA'); ?></h2>
+<h2><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PERSON_PERSONAL_DATA')); ?></h2>
 
 <div class="<?php echo $escape($this->divclassrow); ?> table-responsive" id="referee_info">
     <div class="col-md-6">
@@ -135,13 +137,13 @@ $resolvePicture = static function (string $picture) use ($pictureBase): string {
         }
         ?>
         <address>
-            <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_NAME'); ?></strong>
+            <strong><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PERSON_NAME')); ?></strong>
             <?php echo $outputName; ?>
         </address>
 
         <?php if (!empty($this->referee->nickname)) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_NICKNAME'); ?></strong>
+                <strong><?php echo IconHelper::label('person', Text::_('COM_SPORTSMANAGEMENT_PERSON_NICKNAME')); ?></strong>
                 <?php echo $escape($this->referee->nickname); ?>
             </address>
         <?php endif; ?>
@@ -166,14 +168,14 @@ $resolvePicture = static function (string $picture) use ($pictureBase): string {
             };
             ?>
             <address>
-                <strong><?php echo Text::_($label); ?></strong>
+                <strong><?php echo IconHelper::label('birthday', Text::_($label)); ?></strong>
                 <?php echo $birthdayValue; ?>
             </address>
         <?php endif; ?>
 
         <?php if (!empty($this->referee->address) && (int) ($this->config['show_person_address'] ?? 0) === 1) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_ADDRESS'); ?></strong>
+                <strong><?php echo IconHelper::label('address', Text::_('COM_SPORTSMANAGEMENT_PERSON_ADDRESS')); ?></strong>
                 <?php
                 echo CountryPresentationHelper::address(
                     '',
@@ -190,21 +192,21 @@ $resolvePicture = static function (string $picture) use ($pictureBase): string {
 
         <?php if (!empty($this->referee->phone) && (int) ($this->config['show_person_phone'] ?? 0) === 1) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_PHONE'); ?></strong>
+                <strong><?php echo IconHelper::label('phone', Text::_('COM_SPORTSMANAGEMENT_PERSON_PHONE')); ?></strong>
                 <?php echo $escape($this->referee->phone); ?>
             </address>
         <?php endif; ?>
 
         <?php if (!empty($this->referee->mobile) && (int) ($this->config['show_person_mobile'] ?? 0) === 1) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_MOBILE'); ?></strong>
+                <strong><?php echo IconHelper::label('mobile', Text::_('COM_SPORTSMANAGEMENT_PERSON_MOBILE')); ?></strong>
                 <?php echo $escape($this->referee->mobile); ?>
             </address>
         <?php endif; ?>
 
         <?php if (!empty($this->referee->email) && (int) ($this->config['show_person_email'] ?? 0) === 1) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_EMAIL'); ?></strong>
+                <strong><?php echo IconHelper::label('email', Text::_('COM_SPORTSMANAGEMENT_PERSON_EMAIL')); ?></strong>
                 <?php
                 $email = (string) $this->referee->email;
                 $identity = $this->app->getIdentity();
@@ -219,7 +221,7 @@ $resolvePicture = static function (string $picture) use ($pictureBase): string {
 
         <?php if (!empty($this->referee->website) && (int) ($this->config['show_person_website'] ?? 0) === 1) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_WEBSITE'); ?></strong>
+                <strong><?php echo IconHelper::label('website', Text::_('COM_SPORTSMANAGEMENT_PERSON_WEBSITE')); ?></strong>
                 <?php
                 echo HTMLHelper::link(
                     (string) $this->referee->website,
@@ -258,14 +260,14 @@ $resolvePicture = static function (string $picture) use ($pictureBase): string {
 
         <?php if (!empty($this->referee->position_name)) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_POSITION'); ?></strong>
+                <strong><?php echo IconHelper::label('referee', Text::_('COM_SPORTSMANAGEMENT_PERSON_POSITION')); ?></strong>
                 <?php echo Text::_((string) $this->referee->position_name); ?>
             </address>
         <?php endif; ?>
 
         <?php if (!empty($this->referee->knvbnr) && (int) ($this->config['show_person_regnr'] ?? 0) === 1) : ?>
             <address>
-                <strong><?php echo Text::_('COM_SPORTSMANAGEMENT_PERSON_REGISTRATIONNR'); ?></strong>
+                <strong><?php echo IconHelper::label('id', Text::_('COM_SPORTSMANAGEMENT_PERSON_REGISTRATIONNR')); ?></strong>
                 <?php echo $escape($this->referee->knvbnr); ?>
             </address>
         <?php endif; ?>

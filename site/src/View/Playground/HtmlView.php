@@ -163,6 +163,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $document->setTitle($pageTitle);
 
         if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
             $document->addCustomTag(
                 '<meta property="og:title" content="'
                 . htmlspecialchars($name, ENT_QUOTES, 'UTF-8')

@@ -11,31 +11,19 @@
 /** SportsManagement all project rounds result layout for Joomla 5/6. */
 defined('_JEXEC') or die('Restricted access');
 
-use Joomla\CMS\HTML\HTMLHelper;
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
 use Joomla\CMS\Language\Text;
 ?>
 <div class="<?php echo $this->escape($this->divclassrow); ?>" id="allprojectrounds-results">
     <?php if (!empty($this->config['show_button_download_pdf'])) : ?>
-        <button type="button" class="btn" onclick="downpdf('allprojectrounds');">
-            <?php
-            echo HTMLHelper::image(
-                'media/com_sportsmanagement/jl_images/pdf.png',
-                Text::_('COM_SPORTSMANAGEMENT_FES_OVERALL_PARAM_LABEL_SHOW_BUTTON_DOWNLOAD_PDF'),
-                ['width' => 40]
-            );
-            ?> PDF
+        <button type="button" class="btn btn-outline-secondary" onclick="downpdf('allprojectrounds');" title="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_FES_OVERALL_PARAM_LABEL_SHOW_BUTTON_DOWNLOAD_PDF')); ?>">
+            <?php echo IconHelper::label('report', 'PDF'); ?>
         </button>
     <?php endif; ?>
 
     <?php if (!empty($this->config['show_button_download_excel'])) : ?>
-        <button type="button" class="btn" onclick="downexcel('allprojectrounds');">
-            <?php
-            echo HTMLHelper::image(
-                'media/com_sportsmanagement/jl_images/excel.png',
-                Text::_('COM_SPORTSMANAGEMENT_FES_OVERALL_PARAM_LABEL_SHOW_BUTTON_DOWNLOAD_EXCEL'),
-                ['width' => 40]
-            );
-            ?> EXCEL
+        <button type="button" class="btn btn-outline-secondary" onclick="downexcel('allprojectrounds');" title="<?php echo $this->escape(Text::_('COM_SPORTSMANAGEMENT_FES_OVERALL_PARAM_LABEL_SHOW_BUTTON_DOWNLOAD_EXCEL')); ?>">
+            <?php echo IconHelper::label('excel', 'EXCEL'); ?>
         </button>
     <?php endif; ?>
 

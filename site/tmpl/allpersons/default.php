@@ -9,6 +9,8 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Joomla\CMS\Language\Text;
 
 Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
@@ -36,15 +38,15 @@ $endRange = (int) $this->params->get('character_filter_end_hex', 0);
           action="<?php echo htmlspecialchars($this->uri->toString(), ENT_QUOTES, 'UTF-8'); ?>"
           method="post">
         <fieldset class="filters">
-            <legend class="hidelabeltxt"><?php echo Text::_('JGLOBAL_FILTER_LABEL'); ?></legend>
+            <legend class="visually-hidden"><?php echo Text::_('JGLOBAL_FILTER_LABEL'); ?></legend>
             <div class="filter-search">
                 <input type="text" name="filter_search" id="filter_search"
                        value="<?php echo $this->escape($this->filter); ?>" class="form-control w-auto" data-jsm-auto-submit>
-                <button type="submit" class="btn">
-                    <span class="icon-search" aria-hidden="true"></span><?php echo Text::_('JGLOBAL_FILTER_BUTTON'); ?>
+                <button type="submit" class="btn btn-primary">
+                    <?php echo IconHelper::label('search', Text::_('JGLOBAL_FILTER_BUTTON')); ?>
                 </button>
                 <button type="button" class="btn btn-outline-secondary" id="clear-person-search" data-jsm-clear-filter>
-                    <span class="icon-remove" aria-hidden="true"></span><?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?>
+                    <?php echo IconHelper::label('clear', Text::_('JSEARCH_FILTER_CLEAR')); ?>
                 </button>
 
                 <joomla-field-fancy-select search-placeholder="<?php echo $this->escape(Text::_('JGLOBAL_TYPE_OR_SELECT_SOME_OPTIONS')); ?>">

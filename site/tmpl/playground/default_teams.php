@@ -9,6 +9,8 @@
  */
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -49,7 +51,7 @@ echo $this->loadTemplate('jsm_notes');
                 $description = (string) ($teamInfo->notes ?? '');
 
                 if ($description !== '') {
-                    echo Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_TEAMINFO')
+                    echo IconHelper::label('team', Text::_('COM_SPORTSMANAGEMENT_PLAYGROUND_TEAMINFO'))
                         . ' ' . HTMLHelper::_('content.prepare', $description);
                 }
                 ?>

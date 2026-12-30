@@ -75,6 +75,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $document->setTitle($this->title);
 
         if ($document instanceof HtmlDocument) {
+            $document->getWebAssetManager()->useStyle('fontawesome');
             $document->getWebAssetManager()->registerAndUseStyle(
                 'com_sportsmanagement.staff',
                 Uri::root(true) . '/components/com_sportsmanagement/assets/css/staff.css'

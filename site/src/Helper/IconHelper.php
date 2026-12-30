@@ -27,6 +27,8 @@ final class IconHelper
         'previous' => 'arrow-left', 'next' => 'arrow-right',
         'matrix' => 'table', 'print' => 'print', 'excel' => 'file-excel',
         'mediawiki' => 'file-export', 'curve' => 'chart-line', 'home' => 'home',
+        'search' => 'search', 'clear' => 'times', 'league' => 'trophy',
+        'image' => 'image', 'published' => 'check', 'unpublished' => 'times',
         'away' => 'plane', 'hits' => 'eye', 'total' => 'calculator',
     ];
 

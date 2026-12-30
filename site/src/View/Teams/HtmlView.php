@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Teams;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Document\HtmlDocument;
 use Diddipoeler\Component\SportsManagement\Site\Model\TeamsModel;
 use Diddipoeler\Component\SportsManagement\Site\View\SportsManagementProjectHtmlView;
 use Joomla\CMS\Language\Text;
@@ -44,6 +45,11 @@ final class HtmlView extends SportsManagementProjectHtmlView
      */
     protected function prepareView(): void
     {
+        $iconDocument = $this->getDocument();
+        if ($iconDocument instanceof HtmlDocument) {
+            $iconDocument->getWebAssetManager()->useStyle('fontawesome');
+        }
+
         /** @var TeamsModel $model */
         $model = $this->getModel();
 

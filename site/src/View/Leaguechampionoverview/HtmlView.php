@@ -72,6 +72,7 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->warnings = array_merge($this->warnings, $data['warnings']);
 
         if ($this->document instanceof HtmlDocument) {
+            $this->document->getWebAssetManager()->useStyle('fontawesome');
             $this->document->getWebAssetManager()->registerAndUseScript(
                 'com_sportsmanagement.league-champion-overview',
                 Uri::root(true) . '/components/' . $this->option . '/assets/js/smsportsmanagement.js',

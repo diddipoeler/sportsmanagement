@@ -10,6 +10,8 @@
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Site\Helper\IconHelper;
+
 use Diddipoeler\Component\SportsManagement\Site\Helper\CountryPresentationHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\ModalImageHelper;
 use Diddipoeler\Component\SportsManagement\Site\Helper\SiteRouteHelper;
@@ -46,7 +48,7 @@ $pictureUrl = static function (string $picture) use ($pictureServer): string {
             <?php if ($this->columns) : ?>
                 <?php foreach ($this->columns as $value) : ?>
                     <th class="" id="">
-                        <?php echo HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_FES_ALLPERSONS_' . strtoupper($value), 'v.' . $value, $this->sortDirection, $this->sortColumn); ?>
+                        <?php echo (in_array($value, ['firstname', 'lastname', 'nickname'], true) ? IconHelper::icon('person') . ' ' : '') . HTMLHelper::_('grid.sort', 'COM_SPORTSMANAGEMENT_FES_ALLPERSONS_' . strtoupper($value), 'v.' . $value, $this->sortDirection, $this->sortColumn); ?>
                     </th>
                 <?php endforeach; ?>
             <?php endif; ?>
