@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\ParameterType;
 
@@ -283,8 +284,14 @@ final class TeamsModel extends SportsManagementListModel
             return $db->loadObjectList() ?: [];
         };
 
+        $sportsTypes = $load($db, '#__sportsmanagement_sports_type');
+
+        foreach ($sportsTypes as $sportsType) {
+            $sportsType->text = Text::_((string) $sportsType->text);
+        }
+
         return [
-            'sportstypes' => $load($db, '#__sportsmanagement_sports_type'),
+            'sportstypes' => $sportsTypes,
             'agegroups' => $load($db, '#__sportsmanagement_agegroup'),
         ];
     }

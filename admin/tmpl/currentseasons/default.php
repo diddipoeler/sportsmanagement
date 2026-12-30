@@ -107,7 +107,7 @@ use Joomla\CMS\Router\Route;
                             <span class="text-body-secondary small">
                                 <?php echo htmlspecialchars((string) $item->season, ENT_QUOTES, 'UTF-8'); ?>
                                 · <?php echo htmlspecialchars((string) $item->league, ENT_QUOTES, 'UTF-8'); ?>
-                                · <?php echo htmlspecialchars((string) $item->sportstype, ENT_QUOTES, 'UTF-8'); ?>
+                                · <?php echo htmlspecialchars(Text::_((string) $item->sportstype), ENT_QUOTES, 'UTF-8'); ?>
                                 <?php if (!empty($item->country)) : ?>
                                     · <?php echo htmlspecialchars((string) $item->country, ENT_QUOTES, 'UTF-8'); ?>
                                 <?php endif; ?>
