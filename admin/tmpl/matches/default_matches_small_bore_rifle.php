@@ -401,7 +401,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
 					?>
 
 					<?php
-					$append = 'style="background-color:white"';
+					$append = '';
 					$append .= ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 					?>
                     <td id="round_id" style="text-align:center; ">
@@ -424,7 +424,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
 						}
 
 
-						$append = 'style="background-color:white"';
+						$append = '';
 
 						if ($row->projectteam1_id == 0)
 						{
@@ -453,7 +453,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
                     </td>
                     <td id="projectteam2_id" class="left" nowrap="">
 						<?php
-						$append = 'style="background-color:white"';
+						$append = '';
 
 						if ($row->projectteam2_id == 0)
 						{
@@ -612,7 +612,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
 
                     <td class="center">
 						<?php
-						$appendselect = 'style="background-color:white" onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
+						$appendselect = ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 						echo HTMLHelper::_('select.genericlist', $this->lists['articles'],
 							'content_id' . $row->id, 'class="form-control form-control-inline" size="1" ' . $appendselect, 'value', 'text',
 							$row->content_id
