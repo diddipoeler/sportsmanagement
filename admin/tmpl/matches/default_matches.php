@@ -333,7 +333,7 @@ $attribs['onChange'] = "document.getElementById('cb" . $i . "').checked=true";
 							$append = '';
 							$append .= ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 							echo HTMLHelper::_('select.genericlist', $this->playgrounds, 'playground_id' . $row->id,
-								'class="form-control form-control-inline" size="1"' . $append, 'value', 'text', $row->playground_id 
+								'class="form-select w-auto" size="1"' . $append, 'value', 'text', $row->playground_id 
 							); ?>
 						</td>
 					<?php }
@@ -360,7 +360,7 @@ $attribs['onChange'] = "document.getElementById('cb" . $i . "').checked=true";
                         <td class="center">
 							<?php
 							echo HTMLHelper::_('select.genericlist', $this->lists['divisions'], 'division_id' . $row->id,
-								'class="form-control form-control-inline" size="1"' . $append, 'value', 'text', $row->division_id
+								'class="form-select w-auto" size="1"' . $append, 'value', 'text', $row->division_id
 							);
 							?>
 							<?php
@@ -379,7 +379,7 @@ $attribs['onChange'] = "document.getElementById('cb" . $i . "').checked=true";
 						<td id="round_id" style="text-align:center; ">
 							<?php
 							echo HTMLHelper::_('select.genericlist', $this->lists['project_change_rounds'], 'round_id' . $row->id,
-								'class="form-control form-control-inline" size="1"' . $append, 'value', 'text', $row->round_id
+								'class="form-select w-auto" size="1"' . $append, 'value', 'text', $row->round_id
 							);
 							?>
 						</td>
@@ -408,7 +408,7 @@ $attribs['onChange'] = "document.getElementById('cb" . $i . "').checked=true";
 
 						$append .= ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 						echo HTMLHelper::_('select.genericlist', $this->lists['teams_' . $row->divhomeid], 'projectteam1_id' . $row->id,
-							'class="form-control form-control-inline" size="1"' . $append, 'value', 'text', $row->projectteam1_id
+							'class="form-select w-auto" size="1"' . $append, 'value', 'text', $row->projectteam1_id
 						);
 						?>
                         <br>
@@ -437,7 +437,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
 
 						$append .= ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 						echo HTMLHelper::_('select.genericlist', $this->lists['teams_' . $row->divhomeid], 'projectteam2_id' . $row->id,
-							'class="form-control form-control-inline" size="1"' . $append, 'value', 'text', $row->projectteam2_id
+							'class="form-select w-auto" size="1"' . $append, 'value', 'text', $row->projectteam2_id
 						);
 						?>
                         <br>
@@ -653,7 +653,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
 							<?php
 							$appendselect = ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 							echo HTMLHelper::_('select.genericlist', $this->lists['match_result_type'],
-								'match_result_type' . $row->id, 'class="form-control form-control-inline" size="1" ' . $appendselect, 'value', 'text',
+								'match_result_type' . $row->id, 'class="form-select w-auto" size="1" ' . $appendselect, 'value', 'text',
 								$row->match_result_type
 							);
 							?>
@@ -671,7 +671,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
 								{
 									$appendselect = ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 									echo HTMLHelper::_('select.genericlist', $this->selectlist['result_type'],
-										'result_type' . $row->id, 'class="form-control form-control-inline" size="1" ' . $appendselect, 'value', 'text',
+										'result_type' . $row->id, 'class="form-select w-auto" size="1" ' . $appendselect, 'value', 'text',
 										$row->result_type
 									);
 								}
@@ -697,7 +697,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
 
 							$appendselect = ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 							echo HTMLHelper::_('select.genericlist', $this->lists['articles'],
-								'content_id' . $row->id, 'class="form-control form-control-inline" size="1" ' . $appendselect, 'value', 'text',
+								'content_id' . $row->id, 'class="form-select w-auto" size="1" ' . $appendselect, 'value', 'text',
 								$row->content_id
 							);
 
@@ -748,7 +748,7 @@ echo HTMLHelper::_('image','administrator/components/com_sportsmanagement/assets
 	
 							$append .= ' onchange="document.getElementById(\'cb' . $i . '\').checked=true" ';
 							echo HTMLHelper::_('select.genericlist', $this->lists['teams_' . $row->divhomeid], 'referee_id' . $row->id,
-								'class="form-control form-control-inline" size="1"' . $append, 'value', 'text', $row->referee_id
+								'class="form-select w-auto" size="1"' . $append, 'value', 'text', $row->referee_id
 							);	
 						}
 						else
