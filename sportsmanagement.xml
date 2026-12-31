@@ -84,7 +84,7 @@
     </media>
 
     <administration>
-        <menu img="../administrator/components/com_sportsmanagement/assets/icons/transparent_schrift_16.png">COM_SPORTSMANAGEMENT_MENU</menu>
+        <menu img="../administrator/components/com_sportsmanagement/assets/icons/transparent_schrift_16.png">COM_SPORTSMANAGEMENT</menu>
         <submenu>
             <menu view="clubs" img="../administrator/components/com_sportsmanagement/assets/icons/transparent_schrift_16.png" alt="COM_SPORTSMANAGEMENT_D_MENU_CLUBS">COM_SPORTSMANAGEMENT_D_MENU_CLUBS</menu>
             <menu view="teams" img="../administrator/components/com_sportsmanagement/assets/icons/transparent_schrift_16.png" alt="COM_SPORTSMANAGEMENT_D_MENU_CLUBS">COM_SPORTSMANAGEMENT_D_MENU_TEAMS</menu>
