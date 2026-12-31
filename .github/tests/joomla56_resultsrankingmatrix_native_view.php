@@ -177,6 +177,7 @@ namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
     require $root . '/site/src/Helper/MatrixPresentationHelper.php';
+    require_once $root . '/site/src/Helper/IconHelper.php';
     require $root . '/site/src/View/Resultsrankingmatrix/HtmlView.php';
 
     $class = \Diddipoeler\Component\SportsManagement\Site\View\Resultsrankingmatrix\HtmlView::class;
@@ -270,6 +271,7 @@ namespace {
 
         $wrong = new $class();
         $wrong->model = new \stdClass();
+        $wrong->document = $view->document;
         try {
             $prepare->invoke($wrong);
             throw new \RuntimeException('Triple view accepted the wrong native MVC model.');
