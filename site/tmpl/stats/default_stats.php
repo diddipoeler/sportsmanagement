@@ -71,9 +71,7 @@ echo $this->loadTemplate('jsm_tips');
 					<?php
 					if ($this->totals->playedmatches > 0 && $this->highest_away)
 					{
-						$projectteamid = $this->highest_away->project_hometeam_id;
-						$homeTeaminfo  = sportsmanagementModelProject::getTeaminfo($projectteamid);
-						echo $homeTeaminfo->name . " - " . $this->highest_away->guestteam;
+						echo $this->highest_away->hometeam . " - " . $this->highest_away->guestteam;
 					}
 
 					?>
@@ -89,12 +87,12 @@ echo $this->loadTemplate('jsm_tips');
 		<?php else
 
 			:
-			if (($this->highest_home->homegoals - $this->highest_home->guestgoals) > ($this->highest_away->guestgoals - $this->highest_away->homegoals)
-			)
-			{
-				$this->highest = $this->highest_home;
-			}
-			else
+			// Either side can be missing, for example before the first match of a season.
+			$this->highest = $this->highest_home;
+
+			if ($this->highest_away && (!$this->highest_home
+				|| $this->highest_home->homegoals - $this->highest_home->guestgoals
+					<= $this->highest_away->guestgoals - $this->highest_away->homegoals))
 			{
 				$this->highest = $this->highest_away;
 			}
@@ -102,10 +100,10 @@ echo $this->loadTemplate('jsm_tips');
             <tr class="sectiontableentry2">
                 <td class="statlabel"><b><?php echo Text::_('COM_SPORTSMANAGEMENT_STATS_MATCHES_HIGHEST_WIN'); ?>:</b>
                     <br/>
-					<?php echo $this->highest->hometeam . " - " . $this->highest->guestteam; ?>
+					<?php echo $this->highest ? $this->highest->hometeam . " - " . $this->highest->guestteam : ''; ?>
                 </td>
                 <td class="statvalue"><br/>
-					<?php echo $this->highest->homegoals . " : " . $this->highest->guestgoals; ?>
+					<?php echo $this->highest ? $this->highest->homegoals . " : " . $this->highest->guestgoals : ''; ?>
                 </td>
             </tr>
 		<?php endif; ?>
