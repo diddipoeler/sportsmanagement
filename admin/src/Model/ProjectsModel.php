@@ -130,7 +130,41 @@ final class ProjectsModel extends SportsManagementListModel
         $input = $app->getInput();
         $previousFilters = $app->getUserState($this->context . '.filter', []);
         $previousFilters = is_array($previousFilters) ? $previousFilters : [];
+        $previousList = $app->getUserState($this->context . '.list', []);
+        $previousList = is_array($previousList) ? $previousList : [];
+
         parent::populateState($ordering, $direction);
+
+        // Joomla's native list[limit] makes ListModel use its modern list
+        // state. The legacy grid.sort fields still override ordering for
+        // the current request, but Joomla does not persist that override.
+        // Store the resolved, validated ordering in both session formats.
+        $sortColumn = $this->state->get('list.ordering',
+            $previousList['ordering'] ?? $app->getUserState($this->context . '.ordercol', $ordering));
+        $sortDirection = $this->state->get('list.direction',
+            $previousList['direction'] ?? $app->getUserState($this->context . '.orderdirn', $direction));
+        $sortColumn = is_string($sortColumn) && in_array($sortColumn, $this->filter_fields, true)
+            ? $sortColumn : $ordering;
+        $sortDirection = is_string($sortDirection) && in_array(strtoupper($sortDirection), ['ASC', 'DESC'], true)
+            ? strtoupper($sortDirection) : $direction;
+
+        $list = $app->getUserState($this->context . '.list', []);
+        $list = is_array($list) ? $list : [];
+        $list['ordering'] = $sortColumn;
+        $list['direction'] = $sortDirection;
+        $list['fullordering'] = $sortColumn . ' ' . $sortDirection;
+        // A newly stored native list must also retain Joomla's page size.
+        $list['limit'] = (int) $this->state->get('list.limit',
+            $previousList['limit'] ?? $app->get('list_limit', 25));
+
+        $this->setState('list.ordering', $sortColumn);
+        $this->setState('list.direction', $sortDirection);
+        $this->setState('list.fullordering', $list['fullordering']);
+        $this->setState('list.limit', $list['limit']);
+        $app->setUserState($this->context . '.list', $list);
+        $app->setUserState($this->context . '.ordercol', $sortColumn);
+        $app->setUserState($this->context . '.orderdirn', $sortDirection);
+
         $filters = [
             'search' => ['filter_search', 'string'],
             'state' => ['filter_state', 'string'],

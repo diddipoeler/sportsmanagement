@@ -30,7 +30,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
-      - name: Gate verified candidates on native frontend and asset regressions
+      - name: Gate verified candidates on native frontend, administrator and asset regressions
         run: |
           set -euo pipefail
           python3 .github/tests/joomla56_component_version_contract.py
@@ -38,6 +38,7 @@ jobs:
           php .github/tests/joomla56_frontend_icons.php
           php .github/tests/joomla56_shared_icon_document.php
           php .github/tests/joomla56_administrator_application_root.php
+          php .github/tests/joomla56_projects_ordering.php
           php .github/tests/joomla56_rosteralltime_layout.php
           php .github/tests/joomla56_site_document_assets.php
           php .github/tests/joomla56_prediction_icon_navigation.php
