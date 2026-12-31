@@ -74,7 +74,7 @@
         description="COM_SPORTSMANAGEMENT_TABS_PICTURE_DESC">
         <field
             name="picture"
-            type="media"
+            type="media" targetfolder="divisions"
             default=""
             label="COM_SPORTSMANAGEMENT_ADMIN_DIVISION_EDIT_PICTURE"
             description="COM_SPORTSMANAGEMENT_ADMIN_DIVISION_EDIT_PICTURE"
