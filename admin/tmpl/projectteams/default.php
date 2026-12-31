@@ -19,6 +19,8 @@ use Joomla\CMS\Router\Route;
 $listOrder = (string) $this->state->get('list.ordering', $this->individualProject ? 'ppl.lastname' : 't.name');
 $listDirn = (string) $this->state->get('list.direction', 'ASC');
 $pid = (int) $this->project_id;
+$canEdit = $this->user !== null && $this->user->authorise('core.edit', 'com_sportsmanagement');
+$userId = (int) ($this->user->id ?? 0);
 $divisionMode = (string) $this->project->project_type === 'DIVISIONS_LEAGUE';
 $allowProjectChange = (bool) ComponentHelper::getParams('com_sportsmanagement')
     ->get('show_option_projectteam_change', false);
@@ -138,11 +140,24 @@ $divisionStatFields = [
             </thead>
             <tbody>
                 <?php foreach ($this->items as $i => $item) :
-                    $id = (int) $item->id; ?>
+                    $id = (int) $item->id;
+                    $checkedOut = (int) ($item->checked_out ?? 0);
+                    $isCheckedOut = $checkedOut > 0 && $checkedOut !== $userId;
+                    // Use the same native edit task as the toolbar, with the project-team
+                    // record ID (not the club or season-team ID).
+                    $editUrl = !$this->individualProject && $canEdit && !$isCheckedOut && $id > 0 && $pid > 0
+                        ? Route::_('index.php?option=com_sportsmanagement&task=projectteam.edit&id=' . $id . '&pid=' . $pid)
+                        : ''; ?>
                     <tr>
                         <td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, $id); ?></td>
                         <td>
-                            <strong><?php echo $this->escape((string) $item->name); ?></strong>
+                            <strong>
+                                <?php if ($editUrl !== '') : ?>
+                                    <a href="<?php echo $editUrl; ?>"><?php echo $this->escape((string) $item->name); ?></a>
+                                <?php else : ?>
+                                    <?php echo $this->escape((string) $item->name); ?>
+                                <?php endif; ?>
+                            </strong>
                             <?php if (!$this->individualProject && !empty($item->clubname)) : ?>
                                 <?php $logoUrl = ClubCrestHelper::url((object) [
                                     'logo_small' => $item->club_logo_small ?? '',
@@ -160,7 +175,11 @@ $divisionStatFields = [
                                             <?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_NO_CREST'); ?>
                                         </span>
                                     <?php endif; ?>
-                                    <span><?php echo $this->escape((string) $item->clubname); ?></span>
+                                    <?php if ($editUrl !== '') : ?>
+                                        <a href="<?php echo $editUrl; ?>"><?php echo $this->escape((string) $item->clubname); ?></a>
+                                    <?php else : ?>
+                                        <span><?php echo $this->escape((string) $item->clubname); ?></span>
+                                    <?php endif; ?>
                                     <?php if (!empty($item->country)) : ?> · <?php echo ($this->countryPresentation[strtoupper(trim((string) ($item->country ?? '')))] ?? htmlspecialchars((string) ($item->country ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?><?php endif; ?>
                                 </div>
                             <?php endif; ?>
