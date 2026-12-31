@@ -17,11 +17,21 @@ namespace Diddipoeler\Module\SportsManagementCalendar\Site\Helper;
 
 final class SportsmanagementCalendarHelper
 {
+    /**
+     * Liefert den Kalender eines anderen Monats für den Aufruf über com_ajax.
+     *
+     * @return string Antwort des CalendarHelper.
+     */
     public function refreshAjax(): string
     {
         return (new CalendarHelper())->refreshAjax();
     }
 
+    /**
+     * Antwortet auf den com_ajax-Aufruf ohne Methodenangabe.
+     *
+     * @return string Antwort des CalendarHelper.
+     */
     public function getAjax(): string
     {
         return (new CalendarHelper())->getAjax();
