@@ -43,7 +43,7 @@ namespace Joomla\Database {
     /** Minimal database interface for helper dependency typing. */
     interface DatabaseInterface {}
 }
-namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     /** Fake administrator resolver independent of Joomla's container. */
     final class SportsManagementAdministratorApplicationResolver {
         /**
@@ -54,6 +54,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
             return \TestSafetyRuntime::$app;
         }
     }
+}
+namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
     /** Inject the test database into extra-field persistence. */
     final class SportsManagementDatabaseResolver {
         /**

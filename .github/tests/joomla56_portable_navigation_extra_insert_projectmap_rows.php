@@ -48,7 +48,7 @@ namespace Joomla\CMS\Log {
         }
     }
 }
-namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     /** Stub administrator resolver. */
     final class SportsManagementAdministratorApplicationResolver {
         /**
@@ -59,6 +59,8 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
             return \MigrationPortableTest::$app;
         }
     }
+}
+namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
     /** Stub database resolver. */
     final class SportsManagementDatabaseResolver {
         /**

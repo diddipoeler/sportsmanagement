@@ -71,7 +71,7 @@ namespace Joomla\CMS\Language {
         public static function _(string $key): string { return $key; }
     }
 }
-namespace Diddipoeler\Component\SportsManagement\Administrator\Helper {
+namespace Diddipoeler\Component\SportsManagement\Administrator\Service {
     /** Isolated administrator application resolver. */
     final class SportsManagementAdministratorApplicationResolver {
         /**

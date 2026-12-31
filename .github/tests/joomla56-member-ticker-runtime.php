@@ -114,6 +114,8 @@ namespace {
     $root = dirname(__DIR__, 2);
     require_once $root . '/admin/src/Service/XmlImportIdentifier.php';
     require_once $root . '/admin/src/Service/XmlImportPositionRoleValidator.php';
+    require_once $root . '/admin/src/Service/XmlImportSuccessReport.php';
+    require_once $root . '/admin/src/Service/XmlImportFieldFilter.php';
     require_once $root . '/admin/src/Service/XmlProjectMemberImportService.php';
     require_once $root . '/modules/mod_sportsmanagement_playground_ticker/src/Helper/PlaygroundTickerHelper.php';
 
