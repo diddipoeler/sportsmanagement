@@ -1,4 +1,4 @@
-name: Joomla 5/6 direct RC1 component upgrade
+name: Joomla 5/6 direct RC1 and RC2 component upgrades
 on:
   workflow_call:
   workflow_dispatch:
@@ -6,16 +6,29 @@ permissions:
   contents: read
 jobs:
   rc1-upgrade:
+    name: Direct ${{ matrix.baseline }} upgrade on Joomla ${{ matrix.joomla }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         joomla: ['5', '6']
+        baseline: ['rc1', 'rc2']
+        include:
+          - baseline: rc1
+            baseline_version: '4.25.00'
+            baseline_tag: joomla5-6-split-dev-9b55f09fbbbeac07626eb0ee2622746c81bddaee
+            component_sha: '4567235505c8022d3c19669ad04d70a5b2a0e8184ee1b9060336ee7b0b01da1c'
+          - baseline: rc2
+            baseline_version: '4.25.01'
+            baseline_tag: joomla5-6-split-dev-c5188c21b1d391300918fff265ecf58279b098f0
+            component_sha: '8112c84ccc6aa8fca63a33e52f8f56693888babe98f0b5ca9a92e86915b95d11'
     env:
-      BASELINE_COMPONENT_VERSION: '4.25.00'
+      BASELINE_COMPONENT_VERSION: ${{ matrix.baseline_version }}
       EXPECTED_MODULE_VERSION: '4.25.00'
-      RC1_RELEASE: https://github.com/diddipoeler/sportsmanagement/releases/download/joomla5-6-split-dev-9b55f09fbbbeac07626eb0ee2622746c81bddaee
+      BASELINE_RELEASE: https://github.com/diddipoeler/sportsmanagement/releases/download/${{ matrix.baseline_tag }}
+      BASELINE_COMPONENT_SHA: ${{ matrix.component_sha }}
+      BASELINE_MODULE_SHA: '5adfc188466eca115fce83c401d19b9ba59d2e9f82286a14528882748064c0b8'
     services:
       db:
         image: mariadb:10.11
@@ -29,19 +42,16 @@ jobs:
           --health-interval=10s --health-timeout=5s --health-retries=15
     steps:
       - uses: actions/checkout@v4
-      - name: Download and verify published RC1 installers
+      - name: Download and verify published baseline installers
         run: |
           set -euo pipefail
           mkdir -p baseline
           cd baseline
           for name in com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip; do
-            curl --fail --location --retry 3 --connect-timeout 15 --max-time 180 --output "$name" "$RC1_RELEASE/$name"
+            curl --fail --location --retry 3 --connect-timeout 15 --max-time 180 --output "$name" "$BASELINE_RELEASE/$name"
           done
-          cat > rc1.sha256 <<'EOF'
-          4567235505c8022d3c19669ad04d70a5b2a0e8184ee1b9060336ee7b0b01da1c  com_sportsmanagement-component-only-joomla5-6.zip
-          5adfc188466eca115fce83c401d19b9ba59d2e9f82286a14528882748064c0b8  pkg_sportsmanagement_modules-joomla5-6.zip
-          EOF
-          sha256sum --strict --check rc1.sha256
+          printf '%s  %s\n' "$BASELINE_COMPONENT_SHA" com_sportsmanagement-component-only-joomla5-6.zip "$BASELINE_MODULE_SHA" pkg_sportsmanagement_modules-joomla5-6.zip > baseline.sha256
+          sha256sum --strict --check baseline.sha256
       - name: Build target installers and validate independent module version
         run: |
           set -euo pipefail
@@ -87,7 +97,7 @@ jobs:
           set -euo pipefail
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm.zip --no-interaction 2>&1 | tee install.txt
           if grep -E '\\[ERROR\\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' install.txt; then exit 1; fi
-      - name: Install published RC1 module package
+      - name: Install published baseline module package
         run: |
           set -euo pipefail
           docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-modules.zip --no-interaction 2>&1 | tee modules-install.txt
@@ -113,8 +123,8 @@ jobs:
           prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
           [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
           db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
-          db "UPDATE ${prefix}modules SET title='RC1 configured ranking',params=JSON_OBJECT('limit',7,'ci_upgrade','yes') WHERE module='mod_sportsmanagement_ranking' AND client_id=0"
-          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE title='RC1 configured ranking'")" -ge 1
+          db "UPDATE ${prefix}modules SET title='CI configured ranking',params=JSON_OBJECT('limit',7,'ci_upgrade','yes') WHERE module='mod_sportsmanagement_ranking' AND client_id=0"
+          test "$(db "SELECT COUNT(*) FROM ${prefix}modules WHERE title='CI configured ranking'")" -ge 1
           db "SELECT extension_id,element,client_id,package_id,manifest_cache FROM ${prefix}extensions WHERE (type='module' AND element LIKE 'mod_sportsmanagement_%') OR (type='package' AND element='pkg_sportsmanagement_modules') ORDER BY extension_id" > module-identities-before.txt
           test "$(wc -l < module-identities-before.txt)" = 31
           test "$(db "SELECT version_id FROM ${prefix}schemas WHERE extension_id=(SELECT extension_id FROM ${prefix}extensions WHERE element='com_sportsmanagement' AND type='component')")" = "$BASELINE_COMPONENT_VERSION"
@@ -170,19 +180,19 @@ jobs:
         run: bash .github/tests/joomla56_frontend_http.sh
       - name: Record exact target package checksums
         working-directory: dist
-        run: sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > rc1-upgrade.sha256
+        run: sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > direct-upgrade.sha256
       - name: Archive direct upgrade verification
         uses: actions/upload-artifact@v4
         with:
-          name: rc1-upgrade-checksums-${{ matrix.joomla }}
-          path: dist/rc1-upgrade.sha256
+          name: ${{ matrix.baseline }}-upgrade-checksums-${{ matrix.joomla }}
+          path: dist/direct-upgrade.sha256
           if-no-files-found: error
           retention-days: 7
       - name: Archive frontend diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rc1-upgrade-frontend-${{ matrix.joomla }}
+          name: ${{ matrix.baseline }}-upgrade-frontend-${{ matrix.joomla }}
           path: frontend-reports/
           if-no-files-found: ignore
           retention-days: 7

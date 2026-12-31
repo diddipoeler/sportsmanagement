@@ -54,14 +54,14 @@ jobs:
     uses: ./.github/workflows/joomla56-real-installation.yml
     permissions:
       contents: read
-  verify-rc1-upgrade:
+  verify-candidate-upgrades:
     needs: verify-frontend
     if: github.ref == 'refs/heads/joomla5-6'
     uses: ./.github/workflows/joomla56-direct-rc1-upgrade.yml
     permissions:
       contents: read
   publish:
-    needs: [verify-installation, verify-rc1-upgrade]
+    needs: [verify-installation, verify-candidate-upgrades]
     if: github.ref == 'refs/heads/joomla5-6'
     runs-on: ubuntu-latest
     permissions:
@@ -127,16 +127,18 @@ jobs:
         working-directory: dist
         run: |
           sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > split-packages.sha256
-      - name: Retrieve checksums from both direct RC1 upgrade tests
+      - name: Retrieve checksums from all four direct RC1 and RC2 upgrade tests
         uses: actions/download-artifact@v4
         with:
-          pattern: rc1-upgrade-checksums-*
+          pattern: '*-upgrade-checksums-*'
           path: direct-upgrades
       - name: Match release ZIPs against direct upgrades on Joomla 5 and 6
         run: |
           set -euo pipefail
-          for joomla in 5 6; do
-            diff -u dist/split-packages.sha256 "direct-upgrades/rc1-upgrade-checksums-$joomla/rc1-upgrade.sha256"
+          for baseline in rc1 rc2; do
+            for joomla in 5 6; do
+              diff -u dist/split-packages.sha256 "direct-upgrades/$baseline-upgrade-checksums-$joomla/direct-upgrade.sha256"
+            done
           done
       - name: Determine release identity from verified archives
         id: identity
@@ -190,7 +192,7 @@ jobs:
           verify its actual installers before activating automatic updates.
           The release archives match the SHA-256 checksums of all eight successful
           Joomla 5/6 installation, reinstall, 4.24.03 upgrade and split-migration test jobs.
-          Two additional direct upgrades start from the published, SHA-256-pinned RC1
+          Four additional direct upgrades start from the published, SHA-256-pinned RC1 and RC2
           installers and check that component-only updates preserve linked sports data,
           image BLOBs, module settings and module files, and native frontend HTTP routes.
           The upgrade checks verify deletion of unchanged retired module helper files,
@@ -231,7 +233,7 @@ jobs:
       - name: Record verified candidate status
         run: |
           echo '## Verified Joomla 5/6 split release candidate' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Download joomla56-verified-split-candidate from this run. All eight installation checks and both direct RC1 upgrades passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download joomla56-verified-split-candidate from this run. All eight installation checks and all four direct RC1 and RC2 upgrades passed.' >> "$GITHUB_STEP_SUMMARY"
           echo 'A public release has not been published; the optional draft requires a manual run and release write permission.' >> "$GITHUB_STEP_SUMMARY"
   draft:
     needs: publish

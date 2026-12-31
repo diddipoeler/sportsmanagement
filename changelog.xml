@@ -2,6 +2,24 @@
     <changelog>
         <element>com_sportsmanagement</element>
         <type>component</type>
+        <version>4.25.02</version>
+        <fix>
+            <item>Fix frontend statistics errors and project-scoped referee and round joins in team plans (#1840, #1836).</item>
+            <item>Correct sport type and division image directories, sport type translations and the administrator component menu label (#1832, #1835, #1838, #1839).</item>
+            <item>Restore Joomla URI state when resolving administrator application roots, including exceptional paths (adapted from #1833).</item>
+            <item>Use the supported default all-time roster layout in the native frontend view (addresses #1831 for Joomla 5 and 6).</item>
+        </fix>
+        <change>
+            <item>Update regression fixtures for native namespaces (#1837) and cover URI state and all-time roster layout regressions.</item>
+            <item>Verify direct component-only upgrades from both published RC1 and RC2 installers on Joomla 5 and 6 before approving candidate archives.</item>
+        </change>
+        <note>
+            <item>RC3: the independent module package remains at 4.25.00. No new database structure changes. Candidate update feeds remain inactive pending release approval and public asset verification.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_sportsmanagement</element>
+        <type>component</type>
         <version>4.25.01</version>
         <fix>
             <item>Align native UEFA, shared document asset and billiards ranking verification with the frontend icon migration.</item>
