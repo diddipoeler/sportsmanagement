@@ -35,7 +35,7 @@ $yearNextDir = $yearSorted && $listDirn === 'ASC' ? 'DESC' : 'ASC';
                                     </button>
                                 </th>
                                 <th><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUB_COUNTRY'); ?></th>
-                                <th><?php echo Text::_('JGLOBAL_FIELD_LOCATION_LABEL'); ?></th>
+                                <th><?php echo Text::_('COM_SPORTSMANAGEMENT_ADMIN_CLUBS_CITY'); ?></th>
                                 <th><?php echo Text::_('JSTATUS'); ?></th>
                                 <th><?php echo Text::_('JGLOBAL_FIELD_ID_LABEL'); ?></th>
                             </tr>
