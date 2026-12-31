@@ -151,7 +151,13 @@ final class TeamplanViewDataModel extends SportsManagementProjectModel
                 $db->quoteName('#__sportsmanagement_match', 'm')
                 . ' ON ' . $db->quoteName('m.id') . ' = ' . $db->quoteName($matchAlias . '.match_id')
             )
-            ->where($db->quoteName('m.project_id') . ' = :refereeProjectId')
+            // Die Spieltabelle hat kein project_id, das Projekt steht an der Runde.
+            ->join(
+                'INNER',
+                $db->quoteName('#__sportsmanagement_round', 'r')
+                . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('m.round_id')
+            )
+            ->where($db->quoteName('r.project_id') . ' = :refereeProjectId')
             ->bind(':refereeProjectId', $projectId, ParameterType::INTEGER)
             ->whereIn(
                 $db->quoteName($teamsAsReferees ? 'mr.match_id' : 'link.match_id'),
