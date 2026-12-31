@@ -73,7 +73,11 @@ final class HtmlView extends SportsManagementProjectHtmlView
         $this->warnings = RosteralltimeModel::$_warnings;
         $this->notes = RosteralltimeModel::$_notes;
         $this->config['table_class'] = $this->config['table_class'] ?? 'table';
-        $this->config['show_rosteralllayout'] = $this->config['show_rosteralllayout'] ?? 'players';
+        // Keep configured layouts, but never pass an empty or unknown template suffix.
+        $layout = $this->config['show_rosteralllayout'] ?? null;
+        $this->config['show_rosteralllayout'] = in_array($layout, ['players', 'players_tab'], true)
+            ? $layout
+            : 'players_tab';
 
         $title = Text::_('COM_SPORTSMANAGEMENT_ROSTERALLTIME_TITLE');
         if ($this->team && isset($this->team->name)) {

@@ -14,6 +14,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Helper;
 use Joomla\CMS\Application\AdministratorApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Uri\Uri;
 
 final class SportsManagementAdministratorApplicationResolver
 {
@@ -30,10 +31,18 @@ final class SportsManagementAdministratorApplicationResolver
      */
     public static function resolve(): CMSApplicationInterface
     {
+        // Creating an AdministratorApplication may change the shared Joomla URI root.
+        // Preserve the request's original root, including an empty root path.
+        $rootPath = class_exists(Uri::class) ? Uri::root(true) : null;
+
         try {
             $app = Factory::getContainer()->get(AdministratorApplication::class);
         } catch (\Throwable $exception) {
             throw new \RuntimeException('SportsManagement administrator application service could not be resolved.', 500, $exception);
+        } finally {
+            if ($rootPath !== null) {
+                Uri::root(false, $rootPath);
+            }
         }
 
         if (!$app instanceof CMSApplicationInterface || !$app->isClient('administrator')) {

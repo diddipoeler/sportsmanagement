@@ -37,6 +37,8 @@ jobs:
           php .github/scripts/check-php-function-docs.php site/src/View/Rankingplayerbillard/HtmlView.php
           php .github/tests/joomla56_frontend_icons.php
           php .github/tests/joomla56_shared_icon_document.php
+          php .github/tests/joomla56_administrator_application_root.php
+          php .github/tests/joomla56_rosteralltime_layout.php
           php .github/tests/joomla56_site_document_assets.php
           php .github/tests/joomla56_prediction_icon_navigation.php
           php .github/tests/joomla56_prediction_native_presentation.php
