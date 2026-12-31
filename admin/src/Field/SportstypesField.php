@@ -44,6 +44,14 @@ final class SportstypesField extends SportsManagementListField
         $options = [];
 
         $rows = $db->loadObjectList();
+        // The sport type names are keys of the administrator language file. Menu, module and
+        // frontend forms do not load it on their own.
+        if (class_exists(\Joomla\CMS\Factory::class) && \defined('JPATH_ADMINISTRATOR')) {
+            $language = \Joomla\CMS\Factory::getApplication()->getLanguage();
+            $language->load('com_sportsmanagement', JPATH_ADMINISTRATOR)
+                || $language->load('com_sportsmanagement', JPATH_ADMINISTRATOR . '/components/com_sportsmanagement');
+        }
+
         foreach (is_array($rows) ? $rows : [] as $item) {
             if (!is_object($item)
                 || (!is_int($item->value ?? null) && !is_string($item->value ?? null))

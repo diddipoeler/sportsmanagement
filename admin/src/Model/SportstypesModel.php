@@ -197,6 +197,7 @@ final class SportstypesModel extends SportsManagementListModel
 
         foreach ($result as $sportstype) {
             $sportstype->name = Text::_((string) $sportstype->name);
+            $sportstype->text = $sportstype->name;
         }
 
         return $result;

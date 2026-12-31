@@ -47,7 +47,7 @@ use Joomla\CMS\Router\Route;
                                             <?php echo htmlspecialchars((string) $item->name, ENT_QUOTES, 'UTF-8'); ?>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?php echo htmlspecialchars((string) $item->sportstype, ENT_QUOTES, 'UTF-8'); ?></td>
+                                    <td><?php echo htmlspecialchars(Text::_((string) $item->sportstype), ENT_QUOTES, 'UTF-8'); ?></td>
                                     <td><?php echo htmlspecialchars((string) $item->age_from, ENT_QUOTES, 'UTF-8'); ?></td>
                                     <td><?php echo htmlspecialchars((string) $item->age_to, ENT_QUOTES, 'UTF-8'); ?></td>
                                     <td><?php echo htmlspecialchars((string) $item->deadline_day, ENT_QUOTES, 'UTF-8'); ?></td>
