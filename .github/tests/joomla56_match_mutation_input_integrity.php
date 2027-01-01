@@ -32,7 +32,8 @@ namespace {
         public mixed $selection = null;
         public function select(mixed $selection): self { $this->selection = $selection; return $this; }
         public function from(string $table): self { return $this; }
-        public function join(string $kind, string $join): self { return $this; }
+        public array $joins = [];
+        public function join(string $kind, string $join): self { $this->joins[] = $join; return $this; }
         public function where(string $where): self { return $this; }
         public function bind(string $key, mixed $value, string $type): self { return $this; }
     }
@@ -54,7 +55,17 @@ namespace {
         public bool $validSubstitutionScope = true;
         private ?InputIntegrityQuery $query = null;
         public function setQuery(InputIntegrityQuery $query, int $offset = 0, int $limit = 0): void { $this->query = $query; }
-        public function loadResult(): int { return $this->query?->selection === 'COUNT(*)' && $this->validSubstitutionScope ? 1 : 0; }
+        public function loadResult(): int {
+            if ($this->query?->selection !== 'COUNT(*)') { return 0; }
+            $joins = implode(' ', $this->query->joins);
+            if (!str_contains($joins, '#__sportsmanagement_season_team_person_id pi')
+                || !str_contains($joins, '#__sportsmanagement_season_team_person_id po')
+                || !str_contains($joins, 'pi.season_id = st.season_id')
+                || !str_contains($joins, 'po.season_id = st.season_id')) {
+                throw new \RuntimeException('Substitution validation must use native season roster relations.');
+            }
+            return $this->validSubstitutionScope ? 1 : 0;
+        }
         public function loadObjectList(): array { return []; }
         public function insertObject(string $table, object $row, ?string $key = null): void {
             ++$this->insertCount;
