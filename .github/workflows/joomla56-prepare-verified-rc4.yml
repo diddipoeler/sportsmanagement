@@ -1,0 +1,122 @@
+name: Prepare verified Joomla 5/6 RC4 draft
+on:
+  push:
+    branches: ['release/joomla56-rc4-20270101']
+    paths: ['.github/workflows/joomla56-prepare-verified-rc4.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: jsm-prepare-rc4-ee7dff7f
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'diddipoeler/sportsmanagement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: ee7dff7f22cdd3578511cf09ccf5afd082156868
+      VERIFIED_RUN: '53157714719'
+      TAG: joomla5-6-split-dev-ee7dff7f22cdd3578511cf09ccf5afd082156868
+      TITLE: SportsManagement 4.25.03 RC4 – Joomla 5 & 6
+    steps:
+      - name: Fetch the exact successful workflow artifact
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            gh run view "$VERIFIED_RUN" --json headSha,status,conclusion,workflowName > run.json
+            status="$(python3 -c 'import json; print(json.load(open("run.json"))["status"])')"
+            if [[ "$status" == "completed" ]]; then break; fi
+            sleep 15
+          done
+          python3 - <<'PY'
+          import json, os
+          r = json.load(open("run.json"))
+          assert r["headSha"] == os.environ["SOURCE_SHA"], r
+          assert r["status"] == "completed" and r["conclusion"] == "success", r
+          assert r["workflowName"] == "Joomla 5/6 publish development package", r
+          PY
+          gh run download "$VERIFIED_RUN" --name joomla56-verified-split-candidate --dir dist
+          (cd dist && sha256sum --strict -c split-packages.sha256)
+          python3 - <<'PY'
+          import os, hashlib, xml.etree.ElementTree as ET
+          from pathlib import Path
+          from zipfile import ZipFile
+          base = Path("dist")
+          for feed, archive, manifest, version, digest in (
+              ("component", "com_sportsmanagement-component-only-joomla5-6.zip", "sportsmanagement.xml", "4.25.03", hashlib.sha256((base / "com_sportsmanagement-component-only-joomla5-6.zip").read_bytes()).hexdigest()),
+              ("modules", "pkg_sportsmanagement_modules-joomla5-6.zip", "pkg_sportsmanagement_modules.xml", "4.25.01", hashlib.sha256((base / "pkg_sportsmanagement_modules-joomla5-6.zip").read_bytes()).hexdigest()),
+          ):
+              with ZipFile(base / archive) as z:
+                  assert ET.fromstring(z.read(manifest)).findtext("version") == version
+              entry = ET.parse(base / "update-feed-candidates" / (feed + ".xml")).find("update")
+              assert entry.findtext("version") == version
+              assert entry.findtext("sha256") == digest
+              assert entry.findtext("downloads/downloadurl") == f"https://github.com/{os.environ['GH_REPO']}/releases/download/{os.environ['TAG']}/{archive}"
+          PY
+      - name: Prepare release notes and create or verify draft
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          ## Release Candidate 4 – 01.01.2027
+
+          **Komponente / Component: 4.25.03 · Module: 4.25.01**
+
+          ### Änderungen seit RC3 / Changes since RC3
+          - Backend: Dark Mode in der Spieleübersicht, Stadt-Sprachschlüssel in der Vereinsübersicht und fehlende Übersetzungen (#1841, #1843, #1846).
+          - Backend: Projektsortierung beim Zurückkehren erhalten und Projektteams direkt aus der Liste bearbeiten.
+          - Frontend: RSS- und Atom-Feeds für Clubplan und Ergebnisse mit korrektem Spieltag, Gruppe und Datenbank (#1842).
+          - Installer: wiederholbare Korrektur historischer Projekt- und Rundendatumsfelder (#1844).
+          - Kalender: Reparatur der AJAX-Helferauflösung und Berücksichtigung der Menüzuordnung (#1845).
+          - Frontend-Spielbearbeitung: validierte Spielerwechsel mit korrekten Zeilen-IDs; gezieltes Speichern der Spieldetails auf der autorisierten Datenbank (#1848, #1849).
+          - Automatisierte Ranking-Prüfungen repariert (#1847) und Upgrade-Regressionen erweitert.
+          - Vielen Dank an ortwin20000 für die Beiträge.
+
+          All eight installation checks and all six direct RC1/RC2/RC3 component upgrades on Joomla 5 and 6 passed, including independent RC3 module upgrades. PHP 8.2, 8.3 and 8.4 frontend gates also passed.
+
+          [Verified CI run](https://github.com/diddipoeler/sportsmanagement/actions/runs/53157714719) · Commit `ee7dff7f22cdd3578511cf09ccf5afd082156868`.
+
+          The Joomla automatic update feed remains inactive.
+          EOF
+          printf '\n' >> notes.md
+          cat dist/release-notes.md >> notes.md
+          if ! gh release view "$TAG" --json isDraft,isPrerelease,targetCommitish > existing.json; then
+            gh release create "$TAG" \
+              dist/com_sportsmanagement-component-only-joomla5-6.zip \
+              dist/pkg_sportsmanagement_modules-joomla5-6.zip \
+              dist/split-packages.sha256 dist/tested-packages.sha256 \
+              dist/update-feed-candidates/component.xml dist/update-feed-candidates/modules.xml \
+              --target "$SOURCE_SHA" --title "$TITLE" --notes-file notes.md --draft --prerelease --latest=false
+          fi
+          gh release view "$TAG" --json isDraft,isPrerelease,targetCommitish,assets > release.json
+          python3 - <<'PY'
+          import json, os
+          r = json.load(open("release.json"))
+          assert r["isDraft"] and r["isPrerelease"], r
+          assert r["targetCommitish"] == os.environ["SOURCE_SHA"], r
+          assert {a["name"] for a in r["assets"]} == {
+              "com_sportsmanagement-component-only-joomla5-6.zip",
+              "pkg_sportsmanagement_modules-joomla5-6.zip",
+              "split-packages.sha256", "tested-packages.sha256", "component.xml", "modules.xml"
+          }, r
+          PY
+      - name: Compare draft assets byte-for-byte without publishing
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --dir remote --pattern '*'
+          for name in com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip split-packages.sha256 tested-packages.sha256; do
+            cmp "dist/$name" "remote/$name"
+          done
+          for name in component.xml modules.xml; do
+            cmp "dist/update-feed-candidates/$name" "remote/$name"
+          done
+          (cd remote && sha256sum --strict -c split-packages.sha256)
+          test "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" = true
+          gh release view "$TAG" --json url,isDraft,isPrerelease
+          cat remote/split-packages.sha256 >> "$GITHUB_STEP_SUMMARY"
+          echo 'Verified RC4 draft prepared. Nothing was publicly published.' >> "$GITHUB_STEP_SUMMARY"
