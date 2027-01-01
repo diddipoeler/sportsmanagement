@@ -87,7 +87,7 @@ final class MatchesController extends BaseController
         $result = $this->mutationService()->saveSubstitution($data);
         $response = !$result
             ? '0&' . Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_ERROR_SAVED_SUBST') . ': '
-            : $result . '&' . Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_SUBST');
+            : $this->mutationService()->lastSubstitutionId() . '&' . Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_CTRL_SAVED_SUBST');
 
         $this->sendLegacyJson($response);
     }
