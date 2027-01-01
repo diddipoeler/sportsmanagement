@@ -1,0 +1,97 @@
+name: Joomla 5/6 post-merge corrections
+on:
+  push:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Helper/MatchFeedHelper.php'
+      - 'site/src/View/Clubplan/FeedView.php'
+      - 'site/src/View/Results/FeedView.php'
+      - 'site/src/Controller/EditmatchController.php'
+      - 'site/src/Model/EditmatchModel.php'
+      - 'site/src/Service/MatchMutationService.php'
+      - 'modules/mod_sportsmanagement_calendar/**'
+      - 'package/modules/version.txt'
+      - 'script.joomla56.php'
+      - '.github/tests/joomla56_installer_schema_replay.php'
+      - '.github/tests/joomla56_match_feeds.php'
+      - '.github/tests/joomla56_calendar_ajax_helper.php'
+      - '.github/tests/joomla56_match_mutation_input_integrity.php'
+      - '.github/workflows/joomla56-postmerge-corrections.yml'
+      - '.github/workflows/joomla56-direct-rc1-upgrade.yml'
+  pull_request:
+    branches: [joomla5-6]
+    paths:
+      - 'site/src/Helper/MatchFeedHelper.php'
+      - 'site/src/View/Clubplan/FeedView.php'
+      - 'site/src/View/Results/FeedView.php'
+      - 'site/src/Controller/EditmatchController.php'
+      - 'site/src/Model/EditmatchModel.php'
+      - 'site/src/Service/MatchMutationService.php'
+      - 'modules/mod_sportsmanagement_calendar/**'
+      - 'package/modules/version.txt'
+      - 'script.joomla56.php'
+      - '.github/tests/joomla56_installer_schema_replay.php'
+      - '.github/tests/joomla56_match_feeds.php'
+      - '.github/tests/joomla56_calendar_ajax_helper.php'
+      - '.github/tests/joomla56_match_mutation_input_integrity.php'
+      - '.github/workflows/joomla56-postmerge-corrections.yml'
+      - '.github/workflows/joomla56-direct-rc1-upgrade.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          extensions: mbstring
+      - name: Verify feeds, calendar AJAX and match mutations
+        run: |
+          set -euo pipefail
+          for file in site/src/Helper/MatchFeedHelper.php site/src/View/Clubplan/FeedView.php site/src/View/Results/FeedView.php site/src/Model/EditmatchModel.php site/src/Controller/EditmatchController.php site/src/Service/MatchMutationService.php modules/mod_sportsmanagement_calendar/src/Helper/SportsmanagementCalendarHelper.php script.joomla56.php; do
+            php -l "$file"
+          done
+          php .github/tests/joomla56_match_feeds.php
+          php .github/tests/joomla56_calendar_ajax_helper.php
+          php .github/tests/joomla56_match_mutation_input_integrity.php
+          php .github/tests/joomla56_editmatch_teamplayer_playgroundticker.php
+          php .github/tests/joomla56_editmatch_authorized_database.php
+          python3 .github/tests/joomla56_component_version_contract.py
+  schema-replay:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-schema-only
+          MARIADB_DATABASE: jsm_schema
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=15
+    env:
+      JSM_SCHEMA_TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=jsm_schema
+      MYSQL_PWD: ci-schema-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          extensions: pdo_mysql
+      - name: Prepare a historical schema and test repeatable repairs
+        run: |
+          php -r '$db = new PDO(getenv("JSM_SCHEMA_TEST_DSN"), "root", getenv("MYSQL_PWD"), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]); $db->exec("CREATE TABLE jsm_sportsmanagement_round (id INT PRIMARY KEY, name VARCHAR(75))"); $db->exec("CREATE TABLE jsm_sportsmanagement_season (id INT PRIMARY KEY, name VARCHAR(75))"); $db->exec("INSERT INTO jsm_sportsmanagement_round VALUES (99, \"Existing round\")"); $db->exec("INSERT INTO jsm_sportsmanagement_season VALUES (99, \"Existing season\")");'
+          php .github/tests/joomla56_installer_schema_replay.php
+  direct-upgrades:
+    if: github.event_name != 'push'
+    uses: ./.github/workflows/joomla56-direct-rc1-upgrade.yml

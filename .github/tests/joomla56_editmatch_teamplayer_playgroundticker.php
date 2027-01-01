@@ -90,7 +90,16 @@ namespace {
     $modelClass = \Diddipoeler\Component\SportsManagement\Site\Model\EditmatchModel::class;
     $model = (new \ReflectionClass($modelClass))->newInstanceWithoutConstructor();
     $table = \Diddipoeler\Component\SportsManagement\Administrator\Table\MatchTable::class;
-    $authorized = new class implements \Joomla\Database\DatabaseInterface {};
+    $authorized = new class implements \Joomla\Database\DatabaseInterface {
+        public array $row = ['id' => 41, 'team1_result' => 5, 'match_date' => '2026-12-01 12:00:00', 'team1_result_decision' => 3, 'team2_result_decision' => 2];
+        public int $writes = 0;
+        public function updateObject(string $table, object $record, string $key, bool $updateNulls): bool {
+            if ($table !== '#__sportsmanagement_match' || $key !== 'id' || !$updateNulls || $record->id !== 41) { return false; }
+            $this->row = array_replace($this->row, (array) $record);
+            ++$this->writes;
+            return true;
+        }
+    };
     $model->useAuthorizedDatabase($authorized);
 
     foreach ([['id' => 0], ['id' => null], ['id' => true], ['id' => -2],
@@ -135,6 +144,20 @@ namespace {
         || $table::$bound['preview'] !== '<strong>Preview</strong>'
         || $table::$bound['summary'] !== '<p>Summary</p>') {
         throw new \RuntimeException('Historical editmatch request object compatibility changed.');
+    }
+
+    $details = ['id' => 41, 'modified' => '2027-01-01 10:00:00', 'modified_by' => 17,
+        'cancel' => '1', 'team1_result_decision' => '', 'team1_result' => 99, 'match_date' => 'overwritten'];
+    if (!$model->saveDetails($details) || $authorized->writes !== 1
+        || $authorized->row['team1_result'] !== 5 || $authorized->row['match_date'] !== '2026-12-01 12:00:00'
+        || $authorized->row['team1_result_decision'] !== null || $authorized->row['team2_result_decision'] !== 2
+        || $authorized->row['cancel'] !== 1) {
+        throw new \RuntimeException('Partial details update changed unsubmitted columns or failed to clear an explicit value.');
+    }
+    foreach ([['cancel' => '2'], ['team_won' => '5'], ['playground_id' => ['1']], ['team1_result_decision' => 'garbage']] as $invalid) {
+        if ($model->saveDetails(array_replace($details, $invalid)) || $authorized->writes !== 1) {
+            throw new \RuntimeException('Invalid details reached the database.');
+        }
     }
 
     $adminClass = \Diddipoeler\Component\SportsManagement\Administrator\Model\TeamplayerModel::class;

@@ -161,6 +161,7 @@ final class MatchMutationService
      */
     public function saveSubstitution(array $data): bool
     {
+        $this->lastSubstitutionId = 0;
         // Preserve the legacy validation contract. Although the historical
         // implementation contains fallback branches for zero values, they are
         // unreachable after these checks and therefore are not broadened here.
@@ -170,7 +171,7 @@ final class MatchMutationService
         $positionId = self::positiveId($data['project_position_id'] ?? null);
 
         if ($playerIn === null || $playerOut === null
-            || $matchId === null || $positionId === null
+            || $playerIn === $playerOut || $matchId === null || $positionId === null
             || !is_scalar($data['in_out_time'] ?? null)
             || (string) $data['in_out_time'] === '') {
             return false;
@@ -180,6 +181,29 @@ final class MatchMutationService
         $db = $this->sportsDatabase;
 
         try {
+            // Both roster players must belong to the same participating project team,
+            // and the selected project position must belong to this fixture's project.
+            $scope = $db->createQuery()
+                ->select('COUNT(*)')
+                ->from($db->quoteName('#__sportsmanagement_match', 'm'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_round', 'r') . ' ON ' . $db->quoteName('r.id') . ' = ' . $db->quoteName('m.round_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_project_team', 'pt') . ' ON ' . $db->quoteName('pt.project_id') . ' = ' . $db->quoteName('r.project_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_id', 'st') . ' ON ' . $db->quoteName('st.id') . ' = ' . $db->quoteName('pt.team_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'pi') . ' ON ' . $db->quoteName('pi.id') . ' = :playerIn AND ' . $db->quoteName('pi.team_id') . ' = ' . $db->quoteName('st.team_id') . ' AND ' . $db->quoteName('pi.season_id') . ' = ' . $db->quoteName('st.season_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_season_team_person_id', 'po') . ' ON ' . $db->quoteName('po.id') . ' = :playerOut AND ' . $db->quoteName('po.team_id') . ' = ' . $db->quoteName('st.team_id') . ' AND ' . $db->quoteName('po.season_id') . ' = ' . $db->quoteName('st.season_id'))
+                ->join('INNER', $db->quoteName('#__sportsmanagement_project_position', 'pp') . ' ON ' . $db->quoteName('pp.project_id') . ' = ' . $db->quoteName('r.project_id'))
+                ->where($db->quoteName('m.id') . ' = :matchId')
+                ->where($db->quoteName('pp.id') . ' = :positionId')
+                ->where($db->quoteName('pt.id') . ' IN (' . $db->quoteName('m.projectteam1_id') . ', ' . $db->quoteName('m.projectteam2_id') . ')')
+                ->bind(':playerIn', $playerIn, ParameterType::INTEGER)
+                ->bind(':playerOut', $playerOut, ParameterType::INTEGER)
+                ->bind(':matchId', $matchId, ParameterType::INTEGER)
+                ->bind(':positionId', $positionId, ParameterType::INTEGER);
+            $db->setQuery($scope);
+            if ((int) $db->loadResult() !== 1) {
+                return false;
+            }
+
             $query = $db->createQuery()
                 ->select($db->quoteName('id'))
                 ->from($db->quoteName('#__sportsmanagement_match_player'))
@@ -207,8 +231,10 @@ final class MatchMutationService
             $incoming->project_position_id = $positionId;
             $incoming->modified = $this->modified;
             $incoming->modified_by = $this->userId;
-            $db->insertObject('#__sportsmanagement_match_player', $incoming, 'id');
-            $this->lastSubstitutionId = (int) ($incoming->id ?? 0);
+            if ($db->insertObject('#__sportsmanagement_match_player', $incoming, 'id') === false) {
+                return false;
+            }
+            $this->lastSubstitutionId = (int) ($incoming->id ?? $db->insertid());
 
             // Kept for parity with the historic method even though the legacy
             // validation above makes this branch unreachable for current calls.
@@ -225,8 +251,9 @@ final class MatchMutationService
                 $db->insertObject('#__sportsmanagement_match_player', $outgoing);
             }
 
-            return true;
+            return $this->lastSubstitutionId > 0;
         } catch (\Throwable $e) {
+            $this->lastSubstitutionId = 0;
             $this->logFailure($e);
             return false;
         }

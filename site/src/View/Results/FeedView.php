@@ -12,11 +12,11 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Results;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\ResultsModel;
+use Diddipoeler\Component\SportsManagement\Site\Helper\MatchFeedHelper;
 use Joomla\CMS\Document\Feed\FeedItem;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\AbstractView;
-use Joomla\CMS\Router\Route;
 
 /** Feed counterpart of the results page, so its RSS link resolves. */
 final class FeedView extends AbstractView
@@ -35,16 +35,17 @@ final class FeedView extends AbstractView
         $model = $this->getModel();
         $project = $model instanceof ResultsModel ? $model->getProject() : null;
 
-        if (!$project) {
+        if (!$project || (int) ($project->published ?? 0) !== 1) {
             throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
         }
 
         $document = $this->getDocument();
         $document->setTitle(Text::_('COM_SPORTSMANAGEMENT_RESULTS_PAGE_TITLE') . ': ' . (string) $project->name);
-        $document->link = Route::_('index.php?option=com_sportsmanagement&view=results&p=' . (int) $project->id);
+        $document->link = MatchFeedHelper::resultsLink((int) $project->id, ResultsModel::$roundid,
+            ResultsModel::$divisionid, ResultsModel::$cfg_which_database);
 
         $teams = $model->getProjectTeamsIndexed(0);
-        $timezone = new \DateTimeZone(Factory::getApplication()->get('offset', 'UTC'));
+        $timezone = (string) Factory::getApplication()->get('offset', 'UTC');
 
         foreach ((array) $model->getData() as $match) {
             $home = (string) ($teams[(int) ($match->projectteam1_id ?? 0)]->name ?? '');
@@ -61,18 +62,17 @@ final class FeedView extends AbstractView
                 $item->title .= ' ' . (float) $match->team1_result . ':' . (float) $match->team2_result;
             }
 
-            $item->link = $document->link;
+            $item->link = MatchFeedHelper::resultsLink((int) $project->id, (int) ($match->round_id ?? ResultsModel::$roundid),
+                ResultsModel::$divisionid, ResultsModel::$cfg_which_database);
             $item->description = htmlspecialchars($item->title, ENT_QUOTES, 'UTF-8');
 
-            $date = (string) ($match->match_date ?? '');
-
-            if ($date !== '' && !str_starts_with($date, '0000')) {
-                // match_date holds local time; feeds expect an absolute point in time.
-                $item->date = (new \DateTimeImmutable($date, $timezone))->format(DATE_RFC2822);
+            $date = MatchFeedHelper::date((string) ($match->match_date ?? ''), $timezone);
+            if ($date !== null) {
+                $item->date = $date;
             }
 
-            // Two fixtures may share title and link; readers tell them apart by the identifier.
-            $item->guid = $document->link . '#match-' . (int) ($match->id ?? 0);
+            // Identify each fixture separately, even when it shares a results page.
+            $item->guid = $item->link . '#match-' . (int) ($match->id ?? 0);
 
             $document->addItem($item);
         }

@@ -12,11 +12,11 @@ namespace Diddipoeler\Component\SportsManagement\Site\View\Clubplan;
 \defined('_JEXEC') or die;
 
 use Diddipoeler\Component\SportsManagement\Site\Model\ClubplanModel;
+use Diddipoeler\Component\SportsManagement\Site\Helper\MatchFeedHelper;
 use Joomla\CMS\Document\Feed\FeedItem;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\AbstractView;
-use Joomla\CMS\Router\Route;
 
 /** Feed counterpart of the club plan page, so its RSS link resolves. */
 final class FeedView extends AbstractView
@@ -36,13 +36,13 @@ final class FeedView extends AbstractView
         $club = $model instanceof ClubplanModel ? $model->getClub() : null;
 
         // Without a selection the query would return every match of the installation.
-        if (!$club && !($model instanceof ClubplanModel && ClubplanModel::$project_id > 0)) {
+        if (!$model instanceof ClubplanModel || (!$club && (ClubplanModel::$clubid > 0 || ClubplanModel::$project_id <= 0))) {
             throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
         }
 
         $document = $this->getDocument();
         $document->setTitle(trim(Text::_('COM_SPORTSMANAGEMENT_CLUBPLAN_TITLE') . ': ' . (string) ($club->name ?? ''), ': '));
-        $timezone = new \DateTimeZone(Factory::getApplication()->get('offset', 'UTC'));
+        $timezone = (string) Factory::getApplication()->get('offset', 'UTC');
 
         foreach ($model->getAllMatches('ASC', 0) as $match) {
             $item = new FeedItem();
@@ -52,20 +52,17 @@ final class FeedView extends AbstractView
                 $item->title .= ' ' . (float) $match->team1_result . ':' . (float) $match->team2_result;
             }
 
-            $item->link = Route::_(
-                'index.php?option=com_sportsmanagement&view=results&p=' . (int) ($match->project_id ?? 0)
-                . '&r=' . (int) ($match->roundid ?? 0)
-            );
+            $item->link = MatchFeedHelper::resultsLink((int) ($match->project_id ?? 0),
+                (int) ($match->roundid ?? 0), (int) ($match->division_id ?? 0), ClubplanModel::$cfg_which_database);
             $item->description = htmlspecialchars(
                 implode(', ', array_filter([(string) ($match->project_name ?? ''), (string) ($match->pl_name ?? '')])),
                 ENT_QUOTES,
                 'UTF-8'
             );
 
-            $date = (string) ($match->match_date ?? '');
-
-            if ($date !== '' && !str_starts_with($date, '0000')) {
-                $item->date = (new \DateTimeImmutable($date, $timezone))->format(DATE_RFC2822);
+            $date = MatchFeedHelper::date((string) ($match->match_date ?? ''), $timezone);
+            if ($date !== null) {
+                $item->date = $date;
             }
 
             $item->guid = $item->link . '#match-' . (int) ($match->id ?? 0);

@@ -30,7 +30,7 @@ use Joomla\Filesystem\Folder;
 
 final class com_sportsmanagementInstallerScript implements InstallerScriptInterface
 {
-    private string $release = '4.25.02';
+    private string $release = '4.25.03';
 
     /**
      * Initialise the component installation lifecycle.
@@ -294,6 +294,7 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
         }
 
         try {
+            $this->ensureNullableScheduleDates();
             $this->installModules($adapter);
             $this->installPlugins($adapter);
             $this->installMissingCountries();
@@ -443,6 +444,69 @@ final class com_sportsmanagementInstallerScript implements InstallerScriptInterf
                 if (!$db->execute()) {
                     throw new \RuntimeException('Could not add SportsManagement schema column: ' . $suffix . '.' . $column);
                 }
+            }
+        }
+    }
+
+    /**
+     * Reconcile date columns even when Joomla has already recorded the historical SQL updates.
+     * Keep valid dates and custom columns intact; convert only literal legacy zero dates to NULL.
+     * The session SQL mode is always restored, including on an installation failure.
+     * @return void
+     * @throws \RuntimeException If schema repair fails or an incompatible custom type is found.
+     */
+    private function ensureNullableScheduleDates(): void
+    {
+        $db = $this->getDatabase();
+        $tables = $db->getTableList();
+        $fields = [
+            'sportsmanagement_project' => ['start_date'],
+            'sportsmanagement_round' => ['round_date_first', 'round_date_last'],
+        ];
+        $columns = [];
+        foreach ($fields as $suffix => $names) {
+            $table = $db->getPrefix() . $suffix;
+            if (!in_array($table, $tables, true)) {
+                continue;
+            }
+
+            $metadata = $db->getTableColumns($table, false);
+            foreach ($names as $name) {
+                if (!isset($metadata[$name]) || strtolower((string) $metadata[$name]->Type) !== 'date') {
+                    throw new \RuntimeException('Unexpected schedule date column: ' . $suffix . '.' . $name);
+                }
+                $columns[] = [$table, $name, $metadata[$name]];
+            }
+        }
+        if ($columns === []) {
+            return;
+        }
+
+        $db->setQuery('SELECT @@SESSION.sql_mode');
+        $mode = (string) $db->loadResult();
+        try {
+            $db->setQuery("SET SESSION sql_mode = ''");
+            if (!$db->execute()) {
+                throw new \RuntimeException('Could not set installer SQL mode.');
+            }
+            foreach ($columns as [$table, $name, $metadata]) {
+                $table = $db->quoteName($table);
+                $name = $db->quoteName($name);
+                if (strtoupper((string) $metadata->Null) !== 'YES' || ($metadata->Default !== null && strtoupper((string) $metadata->Default) !== 'NULL')) {
+                    $db->setQuery('ALTER TABLE ' . $table . ' MODIFY ' . $name . ' DATE NULL DEFAULT NULL');
+                    if (!$db->execute()) {
+                        throw new \RuntimeException('Could not repair schedule date definition: ' . $name);
+                    }
+                }
+                $db->setQuery('UPDATE ' . $table . ' SET ' . $name . ' = NULL WHERE CAST(' . $name . " AS CHAR) = '0000-00-00'");
+                if (!$db->execute()) {
+                    throw new \RuntimeException('Could not repair zero schedule dates: ' . $name);
+                }
+            }
+        } finally {
+            $db->setQuery('SET SESSION sql_mode = ' . $db->quote($mode));
+            if (!$db->execute()) {
+                throw new \RuntimeException('Could not restore installer SQL mode.');
             }
         }
     }

@@ -29,9 +29,11 @@ namespace {
     require_once dirname(__DIR__, 2) . '/site/src/Service/MatchMutationService.php';
 
     final class InputIntegrityQuery {
-        public function select(mixed $selection): self { return $this; }
+        public mixed $selection = null;
+        public function select(mixed $selection): self { $this->selection = $selection; return $this; }
         public function from(string $table): self { return $this; }
-        public function join(string $kind, string $join): self { return $this; }
+        public array $joins = [];
+        public function join(string $kind, string $join): self { $this->joins[] = $join; return $this; }
         public function where(string $where): self { return $this; }
         public function bind(string $key, mixed $value, string $type): self { return $this; }
     }
@@ -50,11 +52,24 @@ namespace {
         public function quoteName(string $name, ?string $alias = null): string {
             return $alias === null ? $name : $name . ' ' . $alias;
         }
-        public function setQuery(InputIntegrityQuery $query, int $offset = 0, int $limit = 0): void {}
-        public function loadResult(): int { return 0; }
+        public bool $validSubstitutionScope = true;
+        private ?InputIntegrityQuery $query = null;
+        public function setQuery(InputIntegrityQuery $query, int $offset = 0, int $limit = 0): void { $this->query = $query; }
+        public function loadResult(): int {
+            if ($this->query?->selection !== 'COUNT(*)') { return 0; }
+            $joins = implode(' ', $this->query->joins);
+            if (!str_contains($joins, '#__sportsmanagement_season_team_person_id pi')
+                || !str_contains($joins, '#__sportsmanagement_season_team_person_id po')
+                || !str_contains($joins, 'pi.season_id = st.season_id')
+                || !str_contains($joins, 'po.season_id = st.season_id')) {
+                throw new \RuntimeException('Substitution validation must use native season roster relations.');
+            }
+            return $this->validSubstitutionScope ? 1 : 0;
+        }
         public function loadObjectList(): array { return []; }
-        public function insertObject(string $table, object $row): void {
+        public function insertObject(string $table, object $row, ?string $key = null): void {
             ++$this->insertCount;
+            if ($key !== null) { $row->$key = $this->insertid(); }
             $this->records[] = [$table, clone $row];
         }
         public function insertid(): int { return $this->insertCount + 100; }
@@ -138,8 +153,14 @@ namespace {
 
     if ($service->saveSubstitution($substitution) !== true
         || $db->records[1][0] !== '#__sportsmanagement_match_player'
-        || $db->records[1][1]->match_id !== 11) {
+        || $db->records[1][1]->match_id !== 11 || $service->lastSubstitutionId() !== 102) {
         throw new \RuntimeException('Valid substitutions were unexpectedly rejected.');
+    }
+
+    $db->validSubstitutionScope = false;
+    if ($service->saveSubstitution($substitution) !== false || $service->lastSubstitutionId() !== 0
+        || $db->insertCount !== 2) {
+        throw new \RuntimeException('Foreign team or project substitution was accepted.');
     }
 
     if ($service->saveComment($comment) !== 103

@@ -2,6 +2,26 @@
     <changelog>
         <element>com_sportsmanagement</element>
         <type>component</type>
+        <version>4.25.03</version>
+        <fix>
+            <item>Improve administrator match list dark mode and club city labels; complete missing German and English frontend translations (#1841, #1843, #1846).</item>
+            <item>Restore RSS and Atom views for club schedules and results, retain round, division and external database routing, and isolate invalid historical match dates (#1842).</item>
+            <item>Correct historical project and round date migrations and reconcile their nullable columns on installation or upgrade even if the historical schema markers have already been recorded (#1844).</item>
+            <item>Repair calendar AJAX helper resolution and preserve menu item context (#1845, independent module package 4.25.01).</item>
+            <item>Return the persisted substitution ID, validate native season roster and project position relationships, and save only authorized, explicitly submitted match detail fields, including nullable decision scores (#1848, #1849).</item>
+            <item>Preserve backend project sorting and link project team rows directly to their edit forms.</item>
+        </fix>
+        <change>
+            <item>Repair native ranking test fixtures (#1847) and add post-merge regressions for feeds, calendar AJAX, match editing and repeatable MariaDB schedule date repair.</item>
+            <item>Verify direct component-only upgrades from published RC1, RC2 and RC3 on Joomla 5 and 6, plus independent module upgrades from RC3.</item>
+        </change>
+        <note>
+            <item>RC4 candidate: component 4.25.03; independent module package 4.25.01. No new tables. The installer reconciles existing schedule date columns; public release and update feed activation require separate approval and successful verification.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>com_sportsmanagement</element>
+        <type>component</type>
         <version>4.25.02</version>
         <fix>
             <item>Fix frontend statistics errors and project-scoped referee and round joins in team plans (#1840, #1836).</item>

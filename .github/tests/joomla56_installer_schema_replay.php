@@ -70,16 +70,20 @@ namespace {
         /** Read actual table names. @return array Table names. */
         public function getTableList(): array { return $this->pdo->query('SHOW TABLES')->fetchAll(\PDO::FETCH_COLUMN); }
         /** Read actual column names and types. @param string $table Table. @return array Column metadata. */
-        public function getTableColumns(string $table): array
+        public function getTableColumns(string $table, bool $typeOnly = true): array
         {
             $columns = [];
             foreach ($this->pdo->query('SHOW COLUMNS FROM ' . $this->quoteName($table)) as $row) {
-                $columns[$row['Field']] = $row['Type'];
+                $columns[$row['Field']] = $typeOnly ? $row['Type'] : (object) $row;
             }
             return $columns;
         }
         /** Quote SQL identifiers. @param string $name Identifier. @return string Quoted identifier. */
         public function quoteName(string $name): string { return chr(96) . str_replace(chr(96), str_repeat(chr(96), 2), $name) . chr(96); }
+        /** Return the scalar result of the pending query. @return mixed SQL result. */
+        public function loadResult(): mixed { return $this->pdo->query($this->query)->fetchColumn(); }
+        /** Quote the session mode. @param string $value Mode. @return string Quoted mode. */
+        public function quote(string $value): string { return $this->pdo->quote($value); }
         /** Record the pending DDL. @param string $query Installer SQL. @return void */
         public function setQuery(string $query): void { $this->query = $query; }
         /** Execute installer DDL against MariaDB. @return bool Whether it succeeded. */
@@ -159,6 +163,24 @@ namespace {
             'Migration lost existing round data.');
         requireReplay((int) $pdo->query("SELECT COUNT(*) FROM jsm_sportsmanagement_season WHERE id=99 AND name='Existing season'")->fetchColumn() === 1,
             'Migration lost existing season data.');
-        echo "Real MariaDB installer preflight and replay passed.\n";
+        $originalMode = (string) $pdo->query('SELECT @@SESSION.sql_mode')->fetchColumn();
+        $pdo->exec("SET SESSION sql_mode = ''");
+        $pdo->exec("CREATE TABLE jsm_sportsmanagement_project (id INT PRIMARY KEY, start_date DATE NOT NULL DEFAULT '0000-00-00', end_date DATE NULL)");
+        $pdo->exec("INSERT INTO jsm_sportsmanagement_project VALUES (1,'0000-00-00','2026-03-01'),(2,'2026-05-01',NULL)");
+        $pdo->exec("ALTER TABLE jsm_sportsmanagement_round ADD round_date_first DATE NULL, ADD round_date_last DATE NULL");
+        $pdo->exec("UPDATE jsm_sportsmanagement_round SET round_date_first='0000-00-00', round_date_last='2026-06-01' WHERE id=99");
+        $pdo->exec('SET SESSION sql_mode = ' . $pdo->quote($originalMode));
+        $dates = new \ReflectionMethod($installer, 'ensureNullableScheduleDates');
+        $dates->invoke($installer);
+        $dates->invoke($installer);
+        requireReplay((int) $pdo->query("SELECT COUNT(*) FROM jsm_sportsmanagement_project WHERE id=1 AND start_date IS NULL AND end_date='2026-03-01'")->fetchColumn() === 1,
+            'Date repair did not preserve a custom end date or clear a zero date.');
+        requireReplay((int) $pdo->query("SELECT COUNT(*) FROM jsm_sportsmanagement_project WHERE id=2 AND start_date='2026-05-01'")->fetchColumn() === 1,
+            'Date repair lost a valid project date.');
+        requireReplay((int) $pdo->query("SELECT COUNT(*) FROM jsm_sportsmanagement_round WHERE id=99 AND round_date_first IS NULL AND round_date_last='2026-06-01'")->fetchColumn() === 1,
+            'Date repair lost a valid round date or failed to clear a zero date.');
+        requireReplay((string) $pdo->query('SELECT @@SESSION.sql_mode')->fetchColumn() === $originalMode,
+            'Date repair failed to restore SQL mode.');
+        echo "Real MariaDB installer preflight, date repair and replay passed.\n";
     }
 }
