@@ -1,4 +1,4 @@
-name: Joomla 5/6 direct RC1 and RC2 component upgrades
+name: Joomla 5/6 direct RC1, RC2 and RC3 component upgrades
 on:
   workflow_call:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         joomla: ['5', '6']
-        baseline: ['rc1', 'rc2']
+        baseline: ['rc1', 'rc2', 'rc3']
         include:
           - baseline: rc1
             baseline_version: '4.25.00'
@@ -23,6 +23,10 @@ jobs:
             baseline_version: '4.25.01'
             baseline_tag: joomla5-6-split-dev-c5188c21b1d391300918fff265ecf58279b098f0
             component_sha: '8112c84ccc6aa8fca63a33e52f8f56693888babe98f0b5ca9a92e86915b95d11'
+          - baseline: rc3
+            baseline_version: '4.25.02'
+            baseline_tag: joomla5-6-split-dev-31b62f07cb6b58098463e6a731e06786f83bc681
+            component_sha: 'acae350ed94fd85d2a0edeab1cf1fb074b12e590ab19cce87cda9b8f61b5b094'
     env:
       BASELINE_COMPONENT_VERSION: ${{ matrix.baseline_version }}
       EXPECTED_MODULE_VERSION: '4.25.00'
@@ -178,6 +182,27 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
         run: bash .github/tests/joomla56_frontend_http.sh
+      - name: Verify the independent module upgrade from RC3
+        if: matrix.baseline == 'rc3'
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          prefix="$(docker exec jsm-joomla php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
+          [[ "$prefix" =~ ^[a-zA-Z0-9_]+$ ]]
+          db() { docker exec "$DB_CONTAINER" mariadb -ujoomla -pci-database-only joomla -N -B -e "$1"; }
+          db "SELECT extension_id,element,client_id,package_id FROM ${prefix}extensions WHERE (type='module' AND element LIKE 'mod_sportsmanagement_%') OR (type='package' AND element='pkg_sportsmanagement_modules') ORDER BY extension_id" > module-upgrade-before.txt
+          db "SELECT id,title,params FROM ${prefix}modules WHERE title='CI configured ranking' ORDER BY id" > module-config-before.txt
+          docker cp dist/pkg_sportsmanagement_modules-joomla5-6.zip jsm-joomla:/tmp/jsm-module-update.zip
+          docker exec --user www-data jsm-joomla php /var/www/html/cli/joomla.php extension:install --path=/tmp/jsm-module-update.zip --no-interaction 2>&1 | tee module-update.txt
+          if grep -Ei '\[ERROR\]|Manifest file not found|Could not find XML setup file|Copy file failed|Failed to copy' module-update.txt; then exit 1; fi
+          db "SELECT extension_id,element,client_id,package_id FROM ${prefix}extensions WHERE (type='module' AND element LIKE 'mod_sportsmanagement_%') OR (type='package' AND element='pkg_sportsmanagement_modules') ORDER BY extension_id" > module-upgrade-after.txt
+          db "SELECT id,title,params FROM ${prefix}modules WHERE title='CI configured ranking' ORDER BY id" > module-config-after.txt
+          diff -u module-upgrade-before.txt module-upgrade-after.txt
+          diff -u module-config-before.txt module-config-after.txt
+          target_module="$(cat package/modules/version.txt)"
+          test "$(db "SELECT JSON_UNQUOTE(JSON_EXTRACT(manifest_cache,'$.version')) FROM ${prefix}extensions WHERE type='package' AND element='pkg_sportsmanagement_modules'")" = "$target_module"
+          docker exec jsm-joomla test -f /var/www/html/modules/mod_sportsmanagement_calendar/src/Helper/SportsmanagementCalendarHelper.php
       - name: Record exact target package checksums
         working-directory: dist
         run: sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > direct-upgrade.sha256

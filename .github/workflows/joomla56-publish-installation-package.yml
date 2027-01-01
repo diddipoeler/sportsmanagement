@@ -129,7 +129,7 @@ jobs:
         working-directory: dist
         run: |
           sha256sum com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip > split-packages.sha256
-      - name: Retrieve checksums from all four direct RC1 and RC2 upgrade tests
+      - name: Retrieve checksums from all six direct RC1, RC2 and RC3 upgrade tests
         uses: actions/download-artifact@v4
         with:
           pattern: '*-upgrade-checksums-*'
@@ -137,7 +137,7 @@ jobs:
       - name: Match release ZIPs against direct upgrades on Joomla 5 and 6
         run: |
           set -euo pipefail
-          for baseline in rc1 rc2; do
+          for baseline in rc1 rc2 rc3; do
             for joomla in 5 6; do
               diff -u dist/split-packages.sha256 "direct-upgrades/$baseline-upgrade-checksums-$joomla/direct-upgrade.sha256"
             done
@@ -194,7 +194,7 @@ jobs:
           verify its actual installers before activating automatic updates.
           The release archives match the SHA-256 checksums of all eight successful
           Joomla 5/6 installation, reinstall, 4.24.03 upgrade and split-migration test jobs.
-          Four additional direct upgrades start from the published, SHA-256-pinned RC1 and RC2
+          Six additional direct upgrades start from the published, SHA-256-pinned RC1, RC2 and RC3
           installers and check that component-only updates preserve linked sports data,
           image BLOBs, module settings and module files, and native frontend HTTP routes.
           The upgrade checks verify deletion of unchanged retired module helper files,
@@ -235,7 +235,7 @@ jobs:
       - name: Record verified candidate status
         run: |
           echo '## Verified Joomla 5/6 split release candidate' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Download joomla56-verified-split-candidate from this run. All eight installation checks and all four direct RC1 and RC2 upgrades passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download joomla56-verified-split-candidate from this run. All eight installation checks and all six direct RC1, RC2 and RC3 upgrades passed.' >> "$GITHUB_STEP_SUMMARY"
           echo 'A public release has not been published; the optional draft requires a manual run and release write permission.' >> "$GITHUB_STEP_SUMMARY"
   draft:
     needs: publish

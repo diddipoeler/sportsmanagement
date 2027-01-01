@@ -17,15 +17,25 @@ on:
       - '.github/tests/joomla56_calendar_ajax_helper.php'
       - '.github/tests/joomla56_match_mutation_input_integrity.php'
       - '.github/workflows/joomla56-postmerge-corrections.yml'
+      - '.github/workflows/joomla56-direct-rc1-upgrade.yml'
   pull_request:
     branches: [joomla5-6]
     paths:
-      - 'site/src/**'
+      - 'site/src/Helper/MatchFeedHelper.php'
+      - 'site/src/View/Clubplan/FeedView.php'
+      - 'site/src/View/Results/FeedView.php'
+      - 'site/src/Controller/EditmatchController.php'
+      - 'site/src/Model/EditmatchModel.php'
+      - 'site/src/Service/MatchMutationService.php'
       - 'modules/mod_sportsmanagement_calendar/**'
       - 'package/modules/version.txt'
       - 'script.joomla56.php'
-      - '.github/tests/**'
+      - '.github/tests/joomla56_installer_schema_replay.php'
+      - '.github/tests/joomla56_match_feeds.php'
+      - '.github/tests/joomla56_calendar_ajax_helper.php'
+      - '.github/tests/joomla56_match_mutation_input_integrity.php'
       - '.github/workflows/joomla56-postmerge-corrections.yml'
+      - '.github/workflows/joomla56-direct-rc1-upgrade.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -82,3 +92,6 @@ jobs:
         run: |
           php -r '$db = new PDO(getenv("JSM_SCHEMA_TEST_DSN"), "root", getenv("MYSQL_PWD"), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]); $db->exec("CREATE TABLE jsm_sportsmanagement_round (id INT PRIMARY KEY, name VARCHAR(75))"); $db->exec("CREATE TABLE jsm_sportsmanagement_season (id INT PRIMARY KEY, name VARCHAR(75))"); $db->exec("INSERT INTO jsm_sportsmanagement_round VALUES (99, \"Existing round\")"); $db->exec("INSERT INTO jsm_sportsmanagement_season VALUES (99, \"Existing season\")");'
           php .github/tests/joomla56_installer_schema_replay.php
+  direct-upgrades:
+    if: github.event_name != 'push'
+    uses: ./.github/workflows/joomla56-direct-rc1-upgrade.yml
