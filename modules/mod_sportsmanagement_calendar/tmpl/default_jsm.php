@@ -20,6 +20,10 @@ $list = is_array($calendar['list'] ?? null) ? $calendar['list'] : [];
 $selectedTeam = (int) ($selected_team ?? 0);
 $refreshUrl = rtrim((string) Uri::base(), '/')
     . '/index.php?option=com_ajax&module=sportsmanagement_calendar&method=refresh&format=raw';
+// Without the menu item com_ajax does not find modules that are assigned to single pages.
+if ((int) ($item_id ?? 0) > 0) {
+    $refreshUrl .= '&Itemid=' . (int) $item_id;
+}
 ?>
 <div id="myModal<?php echo $moduleId; ?>" class="modal fade" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
