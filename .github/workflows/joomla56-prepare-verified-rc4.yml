@@ -70,7 +70,7 @@ jobs:
           from pathlib import Path
           r = json.load(open("draft.json"))
           assert r["id"] == 506620008 and r["draft"] and r["prerelease"], r
-          assert r["tag_name"] == os.environ["TAG"], r
+          assert r["tag_name"] in (os.environ["TAG"], "untagged-4921df08cd7e366f1a11"), r
           assert r["target_commitish"] in ("joomla5-6", os.environ["SOURCE_SHA"]), r
           expected = {
               "com_sportsmanagement-component-only-joomla5-6.zip": "987f5d0e192c23c54a77b6d85a91abdf6f1087d02c939ecfddd59fefd0a63aa7",
@@ -104,14 +104,15 @@ jobs:
           import json, os
           r = json.load(open("complete.json"))
           expected = json.load(open("expected.json"))
-          assert r["draft"] and r["prerelease"] and r["tag_name"] == os.environ["TAG"], r
+          assert r["draft"] and r["prerelease"] and r["tag_name"] in (os.environ["TAG"], "untagged-4921df08cd7e366f1a11"), r
           assert {a["name"]: a["digest"] for a in r["assets"]} == {n: "sha256:"+d for n,d in expected.items()}, r
           PY
-          gh api --method PATCH "repos/$GH_REPO/releases/506620008" -f target_commitish="$SOURCE_SHA" -F draft=true -F prerelease=true > pinned.json
+          gh api --method PATCH "repos/$GH_REPO/releases/506620008" -f tag_name="$TAG" -f target_commitish="$SOURCE_SHA" -F draft=true -F prerelease=true > pinned.json
           python3 - <<'PY'
           import json, os
           r = json.load(open("pinned.json"))
           assert r["draft"] and r["prerelease"] and r["target_commitish"] == os.environ["SOURCE_SHA"], r
+          assert r["tag_name"] == os.environ["TAG"], r
           assert len(r["assets"]) == 6, r
           print("Six verified assets attached. RC4 is still unpublished.")
           PY
