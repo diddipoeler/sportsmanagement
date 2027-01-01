@@ -6,7 +6,9 @@ SET @JSM_OLD_SQL_MODE = @@SESSION.sql_mode;
 SET SESSION sql_mode = '';
 
 ALTER TABLE `#__sportsmanagement_round`
-  MODIFY `round_date_first` DATE NULL DEFAULT NULL,
+  MODIFY `round_date_first` DATE NULL DEFAULT NULL;
+
+ALTER TABLE `#__sportsmanagement_round`
   MODIFY `round_date_last` DATE NULL DEFAULT NULL;
 
 UPDATE `#__sportsmanagement_round`
