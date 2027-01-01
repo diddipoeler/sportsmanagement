@@ -1,4 +1,4 @@
-name: Prepare verified Joomla 5/6 RC4 draft
+name: Publish approved Joomla 5/6 RC4
 on:
   push:
     branches: ['release/joomla56-rc4-20270101']
@@ -70,8 +70,8 @@ jobs:
           from pathlib import Path
           r = json.load(open("draft.json"))
           assert r["id"] == 506620008 and r["draft"] and r["prerelease"], r
-          assert r["tag_name"] in (os.environ["TAG"], "untagged-4921df08cd7e366f1a11"), r
-          assert r["target_commitish"] in ("joomla5-6", os.environ["SOURCE_SHA"]), r
+          assert r["tag_name"] == os.environ["TAG"], r
+          assert r["target_commitish"] == os.environ["SOURCE_SHA"], r
           expected = {
               "com_sportsmanagement-component-only-joomla5-6.zip": "987f5d0e192c23c54a77b6d85a91abdf6f1087d02c939ecfddd59fefd0a63aa7",
               "pkg_sportsmanagement_modules-joomla5-6.zip": "2ffd165b203de648545fef4379946861cf609c8ad5a483f781f16eb884dc9e68",
@@ -86,33 +86,48 @@ jobs:
           for a in r["assets"]:
               assert a["name"] in expected and a["digest"] == "sha256:" + expected[a["name"]], a
           present = {a["name"] for a in r["assets"]}
-          Path("missing.txt").write_text("".join(str(p) + "\n" for n,p in paths.items() if n not in present))
+          assert present == set(expected) and len(r["assets"]) == 6, r
           Path("expected.json").write_text(json.dumps(expected))
           PY
-      - name: Attach only missing verified assets to existing draft
+      - name: Publish approved RC4 only after validating the exact tag
         run: |
           set -euo pipefail
-          while IFS= read -r file; do
-            name="$(basename "$file")"
-            gh api --method POST "https://uploads.github.com/repos/$GH_REPO/releases/506620008/assets?name=$name" -H "Content-Type: application/octet-stream" --input "$file" --jq '{name,size,digest}'
-          done < missing.txt
-      - name: Verify all six assets and pin draft to tested commit
-        run: |
-          set -euo pipefail
-          gh api "repos/$GH_REPO/releases/506620008" > complete.json
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" > ref-before.json 2> ref-error.txt; then
+            python3 - <<'PY'
+          import json, os
+          ref = json.load(open("ref-before.json"))
+          assert ref["object"]["type"] == "commit" and ref["object"]["sha"] == os.environ["SOURCE_SHA"], ref
+          PY
+          else
+            grep -q 'HTTP 404' ref-error.txt
+          fi
+          gh api --method PATCH "repos/$GH_REPO/releases/506620008" -f tag_name="$TAG" -f target_commitish="$SOURCE_SHA" -F draft=false -F prerelease=true -f make_latest=false > published.json
           python3 - <<'PY'
           import json, os
-          r = json.load(open("complete.json"))
+          r = json.load(open("published.json"))
           expected = json.load(open("expected.json"))
-          assert r["draft"] and r["prerelease"] and r["tag_name"] in (os.environ["TAG"], "untagged-4921df08cd7e366f1a11"), r
+          assert r["id"] == 506620008 and not r["draft"] and r["prerelease"], r
+          assert r["tag_name"] == os.environ["TAG"] and r["target_commitish"] == os.environ["SOURCE_SHA"], r
           assert {a["name"]: a["digest"] for a in r["assets"]} == {n: "sha256:"+d for n,d in expected.items()}, r
+          print(r["html_url"])
           PY
-          gh api --method PATCH "repos/$GH_REPO/releases/506620008" -f tag_name="$TAG" -f target_commitish="$SOURCE_SHA" -F draft=true -F prerelease=true > pinned.json
+          gh api "repos/$GH_REPO/git/ref/tags/$TAG" > ref-after.json
           python3 - <<'PY'
           import json, os
-          r = json.load(open("pinned.json"))
-          assert r["draft"] and r["prerelease"] and r["target_commitish"] == os.environ["SOURCE_SHA"], r
-          assert r["tag_name"] == os.environ["TAG"], r
-          assert len(r["assets"]) == 6, r
-          print("Six verified assets attached. RC4 is still unpublished.")
+          ref = json.load(open("ref-after.json"))
+          assert ref["object"]["type"] == "commit" and ref["object"]["sha"] == os.environ["SOURCE_SHA"], ref
           PY
+      - name: Download all six public assets without authentication and compare bytes
+        run: |
+          set -euo pipefail
+          mkdir -p public
+          for name in com_sportsmanagement-component-only-joomla5-6.zip pkg_sportsmanagement_modules-joomla5-6.zip split-packages.sha256 tested-packages.sha256 component.xml modules.xml; do
+            curl --fail --location --retry 5 --connect-timeout 15 --max-time 180 --output "public/$name" "https://github.com/$GH_REPO/releases/download/$TAG/$name"
+            if [[ "$name" == *.xml ]]; then
+              cmp "dist/update-feed-candidates/$name" "public/$name"
+            else
+              cmp "dist/$name" "public/$name"
+            fi
+          done
+          (cd public && sha256sum --strict -c split-packages.sha256)
+          printf 'Published RC4 prerelease: https://github.com/%s/releases/tag/%s\nAll six public downloads verified byte-for-byte.\n' "$GH_REPO" "$TAG" >> "$GITHUB_STEP_SUMMARY"
