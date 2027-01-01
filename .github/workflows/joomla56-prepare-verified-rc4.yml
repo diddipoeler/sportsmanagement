@@ -1,4 +1,4 @@
-name: Publish approved Joomla 5/6 RC4
+name: Verify public Joomla 5/6 RC4 downloads
 on:
   push:
     branches: ['release/joomla56-rc4-20270101']
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
-      contents: write
+      contents: read
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
@@ -59,7 +59,7 @@ jobs:
               assert entry.findtext("sha256") == digest
               assert entry.findtext("downloads/downloadurl") == f"https://github.com/{os.environ['GH_REPO']}/releases/download/{os.environ['TAG']}/{archive}"
           PY
-      - name: Verify the existing unpublished RC4 draft
+      - name: Verify published RC4 metadata and recorded hashes
         run: |
           set -euo pipefail
           gh api "repos/$GH_REPO/releases/506620008" > draft.json
@@ -69,7 +69,7 @@ jobs:
           import json, os, hashlib
           from pathlib import Path
           r = json.load(open("draft.json"))
-          assert r["id"] == 506620008 and r["draft"] and r["prerelease"], r
+          assert r["id"] == 506620008 and not r["draft"] and r["prerelease"], r
           assert r["tag_name"] == os.environ["TAG"], r
           assert r["target_commitish"] == os.environ["SOURCE_SHA"], r
           expected = {
@@ -89,28 +89,9 @@ jobs:
           assert present == set(expected) and len(r["assets"]) == 6, r
           Path("expected.json").write_text(json.dumps(expected))
           PY
-      - name: Publish approved RC4 only after validating the exact tag
+      - name: Confirm public release tag points to exact verified commit
         run: |
           set -euo pipefail
-          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" > ref-before.json 2> ref-error.txt; then
-            python3 - <<'PY'
-          import json, os
-          ref = json.load(open("ref-before.json"))
-          assert ref["object"]["type"] == "commit" and ref["object"]["sha"] == os.environ["SOURCE_SHA"], ref
-          PY
-          else
-            grep -q 'HTTP 404' ref-error.txt
-          fi
-          gh api --method PATCH "repos/$GH_REPO/releases/506620008" -f tag_name="$TAG" -f target_commitish="$SOURCE_SHA" -F draft=false -F prerelease=true -f make_latest=false > published.json
-          python3 - <<'PY'
-          import json, os
-          r = json.load(open("published.json"))
-          expected = json.load(open("expected.json"))
-          assert r["id"] == 506620008 and not r["draft"] and r["prerelease"], r
-          assert r["tag_name"] == os.environ["TAG"] and r["target_commitish"] == os.environ["SOURCE_SHA"], r
-          assert {a["name"]: a["digest"] for a in r["assets"]} == {n: "sha256:"+d for n,d in expected.items()}, r
-          print(r["html_url"])
-          PY
           gh api "repos/$GH_REPO/git/ref/tags/$TAG" > ref-after.json
           python3 - <<'PY'
           import json, os
