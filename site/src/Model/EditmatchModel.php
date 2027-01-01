@@ -324,6 +324,82 @@ final class EditmatchModel extends AdminModel
         }
     }
 
+    /**
+     * Update only submitted match-detail columns on the connection authorized by the controller.
+     * A partial SQL update preserves unrelated columns, including concurrent result edits;
+     * explicit empty alternative results become SQL NULL rather than being silently ignored.
+     * @param array $data Authorized ID, audit values and submitted match details.
+     * @return bool Whether the partial update succeeded.
+     */
+    public function saveDetails(array $data): bool
+    {
+        $id = self::positiveId($data['id'] ?? null);
+        if ($id <= 0 || $this->authorizedDatabase === null || !is_string($data['modified'] ?? null)
+            || !is_int($data['modified_by'] ?? null) || $data['modified_by'] <= 0) {
+            return false;
+        }
+
+        $record = (object) [
+            'id' => $id,
+            'modified' => $data['modified'],
+            'modified_by' => (int) $data['modified_by'],
+        ];
+
+        foreach (['cancel' => 1, 'count_result' => 1, 'alt_decision' => 1, 'team_won' => 4,
+            'playground_id' => 2147483647, 'overtime' => 2147483647] as $field => $max) {
+            if (!array_key_exists($field, $data)) {
+                continue;
+            }
+
+            $value = $data[$field];
+            if ((!is_int($value) && !is_string($value))
+                || !preg_match('/^[0-9]{1,10}$/D', (string) $value)
+                || (float) $value > $max) {
+                return false;
+            }
+            $record->$field = (int) $value;
+        }
+
+        foreach (['cancel_reason' => 32, 'decision_info' => 128] as $field => $max) {
+            if (!array_key_exists($field, $data)) {
+                continue;
+            }
+
+            if (!is_string($data[$field]) || mb_strlen($data[$field], 'UTF-8') > $max) {
+                return false;
+            }
+            $record->$field = $data[$field];
+        }
+
+        foreach (['team1_result_decision', 'team2_result_decision'] as $field) {
+            if (!array_key_exists($field, $data)) {
+                continue;
+            }
+
+            $value = $data[$field];
+            if (!is_string($value) && !is_int($value) && !is_float($value) && $value !== null) {
+                return false;
+            }
+            if ($value === null || trim((string) $value) === '' || strtoupper(trim((string) $value)) === 'X') {
+                $record->$field = null;
+            } elseif (is_numeric($value) && is_finite((float) $value) && abs((float) $value) <= 3.402823e38) {
+                $record->$field = (float) $value;
+            } else {
+                return false;
+            }
+        }
+
+        try {
+            // updateNulls=true is intentional: explicit NULL clears an alternative result.
+            // Unlike storing a populated Table object, only these properties can be written.
+            return $this->authorizedDatabase->updateObject('#__sportsmanagement_match', $record, 'id', true);
+        } catch (\Throwable $e) {
+            Log::add(__METHOD__ . ' failed (' . get_class($e) . ').', Log::ERROR, 'jsmerror');
+            $this->setError(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+            return false;
+        }
+    }
+
     /** Only positive decimal IDs within PHP integer range are record keys. */
     private static function positiveId(mixed $value): int
     {

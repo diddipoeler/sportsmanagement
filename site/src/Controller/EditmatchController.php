@@ -150,7 +150,7 @@ final class EditmatchController extends FormController
             $data['overtime'] = 0;
         }
 
-        $saved = $this->editMatchModel($database)->updItem($data);
+        $saved = $this->editMatchModel($database)->saveDetails($data);
         $close = $saved && $this->getTask() === 'save';
 
         $this->setRedirect(
