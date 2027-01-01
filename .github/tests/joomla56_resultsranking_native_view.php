@@ -133,6 +133,7 @@ namespace Diddipoeler\Component\SportsManagement\Site\View {
 namespace {
     define('_JEXEC', 1);
     $root = dirname(__DIR__, 2);
+    require_once $root . '/site/src/Helper/IconHelper.php';
     require $root . '/site/src/View/Resultsranking/HtmlView.php';
 
     $viewClass = \Diddipoeler\Component\SportsManagement\Site\View\Resultsranking\HtmlView::class;
