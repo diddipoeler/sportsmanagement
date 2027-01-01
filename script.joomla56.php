@@ -30,7 +30,7 @@ use Joomla\Filesystem\Folder;
 
 final class com_sportsmanagementInstallerScript implements InstallerScriptInterface
 {
-    private string $release = '4.25.02';
+    private string $release = '4.25.03';
 
     /**
      * Initialise the component installation lifecycle.
