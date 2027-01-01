@@ -16,6 +16,7 @@ use Joomla\CMS\Language\Text;
 
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $altDecision = (int) ($this->match->alt_decision ?? 0);
+$input = \Joomla\CMS\Factory::getApplication()->getInput();
 $assets = $this->getDocument()->getWebAssetManager();
 $assets->useScript('form.validate');
 $assets->registerAndUseScript(
@@ -148,6 +149,9 @@ $assets->registerAndUseScript(
     <input type="hidden" name="assignperson" value="0" id="assignperson">
     <input type="hidden" name="option" value="com_sportsmanagement">
     <input type="hidden" name="id" value="<?php echo (int) $this->item->id; ?>">
+    <input type="hidden" name="p" value="<?php echo $input->getInt('p'); ?>">
+    <input type="hidden" name="matchid" value="<?php echo (int) $this->item->id; ?>">
+    <input type="hidden" name="cfg_which_database" value="<?php echo (int) $this->databaseSelector; ?>">
     <input type="hidden" name="task" value="">
     <?php echo HTMLHelper::_('form.token') . "\n"; ?>
 </form>

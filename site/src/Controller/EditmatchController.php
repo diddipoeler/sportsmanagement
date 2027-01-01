@@ -118,6 +118,53 @@ final class EditmatchController extends FormController
     }
 
     /**
+     * Save the match details editor (tasks editmatch.apply and editmatch.save).
+     *
+     * The form posts plain field names, not jform, and needs the fixture context for the permission check. Only the
+     * fields of this form are written, so every other match column stays untouched.
+     *
+     * @param mixed $key Unused legacy record identifier.
+     * @param mixed $urlVar Unused legacy URL variable.
+     * @return bool Whether the match was saved.
+     */
+    public function save($key = null, $urlVar = null)
+    {
+        [$post, $database] = $this->authorizedPost('id');
+
+        $fields = [
+            'cancel', 'cancel_reason', 'playground_id', 'overtime', 'count_result', 'alt_decision', 'team_won',
+            'team1_result_decision', 'team2_result_decision', 'decision_info',
+        ];
+        $data = [
+            'id' => $post['match_id'],
+            'modified' => $this->nowSql(),
+            'modified_by' => (int) $this->app->getIdentity()->id,
+        ];
+
+        // Fields that were not submitted (disabled inputs) keep their stored value.
+        foreach (array_intersect_key($post, array_flip($fields)) as $name => $value) {
+            $data[$name] = $value;
+        }
+
+        if (($data['overtime'] ?? null) === '') {
+            $data['overtime'] = 0;
+        }
+
+        $saved = $this->editMatchModel($database)->updItem($data);
+        $close = $saved && $this->getTask() === 'save';
+
+        $this->setRedirect(
+            $close ? 'index.php?option=com_sportsmanagement&view=close&tmpl=component' : $this->editorUrl($post, 'default'),
+            $saved
+                ? sprintf(Text::_('COM_SPORTSMANAGEMENT_ADMIN_MATCH_SAVED'), $post['match_id'])
+                : Text::_('JERROR_AN_ERROR_HAS_OCCURRED'),
+            $saved ? 'message' : 'error'
+        );
+
+        return $saved;
+    }
+
+    /**
      * Close the frontend match editor without storing any changes.
      *
      * Redirects the legacy modal to Joomla's close view.
