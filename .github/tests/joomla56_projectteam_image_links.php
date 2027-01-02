@@ -81,9 +81,20 @@ namespace {
     $root = dirname(__DIR__, 2);
     require $root . '/admin/src/Model/ProjectteamModel.php';
     $xml = simplexml_load_file($root . '/admin/forms/projectteam.xml');
-    if (count($xml->xpath('//fieldset[@name="picturelogo"]/field[@name="link_logo_big"]')) !== 1
-        || count($xml->xpath('//fieldset[@name="picture"]/field[@name="link_teampicture_big"]')) !== 1) {
+    $crestFields = $xml->xpath('//fieldset[@name="picturelogo"]/field[@name="link_logo_big"]');
+    $photoFields = $xml->xpath('//fieldset[@name="picture"]/field[@name="link_teampicture_big"]');
+    if (count($crestFields) !== 1 || count($photoFields) !== 1) {
         throw new RuntimeException('Project-team image URL fields are missing from the correct tabs.');
+    }
+    foreach (['type' => 'text', 'size' => '400', 'class' => 'inputbox'] as $name => $value) {
+        if ((string) $crestFields[0][$name] !== $value || (string) $photoFields[0][$name] !== $value) {
+            throw new RuntimeException('Project-team crest and photo URL field attributes differ.');
+        }
+    }
+    foreach ([$crestFields[0], $photoFields[0]] as $field) {
+        if (isset($field['showon']) || isset($field['hidden']) || isset($field['disabled']) || isset($field['readonly'])) {
+            throw new RuntimeException('Project-team image link must remain visible and editable.');
+        }
     }
     $model = new ProjectteamModel();
     $model->app = new class {
