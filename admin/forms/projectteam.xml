@@ -193,7 +193,14 @@ filter="unset"
     >
 
 
-	    <field name="link_logo_big" type="text" label="COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAM_IMAGE_LINK" description="COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAM_LOGO_LINK_DESC" />
+	    <field
+            name="link_logo_big"
+            type="text"
+            size="400"
+            label="COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAM_IMAGE_LINK"
+            description="COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAM_LOGO_LINK_DESC"
+            class="inputbox"
+        />
         <field
             name="logo_big"
             type="media"
