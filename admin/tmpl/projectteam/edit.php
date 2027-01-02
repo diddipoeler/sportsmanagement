@@ -119,6 +119,15 @@ $viewName = 'projectteam';
                         <?php endforeach; ?>
                     <?php endforeach; ?>
                 <?php endif; ?>
+            <?php elseif ($fieldset->name === 'picturelogo') : ?>
+                <?php // Render the URL directly even if a fieldset iterator omits it. ?>
+                <?php echo $this->form->renderField('link_logo_big'); ?>
+                <?php foreach ($this->form->getFieldset('picturelogo') as $field) : ?>
+                    <?php if ((string) $field->fieldname === 'link_logo_big') : ?>
+                        <?php continue; ?>
+                    <?php endif; ?>
+                    <?php echo strtolower((string) $field->type) === 'hidden' ? $field->input : $field->renderField(); ?>
+                <?php endforeach; ?>
             <?php else : ?>
                 <?php foreach ($this->form->getFieldset($fieldset->name) as $field) : ?>
                     <?php echo strtolower((string) $field->type) === 'hidden' ? $field->input : $field->renderField(); ?>
