@@ -216,7 +216,7 @@ if ($this->templateConfig['show_number'] == 0) $colspan--;
 				$canChange  = $this->user->authorise('core.edit.state', 'com_sportsmanagement.match.' . $row->id) && $canCheckin;
 
 				list($date, $time) = explode(" ", $row->match_date);
-				$time = date("%H:%i", strtotime($time));
+				$time = date('H:i', strtotime($time));
 
 				if ($date == '0000-00-00')
 				{
