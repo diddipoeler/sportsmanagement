@@ -6,6 +6,7 @@ on:
     paths:
       - 'admin/src/Model/ProjectteamModel.php'
       - 'admin/forms/projectteam.xml'
+      - 'admin/tmpl/projectteam/edit.php'
       - 'admin/src/Helper/RemoteImageDownloadHelper.php'
       - '.github/tests/joomla56_projectteam_image_links.php'
       - 'site/src/Controller/EditclubController.php'
@@ -24,6 +25,7 @@ on:
     paths:
       - 'admin/src/Model/ProjectteamModel.php'
       - 'admin/forms/projectteam.xml'
+      - 'admin/tmpl/projectteam/edit.php'
       - 'admin/src/Helper/RemoteImageDownloadHelper.php'
       - '.github/tests/joomla56_projectteam_image_links.php'
       - 'site/src/Controller/EditclubController.php'
@@ -58,6 +60,7 @@ jobs:
       - name: Check PHP syntax
         run: |
           php -l admin/src/Model/ProjectteamModel.php
+          php -l admin/tmpl/projectteam/edit.php
           php -l .github/tests/joomla56_projectteam_image_links.php
           php -l site/src/Controller/EditclubController.php
           php -l site/src/Controller/ImagehandlerController.php
