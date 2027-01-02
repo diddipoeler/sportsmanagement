@@ -11,6 +11,7 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Diddipoeler\Component\SportsManagement\Administrator\Helper\RemoteImageDownloadHelper;
 use Diddipoeler\Component\SportsManagement\Administrator\Service\AdministratorModelFactory;
 use Diddipoeler\Component\SportsManagement\Administrator\Table\ProjectteamTable;
 use Joomla\CMS\Component\ComponentHelper;
@@ -851,6 +852,151 @@ final class ProjectteamModel extends SportsManagementAdminModel
         return $this->execute($query);
     }
 
+    /** @var array{projectTeamId:int,seasonTeamId:int,path:string}|null Pending seasonal crest update. */
+    private ?array $pendingLogoImport = null;
+
+    /**
+     * Import optional image URLs using the same bounded downloader as clubs.
+     * Only the persisted project-team membership may receive a seasonal crest;
+     * a team photograph belongs to the project-team record itself.
+     *
+     * @param array $data Submitted project-team form values.
+     * @return array Prepared project-team values.
+     * @throws \RuntimeException If the import or membership validation fails.
+     */
+    protected function prepareSportsManagementData(array $data): array
+    {
+        $this->pendingLogoImport = null;
+        $data = parent::prepareSportsManagementData($data);
+        $urls = [];
+
+        foreach (['link_logo_big' => 'logo_big', 'link_teampicture_big' => 'picture'] as $field => $target) {
+            $value = $data[$field] ?? '';
+            unset($data[$field]);
+
+            if (!is_string($value)) {
+                throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+            }
+
+            if (trim($value) !== '') {
+                $urls[$target] = trim($value);
+            }
+        }
+
+        if (!$urls) {
+            return $data;
+        }
+
+        // Do not fetch any external URL before checking permissions and the
+        // persisted owner. Read-only form values are not trusted as IDs.
+        $ids = $this->assignmentIds([$data['id'] ?? null]);
+
+        if (!$this->canEditProjectTeams() || $ids === null) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+        }
+
+        $id = $ids[0];
+        $table = $this->getTable();
+
+        if (!$table->load($id)) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+        }
+
+        foreach (['team_id', 'project_id'] as $field) {
+            $owner = $this->assignmentIds([$table->{$field} ?? null]);
+            if ($owner === null || (array_key_exists($field, $data)
+                    && $this->assignmentIds([$data[$field]]) !== $owner)) {
+                throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+            }
+        }
+
+        $seasonTeamId = (int) $table->team_id;
+        foreach ($urls as $target => $url) {
+            $path = $this->downloadProjectteamImage($url, $target);
+
+            if ($target === 'logo_big') {
+                $this->pendingLogoImport = [
+                    'projectTeamId' => $id,
+                    'seasonTeamId' => $seasonTeamId,
+                    'path' => $path,
+                ];
+            } else {
+                $data['picture'] = $path;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Download a public validated raster image to a unique local filename.
+     *
+     * @param string $url Remote HTTP(S) image URL.
+     * @param string $target Internal field identifier for the destination.
+     * @return string Relative component media path.
+     * @throws \RuntimeException If the image cannot be retrieved or stored.
+     */
+    private function downloadProjectteamImage(string $url, string $target): string
+    {
+        $directory = $target === 'logo_big' ? 'clubs/large/' : 'projectteams/';
+        $maxBytes = min(10240, max(
+            1,
+            (int) ComponentHelper::getParams('com_sportsmanagement')->get('image_max_size', 120)
+        )) * 1024;
+        $helper = new RemoteImageDownloadHelper();
+        $body = $helper->downloadBytes($url, $maxBytes);
+        $info = $body === null ? false : @getimagesizefromstring($body);
+        $extensions = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp'];
+        $extension = $extensions[$info[2] ?? 0] ?? null;
+
+        if ($body !== null && $extension !== null) {
+            // The fixed prefix and random suffix keep even the 128-character
+            // project-team picture column safe and never overwrite shared media.
+            $path = 'images/com_sportsmanagement/database/' . $directory
+                . 'projectteam-' . bin2hex(random_bytes(12)) . '.' . $extension;
+
+            if ($helper->storeNewImage(JPATH_ROOT . '/' . $path, $body)) {
+                return $path;
+            }
+        }
+
+        $this->administratorApplication()->enqueueMessage(
+            Text::_('COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAM_IMAGE_IMPORT_FAILED'), 'warning'
+        );
+        throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+    }
+
+    /**
+     * Store the imported crest on the season-team row the editor displays.
+     *
+     * @param int $id Saved project-team identifier.
+     * @return void
+     * @throws \RuntimeException If the membership changed or update failed.
+     */
+    private function saveImportedLogo(int $id): void
+    {
+        $pending = $this->pendingLogoImport;
+        $this->pendingLogoImport = null;
+
+        if ($pending === null) {
+            return;
+        }
+
+        if ($id !== $pending['projectTeamId']
+            || $this->projectTeamSeasonId($id) !== $pending['seasonTeamId']) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+        }
+
+        $record = (object) [
+            'id' => $pending['seasonTeamId'],
+            'logo_big' => $pending['path'],
+        ];
+
+        if (!$this->getDatabase()->updateObject('#__sportsmanagement_season_team_id', $record, 'id')) {
+            throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_SAVE_FAILED'));
+        }
+    }
+
     /**
      * Persist training controls submitted by the project-team editor.
      * Resolves the owning team through the saved project-team relation,
@@ -910,6 +1056,7 @@ final class ProjectteamModel extends SportsManagementAdminModel
             }
         }
 
+        $this->saveImportedLogo($id);
         parent::afterSportsManagementSave($data, $id, $isNew);
     }
 
