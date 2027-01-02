@@ -41,6 +41,23 @@ final class ProjectteamModel extends SportsManagementAdminModel
             return false;
         }
 
+        // An older installed form or a form-preparation extension may omit
+        // this field. Register it in the real Joomla form so the submitted
+        // URL is also accepted by Joomla's filtering and validation.
+        if (!$form->getField('link_logo_big')) {
+            $link = new \SimpleXMLElement(
+                '<field name="link_logo_big" type="text" size="400" class="inputbox" '
+                . 'label="COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAM_IMAGE_LINK" '
+                . 'description="COM_SPORTSMANAGEMENT_ADMIN_PROJECTTEAM_LOGO_LINK_DESC" />'
+            );
+
+            if (!$form->setField($link, null, false, 'picturelogo')) {
+                $this->setError(Text::_('JLIB_APPLICATION_ERROR_LOAD_FORM'));
+
+                return false;
+            }
+        }
+
         $params = ComponentHelper::getParams('com_sportsmanagement');
         $mediaTool = $params->get('cfg_which_media_tool', 'media');
         $mediaTool = is_string($mediaTool) ? trim($mediaTool) : 'media';
