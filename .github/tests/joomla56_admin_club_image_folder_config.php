@@ -245,6 +245,8 @@ namespace {
         \Joomla\CMS\Component\ComponentHelper::$mediaTool = $mediaTool;
         $projectTeam->clubForm->fields = array_fill_keys(array_keys($projectFolders), ['type' => 'media']);
         $projectTeam->clubForm->fields['cr_picture'] = ['type' => 'text'];
+        $projectTeam->clubForm->fields['link_logo_big'] = ['type' => 'text'];
+        $projectTeam->clubForm->fields['link_teampicture_big'] = ['type' => 'text'];
         $form = $projectTeam->getForm();
         foreach ($projectFolders as $name => [$target, $folder]) {
             if ($form->fields[$name] !== [
@@ -255,8 +257,10 @@ namespace {
                 throw new \RuntimeException('Project-team image tool or folder mismatch: ' . $name);
             }
         }
-        if ($form->fields['cr_picture'] !== ['type' => 'text']) {
-            throw new \RuntimeException('Project-team copyright field must remain unchanged.');
+        foreach (['cr_picture', 'link_logo_big', 'link_teampicture_big'] as $name) {
+            if ($form->fields[$name] !== ['type' => 'text']) {
+                throw new \RuntimeException('Project-team text field must remain unchanged: ' . $name);
+            }
         }
     }
 
