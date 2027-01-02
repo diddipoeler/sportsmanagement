@@ -4,6 +4,10 @@ on:
   push:
     branches: [joomla5-6]
     paths:
+      - 'admin/src/Model/ProjectteamModel.php'
+      - 'admin/forms/projectteam.xml'
+      - 'admin/src/Helper/RemoteImageDownloadHelper.php'
+      - '.github/tests/joomla56_projectteam_image_links.php'
       - 'site/src/Controller/EditclubController.php'
       - 'site/src/Controller/ImagehandlerController.php'
       - 'admin/src/Controller/ImagehandlerController.php'
@@ -18,6 +22,10 @@ on:
   pull_request:
     branches: [joomla5-6, master]
     paths:
+      - 'admin/src/Model/ProjectteamModel.php'
+      - 'admin/forms/projectteam.xml'
+      - 'admin/src/Helper/RemoteImageDownloadHelper.php'
+      - '.github/tests/joomla56_projectteam_image_links.php'
       - 'site/src/Controller/EditclubController.php'
       - 'site/src/Controller/ImagehandlerController.php'
       - 'admin/src/Controller/ImagehandlerController.php'
@@ -49,6 +57,8 @@ jobs:
           coverage: none
       - name: Check PHP syntax
         run: |
+          php -l admin/src/Model/ProjectteamModel.php
+          php -l .github/tests/joomla56_projectteam_image_links.php
           php -l site/src/Controller/EditclubController.php
           php -l site/src/Controller/ImagehandlerController.php
           php -l modules/mod_sportsmanagement_ajax_top_navigation_menu/src/Helper/AjaxTopNavigationHelper.php
@@ -95,3 +105,5 @@ jobs:
         run: php .github/tests/joomla56_image_size_configuration.php
       - name: Verify AJAX navigation database service validation
         run: php .github/tests/joomla56_ajax_navigation_database_service.php
+      - name: Verify project-team crest and photo URL imports
+        run: php .github/tests/joomla56_projectteam_image_links.php
