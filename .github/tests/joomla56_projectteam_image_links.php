@@ -25,6 +25,24 @@ namespace Joomla\CMS\Language {
         public static function _(string $key): string { return $key; }
     }
 }
+namespace Joomla\CMS\HTML {
+    final class HTMLHelper {
+        /** Render named tab boundaries for the template regression. */
+        public static function _(string $task, mixed ...$args): string {
+            return match ($task) {
+                'uitab.addTab' => '<section id="' . htmlspecialchars($args[1], ENT_QUOTES) . '">',
+                'uitab.endTab' => '</section>',
+                default => '',
+            };
+        }
+    }
+}
+namespace Joomla\CMS\Router {
+    final class Route {
+        /** Return the form action without starting the router. */
+        public static function _(string $url): string { return $url; }
+    }
+}
 namespace Joomla\Database {
     interface DatabaseInterface {}
     final class ParameterType { public const INTEGER = 'int'; }
@@ -61,6 +79,9 @@ namespace Diddipoeler\Component\SportsManagement\Administrator\Model {
         public object $app;
         public object $db;
         public ?string $error = null;
+        public object $formFixture;
+        /** Return the injected form in the model tests. */
+        public function getForm($data = [], $loadData = true) { return $this->formFixture; }
         /** Return the test application. */
         protected function administratorApplication(): object { return $this->app; }
         /** Return the selected database. */
@@ -97,6 +118,127 @@ namespace {
         }
     }
     $model = new ProjectteamModel();
+
+    // Reproduce an older installed form and a fieldset iterator that omits
+    // the link. Verify the actual model and template, not just the XML file.
+    $model->formFixture = new class {
+        public array $registered = [];
+        public bool $omitCrestFromIterator = false;
+        /** Resolve one field in the current form definition. */
+        public function getField(string $name): object|false {
+            if ($name === 'link_logo_big' && !isset($this->registered[$name])) {
+                return false;
+            }
+            return new class($name) {
+                public string $type = 'text';
+                public string $name;
+                /** Construct a renderable form field with the Joomla control name. */
+                public function __construct(public string $fieldname) {
+                    $this->name = 'jform[' . $fieldname . ']';
+                }
+                /** Render the input for the tab placement assertion. */
+                public function renderField(): string {
+                    return '<input name="' . htmlspecialchars($this->name, ENT_QUOTES) . '">';
+                }
+            };
+        }
+        /** Capture fallback registration in the specified fieldset. */
+        public function setField(SimpleXMLElement $field, ?string $group, bool $replace, string $fieldset): bool {
+            $this->registered[(string) $field['name']] = [$field, $group, $replace, $fieldset];
+            return true;
+        }
+        /** Accept the editor media folder settings. */
+        public function setFieldAttribute(string $name, string $attribute, string $value): bool { return true; }
+        /** Provide the fieldsets that the edit layout enumerates. */
+        public function getFieldsets(): array {
+            return array_map(static fn ($name) => (object) ['name' => $name, 'label' => $name], ['details', 'picturelogo', 'picture']);
+        }
+        /** Return tab fields with an optional simulated iterator omission. */
+        public function getFieldset(string $name): array {
+            return match ($name) {
+                'picturelogo' => $this->omitCrestFromIterator
+                    ? [$this->getField('logo_big')]
+                    : [$this->getField('link_logo_big'), $this->getField('logo_big')],
+                'picture' => [$this->getField('link_teampicture_big'), $this->getField('picture')],
+                default => [],
+            };
+        }
+        /** Render a field by its explicit Joomla form name. */
+        public function renderField(string $name): string {
+            $field = $this->getField($name);
+            return $field ? $field->renderField() : '';
+        }
+    };
+    $form = $model->getForm();
+    $registered = $form->registered['link_logo_big'] ?? [];
+    if (count($registered) !== 4 || $registered[1] !== null || $registered[2] !== false || $registered[3] !== 'picturelogo'
+        || (string) $registered[0]['type'] !== 'text' || (string) $registered[0]['class'] !== 'inputbox'
+        || (string) $registered[0]['size'] !== '400') {
+        throw new RuntimeException('Missing crest URL field was not registered as a normal editable input.');
+    }
+    $form->registered['link_logo_big'][0]['label'] = 'existing-field';
+    $model->getForm();
+    if ((string) $form->registered['link_logo_big'][0]['label'] !== 'existing-field') {
+        throw new RuntimeException('The model replaced an already registered crest input.');
+    }
+
+    $footerRoot = sys_get_temp_dir() . '/jsm-projectteam-' . bin2hex(random_bytes(8));
+    $footerDir = $footerRoot . '/components/com_sportsmanagement/tmpl/footer';
+    if (!mkdir($footerDir, 0700, true)) {
+        throw new RuntimeException('Could not create isolated template fixture.');
+    }
+    file_put_contents($footerDir . '/default_footer.php', '<?php');
+    define('JPATH_ADMINISTRATOR', $footerRoot);
+    $view = new class($form) {
+        public object $item;
+        public int $season_id = 1;
+        /** Supply form data used by the real project-team layout. */
+        public function __construct(public object $form) { $this->item = (object) ['id' => 41, 'project_id' => 7]; }
+        /** Supply no-op asset registration for rendering without Joomla. */
+        public function getDocument(): object {
+            return new class {
+                /** Supply the editor asset manager fixture. */
+                public function getWebAssetManager(): object {
+                    return new class {
+                        /** Accept the form validation script. */
+                        public function useScript(string $name): void {}
+                        /** Accept the component editor script registration. */
+                        public function registerAndUseScript(mixed ...$args): void {}
+                    };
+                }
+            };
+        }
+        /** Execute the real view template with this fixture as its context. */
+        public function render(string $file): string {
+            ob_start();
+            try {
+                require $file;
+                return (string) ob_get_contents();
+            } finally {
+                ob_end_clean();
+            }
+        }
+    };
+    try {
+        foreach ([false, true] as $omit) {
+            $form->omitCrestFromIterator = $omit;
+            $markup = $view->render($root . '/admin/tmpl/projectteam/edit.php');
+            $dom = new DOMDocument();
+            $dom->loadHTML($markup, LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($dom);
+            if ($xpath->query('//input[@name="jform[link_logo_big]"]')->length !== 1
+                || $xpath->query('//section[@id="projectteam-picturelogo"]//input[@name="jform[link_logo_big]"]')->length !== 1
+                || $xpath->query('//section[@id="projectteam-picture"]//input[@name="jform[link_teampicture_big]"]')->length !== 1) {
+                throw new RuntimeException('The edit template did not render each URL exactly once in its own tab.');
+            }
+        }
+    } finally {
+        unlink($footerDir . '/default_footer.php');
+        for ($dir = $footerDir; $dir !== dirname($footerRoot); $dir = dirname($dir)) {
+            rmdir($dir);
+        }
+    }
+
     $model->app = new class {
         public bool $allowed = true;
         public array $messages = [];
