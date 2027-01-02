@@ -319,5 +319,17 @@ namespace {
         throw new \RuntimeException('Legacy match layout still looks up undefined teams_ keys.');
     }
 
-    echo "Administrator Matches: team selectors, shared assets and error privacy OK.\n";
+    // The match time input accepts five characters (HH:MM). PHP date()
+    // treats legacy percent-prefixed format tokens as literal percent signs.
+    if (!preg_match('/\$time\s*=\s*date\(([\x22\x27])([^\x22\x27]+)\1,\s*strtotime\(\$time\)\);/', $layout, $clockFormat)) {
+        throw new \RuntimeException('Administrator match clock formatter was not found.');
+    }
+
+    foreach (['00:00:00' => '00:00', '09:45:00' => '09:45', '15:00:00' => '15:00', '23:59:59' => '23:59'] as $input => $expected) {
+        if (date($clockFormat[2], strtotime($input)) !== $expected) {
+            throw new \RuntimeException('Administrator match clock must use HH:MM without literal percent signs.');
+        }
+    }
+
+    echo "Administrator Matches: team selectors, shared assets, error privacy and clock formatting OK.\n";
 }
